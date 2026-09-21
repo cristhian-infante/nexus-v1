@@ -126,8 +126,11 @@ Coordinador Desarrollo y Empleado).
 > queda sin usuarios y no podrás entrar. Copia el archivo antes de sembrar:
 >
 > ```bash
+> # La carpeta la crea el contenedor al arrancar; si el destino no existe,
+> # `docker compose cp` falla con "no such directory".
 > docker compose exec app mkdir -p storage/app/imports
 > docker compose cp DATA_FINAL.xlsx app:/var/www/html/storage/app/imports/
+> docker compose exec app chown -R www-data:www-data storage/app/imports
 > docker compose exec app php artisan db:seed --force
 > ```
 >
