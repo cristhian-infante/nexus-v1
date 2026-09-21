@@ -20,11 +20,13 @@ variables:
   # El frontend se compila dentro de la imagen; VITE_* son variables de build.
   VITE_APP_NAME: Nexus
   VITE_UPLOADS_URL: /uploads
-  # Docker-in-Docker sobre TLS
-  DOCKER_HOST: tcp://docker:2376
-  DOCKER_TLS_CERTDIR: /certs
-  DOCKER_TLS_VERIFY: 1
-  DOCKER_CERT_PATH: /certs/client
+  # Docker-in-Docker sin TLS: con el executor de Kubernetes el directorio
+  # /certs no se comparte entre el contenedor del job y el servicio dind,
+  # y el cliente falla con "open /certs/client/ca.pem: no such file".
+  # Job y servicio se comunican por la red interna del pod.
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  BUILDKIT_PROGRESS: plain
   GIT_DEPTH: "1"
 
 # Plantilla comun: prepara buildx y, si corresponde, inicia sesion en el registry.
@@ -33,11 +35,19 @@ variables:
   services:
     - name: docker:28-dind
       alias: docker
+      command: ["--tls=false"]
   # Descomenta y ajusta si tus runners requieren una etiqueta concreta:
   # tags:
   #   - docker
   before_script:
-    - docker info > /dev/null
+    # El daemon dentro del pod tarda unos segundos en aceptar conexiones.
+    - |
+      for i in $(seq 1 30); do
+        docker info > /dev/null 2>&1 && break
+        echo "Esperando al daemon de Docker ($i/30)..."
+        sleep 2
+      done
+      docker info > /dev/null
     - docker buildx create --use --name nexus-builder --driver docker-container
     - |
       if [ "$PUSH" = "true" ]; then
