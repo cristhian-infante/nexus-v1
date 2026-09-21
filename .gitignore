@@ -26,3 +26,7 @@ yarn-error.log
 /.zed
 /public/uploads/
 /storage/framework/views/
+
+# Datos de importacion (DNIs, correos, hashes de contrasena)
+/app/imports/
+/storage/app/imports/

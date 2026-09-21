@@ -1,0 +1,79 @@
+services:
+    app:
+        build:
+            context: .
+            target: app
+            args:
+                VITE_APP_NAME: "${APP_NAME:-Nexus}"
+                VITE_UPLOADS_URL: "${VITE_UPLOADS_URL:-/uploads}"
+        image: nexus-erp:latest
+        container_name: nexus-app
+        restart: unless-stopped
+        env_file: .env
+        environment:
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            DB_PORT: 5432
+            RUN_MIGRATIONS: "true"
+            RUN_SEEDERS: "false"
+        ports:
+            - "${APP_PORT:-8080}:80"
+        volumes:
+            # Archivos subidos (evidencias, firmas, documentos de compra)
+            - nexus-uploads:/var/www/html/storage/app/uploads
+            # Resto de storage/app: privados, generados e imports/ (DATA_FINAL.xlsx)
+            - nexus-storage:/var/www/html/storage/app
+            - nexus-logs:/var/www/html/storage/logs
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks: [nexus]
+
+    # PostgreSQL: la aplicación usa operadores y DDL propios de Postgres
+    # (ILIKE, índices únicos parciales, SET CONSTRAINTS), no es intercambiable.
+    postgres:
+        image: postgres:17-alpine
+        container_name: nexus-postgres
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: "${DB_DATABASE:-nexus}"
+            POSTGRES_USER: "${DB_USERNAME:-nexus}"
+            POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
+            POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        volumes:
+            - nexus-postgres:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-nexus} -d ${DB_DATABASE:-nexus}"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 20s
+        networks: [nexus]
+
+    # Servidor WebSocket (opcional). Actívalo si usas broadcasting en tiempo real:
+    # en el .env pon BROADCAST_CONNECTION=reverb y define REVERB_APP_*.
+    reverb:
+        image: nexus-erp:latest
+        container_name: nexus-reverb
+        restart: unless-stopped
+        profiles: ["reverb"]
+        env_file: .env
+        environment:
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            RUN_MIGRATIONS: "false"
+        entrypoint: ["php", "/var/www/html/artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+        ports:
+            - "${REVERB_PORT_EXPOSED:-8081}:8080"
+        depends_on: [app]
+        networks: [nexus]
+
+volumes:
+    nexus-postgres:
+    nexus-uploads:
+    nexus-storage:
+    nexus-logs:
+
+networks:
+    nexus:
+        driver: bridge

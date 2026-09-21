@@ -2,26 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class UploadController extends Controller
 {
-    public function show($path)
+    public function show(string $path)
     {
-        // Construir la ruta completa
-        $fullPath = 'C:/xampp/htdocs/nexus-uploads/' . $path;
-        
-        // Verificar que el archivo existe
-        if (!file_exists($fullPath)) {
+        // La raiz se resuelve desde el disco 'uploads' (config/filesystems.php),
+        // configurable con UPLOADS_PATH segun el entorno.
+        $disk = Storage::disk('uploads');
+
+        // Evita salir de la carpeta de uploads con rutas tipo ../
+        if (str_contains($path, '..')) {
             abort(404, 'Archivo no encontrado');
         }
-        
-        // Determinar el tipo MIME
-        $mimeType = mime_content_type($fullPath) ?: 'application/octet-stream';
-        
-        // Devolver el archivo
-        return response()->file($fullPath, [
-            'Content-Type' => $mimeType,
+
+        if (! $disk->exists($path)) {
+            abort(404, 'Archivo no encontrado');
+        }
+
+        return response()->file($disk->path($path), [
+            'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
             'Cache-Control' => 'public, max-age=86400',
         ]);
     }
