@@ -1,0 +1,135 @@
+# Pipeline de construccion y publicacion de la imagen Docker de Nexus ERP.
+#
+# Variables que hay que definir en GitLab (Settings > CI/CD > Variables):
+#   REGISTRY_USER      usuario del registry            (protegida)
+#   REGISTRY_PASSWORD  token de acceso del registry    (protegida y enmascarada)
+#
+# Por defecto publica en Docker Hub como equipotiosf/app-gestion-ti.
+# Para usar el registry propio de GitLab, define en las variables del proyecto:
+#   REGISTRY=$CI_REGISTRY  IMAGE_NAME=$CI_REGISTRY_IMAGE
+# y usa $CI_REGISTRY_USER / $CI_REGISTRY_PASSWORD como credenciales.
+
+stages:
+  - build
+  - publish
+
+variables:
+  REGISTRY: docker.io
+  IMAGE_NAME: equipotiosf/app-gestion-ti
+  IMAGE: $REGISTRY/$IMAGE_NAME
+  # El frontend se compila dentro de la imagen; VITE_* son variables de build.
+  VITE_APP_NAME: Nexus
+  VITE_UPLOADS_URL: /uploads
+  # Docker-in-Docker sin TLS: con el executor de Kubernetes el directorio
+  # /certs no se comparte entre el contenedor del job y el servicio dind,
+  # y el cliente falla con "open /certs/client/ca.pem: no such file".
+  # Job y servicio se comunican por la red interna del pod.
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  BUILDKIT_PROGRESS: plain
+  GIT_DEPTH: "1"
+
+# Plantilla comun: prepara buildx y, si corresponde, inicia sesion en el registry.
+.docker:
+  image: docker:28-cli
+  services:
+    - name: docker:28-dind
+      alias: docker
+      command: ["--tls=false"]
+  # Descomenta y ajusta si tus runners requieren una etiqueta concreta:
+  # tags:
+  #   - docker
+  before_script:
+    # El daemon dentro del pod tarda unos segundos en aceptar conexiones.
+    - |
+      for i in $(seq 1 30); do
+        docker info > /dev/null 2>&1 && break
+        echo "Esperando al daemon de Docker ($i/30)..."
+        sleep 2
+      done
+      docker info > /dev/null
+    - docker buildx create --use --name nexus-builder --driver docker-container
+    - |
+      if [ "$PUSH" = "true" ]; then
+        echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+      fi
+  after_script:
+    - docker logout "$REGISTRY" || true
+
+# ---------------------------------------------------------------------------
+# Merge requests y ramas: solo se verifica que la imagen compile.
+# No se publica nada. La cache del registry se reutiliza si esta disponible.
+# ---------------------------------------------------------------------------
+build:
+  extends: .docker
+  stage: build
+  variables:
+    PUSH: "false"
+  script:
+    - |
+      docker buildx build \
+        --platform linux/amd64 \
+        --build-arg VITE_APP_NAME="$VITE_APP_NAME" \
+        --build-arg VITE_UPLOADS_URL="$VITE_UPLOADS_URL" \
+        --cache-from "type=registry,ref=$IMAGE:buildcache" \
+        --tag "$IMAGE:ci-$CI_COMMIT_SHORT_SHA" \
+        --output type=cacheonly \
+        .
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+
+# ---------------------------------------------------------------------------
+# Rama principal: publica :latest y :<sha corto>
+# ---------------------------------------------------------------------------
+publish:main:
+  extends: .docker
+  stage: publish
+  variables:
+    PUSH: "true"
+  script:
+    - |
+      docker buildx build \
+        --platform linux/amd64 \
+        --build-arg VITE_APP_NAME="$VITE_APP_NAME" \
+        --build-arg VITE_UPLOADS_URL="$VITE_UPLOADS_URL" \
+        --cache-from "type=registry,ref=$IMAGE:buildcache" \
+        --cache-to   "type=registry,ref=$IMAGE:buildcache,mode=max" \
+        --tag "$IMAGE:latest" \
+        --tag "$IMAGE:sha-$CI_COMMIT_SHORT_SHA" \
+        --push \
+        .
+    - echo "Publicado $IMAGE:latest y $IMAGE:sha-$CI_COMMIT_SHORT_SHA"
+  environment:
+    name: registry
+    url: https://hub.docker.com/r/$IMAGE_NAME
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# ---------------------------------------------------------------------------
+# Etiquetas de git (v1.2.3): publica :1.2.3 y actualiza :latest
+# ---------------------------------------------------------------------------
+publish:tag:
+  extends: .docker
+  stage: publish
+  variables:
+    PUSH: "true"
+  script:
+    - VERSION="${CI_COMMIT_TAG#v}"
+    - |
+      docker buildx build \
+        --platform linux/amd64 \
+        --build-arg VITE_APP_NAME="$VITE_APP_NAME" \
+        --build-arg VITE_UPLOADS_URL="$VITE_UPLOADS_URL" \
+        --cache-from "type=registry,ref=$IMAGE:buildcache" \
+        --cache-to   "type=registry,ref=$IMAGE:buildcache,mode=max" \
+        --tag "$IMAGE:$VERSION" \
+        --tag "$IMAGE:latest" \
+        --push \
+        .
+    - echo "Publicado $IMAGE:$VERSION"
+  environment:
+    name: registry
+    url: https://hub.docker.com/r/$IMAGE_NAME
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
