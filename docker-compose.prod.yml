@@ -1,0 +1,74 @@
+# Despliegue en servidor detrás de Traefik.
+#
+# En el servidor este archivo se llama docker-compose.yml y se acompaña de un
+# .env (copiado de .env.docker.example). No se construye nada aquí: la imagen
+# la publica el pipeline de GitLab.
+#
+#   docker compose pull
+#   docker compose up -d
+#
+# La red 'proxy' ya existe y la comparte Traefik. La red 'interna' es privada
+# de esta aplicación: la base de datos no se expone a Traefik ni al host.
+
+networks:
+    proxy:
+        external: true
+    interna:
+        driver: bridge
+
+services:
+    app:
+        image: equipotiosf/app-gestion-ti:latest
+        container_name: gestionti-app
+        restart: always
+        env_file: .env
+        environment:
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            DB_PORT: 5432
+            RUN_MIGRATIONS: "true"
+            RUN_SEEDERS: "false"
+        networks:
+            - proxy
+            - interna
+        volumes:
+            - nexus-uploads:/var/www/html/storage/app/uploads
+            - nexus-storage:/var/www/html/storage/app
+            - nexus-logs:/var/www/html/storage/logs
+        depends_on:
+            postgres:
+                condition: service_healthy
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=proxy"
+            - "traefik.http.routers.gestionti-app.rule=Host(`test-gestionti.osf.pe`)"
+            - "traefik.http.routers.gestionti-app.entrypoints=websecure"
+            - "traefik.http.routers.gestionti-app.tls.certresolver=letsencrypt"
+            # La imagen sirve nginx en el puerto 80, no en el 8000.
+            - "traefik.http.services.gestionti-app.loadbalancer.server.port=80"
+
+    postgres:
+        image: postgres:17-alpine
+        container_name: gestionti-postgres
+        restart: always
+        environment:
+            POSTGRES_DB: "${DB_DATABASE}"
+            POSTGRES_USER: "${DB_USERNAME}"
+            POSTGRES_PASSWORD: "${DB_PASSWORD}"
+            POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        networks:
+            - interna
+        volumes:
+            - nexus-postgres:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 20s
+
+volumes:
+    nexus-postgres:
+    nexus-uploads:
+    nexus-storage:
+    nexus-logs:

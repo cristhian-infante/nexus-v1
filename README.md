@@ -299,14 +299,30 @@ además `REGISTRY=$CI_REGISTRY` e `IMAGE_NAME=$CI_REGISTRY_IMAGE`.
 
 ### Desplegar la imagen publicada
 
-En el servidor, en vez de construir, apunta el `docker-compose.yml` a la imagen
-del registry: cambia el bloque `build:` del servicio `app` por
-`image: equipotiosf/app-gestion-ti:latest` y actualiza con:
+En el servidor no se construye nada: se usa la imagen del registry. El archivo
+`docker-compose.prod.yml` de este repositorio es la configuración lista para un
+servidor con **Traefik**; cópialo como `docker-compose.yml` junto a su `.env` y:
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
+
+Puntos a tener en cuenta en ese archivo:
+
+- La imagen sirve nginx en el **puerto 80**, así que la etiqueta de Traefik es
+  `loadbalancer.server.port=80`. El contenedor también expone el 9000 (php-fpm,
+  heredado de la imagen base), por eso conviene declarar el puerto de forma
+  explícita en vez de dejar que Traefik lo adivine.
+- El servicio `app` está en dos redes: `proxy` (la externa de Traefik) e
+  `interna`. PostgreSQL vive solo en `interna`, sin puertos publicados, así que
+  no es accesible desde fuera del servidor.
+- Se añade `traefik.docker.network=proxy` para que Traefik sepa por cuál de las
+  dos redes debe contactar al contenedor.
+- En el `.env`: `APP_URL=https://tu-dominio` y `SESSION_SECURE_COOKIE=true`. La
+  aplicación ya confía en las cabeceras `X-Forwarded-*`, de modo que genera
+  enlaces `https` a partir de lo que envía Traefik.
+- No hace falta `ports:`; Traefik alcanza el contenedor por la red `proxy`.
 
 ---
 
