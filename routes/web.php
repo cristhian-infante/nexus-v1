@@ -1,0 +1,234 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Inventario\FabricanteController;
+use App\Http\Controllers\Inventario\ModeloController;
+use App\Http\Controllers\Inventario\TipoActivoController;
+use App\Http\Controllers\Inventario\SistemasOperativosController;
+use App\Http\Controllers\Inventario\AntivirusController;
+use App\Http\Controllers\Inventario\EquipoController;
+use App\Http\Controllers\Inventario\AsignacionController;
+use App\Http\Controllers\Inventario\EvidenciaController;
+use App\Http\Controllers\Seguridad\UsuariosController;
+use App\Http\Controllers\Organizacion\PersonaController;
+use App\Http\Controllers\UploadController;
+use App\Http\Controllers\Operaciones\SolicitudController;
+use App\Http\Controllers\Operaciones\VacacionesController;
+use App\Http\Controllers\Operaciones\CompraController;
+use App\Http\Controllers\Seguridad\RoleController; 
+use App\Http\Controllers\Actas\ActaController;
+use App\Http\Controllers\Operaciones\TipoCambioController;
+use App\Http\Controllers\Auth\ForcePasswordController;
+use App\Http\Controllers\Inventario\FirmaUsuarioController;
+
+Route::get('/uploads/{path}', [UploadController::class, 'show'])->where('path', '.*');
+Route::inertia('/', 'welcome')->name('home');
+
+// ============================================================
+// GRUPO 1: Rutas accesibles CON must_change_password = true
+// ============================================================
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('password/force-change', [ForcePasswordController::class, 'show'])->name('password.force-change');
+    Route::post('password/force-change', [ForcePasswordController::class, 'update'])->name('password.force-change.update');
+});
+
+// ============================================================
+// GRUPO 2: Rutas que REQUIEREN contraseña ya cambiada
+// ============================================================
+Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('dashboard/equipos/{equipo}', [DashboardController::class, 'showEquipo'])->name('dashboard.equipos.show');
+   
+    Route::prefix('seguridad')->name('seguridad.')->group(function () {
+        // ============================================
+        // USUARIOS
+        // ============================================
+        
+        // 1. Rutas estáticas personalizadas PRIMERO
+        Route::get('usuarios/papelera', [UsuariosController::class, 'trashed'])->name('usuarios.trashed');
+        
+
+        // 2. Rutas personalizadas con parámetros específicos ANTES del resource (o bien ordenadas)
+        Route::patch('usuarios/{usuario}/cambiar-estado', [UsuariosController::class, 'toggleStatus'])->name('usuarios.cambiar-estado');
+        Route::patch('usuarios/{usuario}/restaurar', [UsuariosController::class, 'restore'])->name('usuarios.restaurar');
+        Route::delete('usuarios/{usuario}/eliminar-definitivo', [UsuariosController::class, 'forceDelete'])->name('usuarios.eliminar-definitivo');
+
+        // 3. El resource al FINAL para que no devore las rutas de arriba
+        Route::resource('usuarios', UsuariosController::class)->names('usuarios');
+
+        // ============================================
+        // PERSONAS
+        // ============================================
+        Route::get('personas/search', [PersonaController::class, 'search'])->name('personas.search');
+
+        // ============================================
+        // ROLES
+        // ============================================
+        Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+        Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
+        Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
+        Route::put('usuarios/{usuario}/roles', [UsuariosController::class, 'asignarRoles'])
+        ->name('usuarios.asignarRoles');
+    });
+
+    Route::prefix('inventario')->name('inventario.')->group(function () {
+        // ============================================
+        // FABRICANTES
+        // ============================================
+        Route::get('fabricantes/papelera', [FabricanteController::class, 'trashed'])->name('fabricantes.trashed');
+        Route::resource('fabricantes', FabricanteController::class)->names('fabricantes');
+
+        Route::patch('fabricantes/{fabricante}/cambiar-estado', [FabricanteController::class, 'toggleStatus'])->name('fabricantes.cambiar-estado');
+        Route::patch('fabricantes/{fabricante}/restaurar', [FabricanteController::class, 'restore'])->name('fabricantes.restaurar');
+        Route::delete('fabricantes/{fabricante}/eliminar-definitivo', [FabricanteController::class, 'forceDelete'])->name('fabricantes.eliminar-definitivo');
+
+        // ============================================
+        // TIPO ACTIVOS
+        // ============================================
+        Route::get('tipo-activos/papelera', [TipoActivoController::class, 'trashed'])->name('tipo-activos.trashed');
+        Route::resource('tipo-activos', TipoActivoController::class)->names('tipo-activos');
+
+        Route::patch('tipo-activos/{tipoActivo}/cambiar-estado', [TipoActivoController::class, 'toggleStatus'])->name('tipo-activos.cambiar-estado');
+        Route::patch('tipo-activos/{tipoActivo}/restaurar', [TipoActivoController::class, 'restore'])->name('tipo-activos.restaurar');
+        Route::delete('tipo-activos/{tipoActivo}/eliminar-definitivo', [TipoActivoController::class, 'forceDelete'])->name('tipo-activos.eliminar-definitivo');
+
+        // ============================================
+        // MODELOS
+        // ============================================
+        Route::get('modelos/papelera', [ModeloController::class, 'trashed'])->name('modelos.trashed');
+        Route::resource('modelos', ModeloController::class)->names('modelos');
+
+        Route::patch('modelos/{modelo}/cambiar-estado', [ModeloController::class, 'toggleStatus'])->name('modelos.cambiar-estado');
+        Route::patch('modelos/{modelo}/restaurar', [ModeloController::class, 'restore'])->name('modelos.restaurar');
+        Route::delete('modelos/{modelo}/eliminar-definitivo', [ModeloController::class, 'forceDelete'])->name('modelos.eliminar-definitivo');
+
+        // ============================================
+        // SISTEMAS OPERATIVOS
+        // ============================================
+        Route::get('sistemas-operativos/papelera', [SistemasOperativosController::class, 'trashed'])->name('sistemas-operativos.trashed');
+        Route::resource('sistemas-operativos', SistemasOperativosController::class)->names('sistemas-operativos');
+
+        Route::patch('sistemas-operativos/{sistemasOperativo}/cambiar-estado', [SistemasOperativosController::class, 'toggleStatus'])->name('sistemas-operativos.cambiar-estado');
+        Route::patch('sistemas-operativos/{sistemasOperativo}/restaurar', [SistemasOperativosController::class, 'restore'])->name('sistemas-operativos.restaurar');
+        Route::delete('sistemas-operativos/{sistemasOperativo}/eliminar-definitivo', [SistemasOperativosController::class, 'forceDelete'])->name('sistemas-operativos.eliminar-definitivo');
+
+        // ============================================
+        // ANTIVIRUS
+        // ============================================
+        Route::get('antivirus/papelera', [AntivirusController::class, 'trashed'])->name('antivirus.trashed');
+        Route::resource('antivirus', AntivirusController::class)->names('antivirus');
+
+        Route::patch('antivirus/{antivirus}/cambiar-estado', [AntivirusController::class, 'toggleStatus'])->name('antivirus.cambiar-estado');
+        Route::patch('antivirus/{antivirus}/restaurar', [AntivirusController::class, 'restore'])->name('antivirus.restaurar');
+        Route::delete('antivirus/{antivirus}/eliminar-definitivo', [AntivirusController::class, 'forceDelete'])->name('antivirus.eliminar-definitivo');
+
+        // ============================================
+        // EQUIPOS
+        // ============================================
+        Route::get('equipos/papelera', [EquipoController::class, 'trashed'])->name('equipos.trashed');
+        Route::get('equipos/ultima-etiqueta', [EquipoController::class, 'ultimaEtiqueta'])->name('equipos.ultima-etiqueta');
+        Route::patch('equipos/{equipo}/cambiar-estado', [EquipoController::class, 'toggleStatus'])->name('equipos.cambiar-estado');
+        Route::patch('equipos/{equipo}/restaurar', [EquipoController::class, 'restore'])->name('equipos.restaurar');
+        Route::delete('equipos/{equipo}/eliminar-definitivo', [EquipoController::class, 'forceDelete'])->name('equipos.eliminar-definitivo');
+
+        Route::post('equipos/{equipo}/configuraciones', [EquipoController::class, 'StoreChecklistSeguridad'])->name('equipos.configuraciones.store');
+        Route::put('equipos/{equipo}/configuraciones', [EquipoController::class, 'updateChecklistSeguridad'])->name('equipos.configuraciones.update');  
+        Route::resource('equipos', EquipoController::class)->names('equipos');
+
+        
+        
+        // ============================================
+        // ASIGNACIONES
+        // ============================================
+        Route::get('asignaciones/papelera', [AsignacionController::class, 'trashed'])->name('asignaciones.trashed');
+
+        Route::get('asignaciones/{asignacion}/devolver', [AsignacionController::class, 'devolverForm'])->name('asignaciones.devolver.form');
+        Route::post('asignaciones/{asignacion}/devolver', [AsignacionController::class, 'devolver'])->name('asignaciones.devolver.store');
+
+        Route::post('asignaciones/asignar-equipo', [AsignacionController::class, 'asignarEquipo'])->name('asignaciones.asignar-equipo');
+
+        Route::patch('asignaciones/{asignacion}/cambiar-estado', [AsignacionController::class, 'toggleStatus'])->name('asignaciones.cambiar-estado');
+
+        Route::resource('asignaciones', AsignacionController::class)->names('asignaciones')->parameters(['asignaciones' => 'asignacion']);;
+        Route::get('asignaciones/verificar-activa/{personaId}', [AsignacionController::class, 'verificarAsignacionActiva'])->name('asignaciones.verificar-activa');
+        Route::patch('asignaciones/{asignacion}/restaurar', [AsignacionController::class, 'restore'])->name('asignaciones.restaurar');
+        Route::delete('asignaciones/{asignacion}/eliminar-definitivo', [AsignacionController::class, 'forceDelete'])->name('asignaciones.eliminar-definitivo');
+            
+        // ============================================
+        // EVIDENCIAS
+        // ============================================
+        Route::prefix('evidencias')->name('evidencias.')->group(function () {
+            Route::post('/', [EvidenciaController::class, 'store'])->name('store');
+            Route::get('/equipo/{equipoId}', [EvidenciaController::class, 'getByEquipo'])->name('by-equipo');
+            Route::delete('/{id}', [EvidenciaController::class, 'destroy'])->name('destroy');
+        });
+
+        // ============================================
+        // ACTAS
+        // ============================================
+        Route::prefix('actas')->name('actas.')->group(function () {
+            // Bandeja del usuario
+            Route::get('/', [ActaController::class, 'index'])->name('index');
+
+            // Panel admin (con permiso especial)
+            Route::get('admin', [ActaController::class, 'adminIndex'])
+                ->middleware('permission:inventario.actas.ver-todas')
+                ->name('admin.index');
+
+            // Acciones sobre un acta
+            Route::get('{acta}', [ActaController::class, 'show'])->name('show');
+            Route::post('{acta}/aprobar', [ActaController::class, 'aprobar'])->name('aprobar');
+            Route::post('{acta}/rechazar', [ActaController::class, 'rechazar'])->name('rechazar');
+            Route::post('{acta}/regenerar', [ActaController::class, 'regenerar'])->name('regenerar');
+            Route::get('{acta}/pdf', [ActaController::class, 'descargarPdf'])->name('pdf');
+            // // ⚠️ SOLO DESARROLLO — previsualizar el Blade como HTML
+            // Route::get('{acta}/preview', function (App\Models\Acta $acta) {
+            //     $acta->load(['evidencias', 'firmas.firmante', 'creador']);
+            //     return view('pdf.acta', ['acta' => $acta]);
+            // })->name('preview');
+        });
+        // ============================================
+        // FIRMAS DE USUARIOS TI
+        // ============================================
+        Route::get('firmas-usuarios/buscar-usuarios', [FirmaUsuarioController::class, 'buscarUsuarios'])->name('firmas-usuarios.buscar-usuarios');
+        Route::get('firmas-usuarios/papelera', [FirmaUsuarioController::class, 'trashed'])->name('firmas-usuarios.trashed');
+        Route::patch('firmas-usuarios/{firmaUsuario}/cambiar-estado', [FirmaUsuarioController::class, 'cambiarEstado'])->name('firmas-usuarios.cambiar-estado');
+        Route::patch('firmas-usuarios/{id}/restaurar', [FirmaUsuarioController::class, 'restore'])->name('firmas-usuarios.restaurar');        
+        Route::resource('firmas-usuarios', FirmaUsuarioController::class)->names('firmas-usuarios')->parameters(['firmas-usuarios' => 'firmaUsuario']);
+        
+    });
+
+    Route::prefix('operaciones')->name('operaciones.')->group(function () {
+        // ============================================
+        // SOLICITUDES
+        // ============================================
+        Route::resource('solicitudes', SolicitudController::class)->names('solicitudes');
+        // ============================================
+        // VACACIONES
+        // ============================================ 
+        Route::resource('vacaciones', VacacionesController::class)->names('vacaciones');
+        // ============================================
+        // TIPO DE CAMBIO
+        // ============================================
+        Route::post('tipo-cambio/quick-store', [TipoCambioController::class, 'quickStore'])->name('tipoCambio.quickStore');
+
+        // ============================================
+        // COMPRAS
+        // ============================================
+        Route::get('compras/papelera', [CompraController::class, 'trashed'])->name('compras.trashed');
+        //Route::get('compras-equipos-disponibles', [CompraController::class, 'equiposDisponibles'])->name('compras.equipos-disponibles');
+        Route::post('compras/{compra}/restore', [CompraController::class, 'restore'])->name('compras.restore')->withTrashed();
+        Route::delete('compras/{compra}/force-delete', [CompraController::class, 'forceDelete'])->name('compras.force-delete')->withTrashed();
+        Route::resource('compras', CompraController::class);
+    });
+
+
+});
+
+
+
+
+require __DIR__.'/settings.php';

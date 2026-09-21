@@ -1,0 +1,103 @@
+// resources/js/pages/inventario/equipos/components/show/EspecificacionesTecnicas.tsx
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Cpu, HardDrive, Server, Network, User, Monitor, Shield, Wifi, Laptop } from 'lucide-react';
+import ToggleSi from '@/components/ui/ToggleSi';
+import { Equipo } from '../../types';
+
+interface EspecificacionesTecnicasProps {
+    equipo: Equipo;
+}
+
+function InfoRow({ label, value, icon: Icon }: { label: string; value: React.ReactNode; icon?: any }) {
+    return (
+        <div className="flex items-start py-1.5 border-b border-border last:border-0">
+            <div className="w-32 flex-shrink-0 flex items-center gap-1.5">
+                {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                    {label}
+                </span>
+            </div>
+            <div className="flex-1 text-xs text-foreground font-medium break-all">
+                {value || <span className="text-muted-foreground">-</span>}
+            </div>
+        </div>
+    );
+}
+
+export default function EspecificacionesTecnicas({ equipo }: EspecificacionesTecnicasProps) {
+    const modelo = equipo.modelo;
+    const sistemaOperativo = equipo.sistema_operativo;
+    const antivirus = equipo.antivirus;
+
+    return (
+        <Card className="shadow-sm border">
+            <CardHeader className="pb-1.5 bg-muted/30 rounded-t-lg">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                    <Cpu className="h-4 w-4 text-primary" />
+                    Especificaciones Técnicas
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
+                    <div className="space-y-0.5">
+                        <InfoRow label="CPU" value={modelo?.cpu || '-'} icon={Cpu} />
+                        <InfoRow label="RAM" value={modelo?.ram_gb ? `${modelo.ram_gb} GB` : '-'} icon={Server} />
+                        <InfoRow label="SSD" value={modelo?.ssd_gb ? `${modelo.ssd_gb} GB` : '-'} icon={HardDrive} />
+                        <InfoRow label="DISCO DURO" value={modelo?.disco_duro_gb ? `${modelo.disco_duro_gb} GB` : '-'} icon={HardDrive} />
+                        <InfoRow label="GPU" value={modelo?.gpu || '-'} icon={Monitor} />
+                    </div>
+
+                    <div className="space-y-0.5">
+                        <InfoRow
+                            label="SISTEMA OPERATIVO"
+                            value={
+                                sistemaOperativo ? (
+                                    <span>
+                                        {sistemaOperativo.nombre}
+                                        {sistemaOperativo.version && ` ${sistemaOperativo.version}`}
+                                    </span>
+                                ) : '-'
+                            }
+                            icon={Laptop}
+                        />
+                        <InfoRow
+                            label="ANTIVIRUS"
+                            value={
+                                antivirus ? (
+                                    <span>
+                                        {antivirus.nombre}
+                                        {antivirus.version && ` v${antivirus.version}`}
+                                    </span>
+                                ) : '-'
+                            }
+                            icon={Shield}
+                        />
+                        <InfoRow label="USUARIO PC" value={equipo.nombre_usuario_pc} icon={User} />
+                        <InfoRow label="NOMBRE PC" value={equipo.nombre_pc} icon={Network} />
+                        <InfoRow label="MAC WIFI" value={equipo.mac_wifi} icon={Wifi} />
+                        <InfoRow label="IP" value={equipo.ip} icon={Network} />
+                    </div>
+                </div>
+
+                <div className="mt-3 pt-2 border-t border-border">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="flex items-center justify-between bg-muted/40 px-4 py-2 rounded-md">
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                                OS Licenciado
+                            </span>
+                            <ToggleSi value={equipo.os_licenciado} />
+                        </div>
+                        <div className="flex items-center justify-between bg-muted/40 px-4 py-2 rounded-md">
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                                VPN
+                            </span>
+                            <span className="text-xs text-foreground font-medium">
+                                {equipo.vpn || <span className="text-muted-foreground">-</span>}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
