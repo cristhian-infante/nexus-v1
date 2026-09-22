@@ -18,7 +18,7 @@ echo >&2 "[nexus] Preparando contenedor..."
 # Directorios escribibles (pueden venir vacios desde un volumen montado)
 mkdir -p storage/framework/cache/data storage/framework/sessions \
          storage/framework/views storage/logs storage/app/uploads \
-         bootstrap/cache
+         storage/app/imports bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 
 # APP_KEY: si no viene por entorno, se genera una efimera y se avisa.
