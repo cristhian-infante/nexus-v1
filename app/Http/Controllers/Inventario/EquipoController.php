@@ -15,7 +15,6 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
-use App\Models\User;
 
 class EquipoController extends Controller implements HasMiddleware
 {
@@ -29,7 +28,7 @@ class EquipoController extends Controller implements HasMiddleware
             new Middleware('permission:inventario.equipos.ver', only: ['index']),
             new Middleware('permission:inventario.equipos.ver-detalle', only: ['show', 'etiquetas']),
             new Middleware('permission:inventario.equipos.crear', only: ['create', 'store']),
-            new Middleware('permission:inventario.equipos.editar', only: ['edit', 'update']),
+            new Middleware('permission:inventario.equipos.editar', only: ['edit', 'update', 'StoreChecklistSeguridad', 'updateChecklistSeguridad']),
             new Middleware('permission:inventario.equipos.eliminar', only: ['destroy']),
             new Middleware('permission:inventario.equipos.ver-papelera', only: ['trashed']),
             new Middleware('permission:inventario.equipos.restaurar', only: ['restore']),
@@ -149,10 +148,9 @@ class EquipoController extends Controller implements HasMiddleware
     {
         $equipo = Equipo::where('etiqueta', $equipo)->firstOrFail();
 
-        $equipo->load(
+        $equipo->load([
             'creador:id,name',
             'actualizador:id,name',
-            'eliminador:id,name',
             'fabricante:id,nombre',
             'tipoActivo:id,nombre',
             'modelo:id,nombre,cpu,ram_gb,tipo_disco_duro,disco_duro_gb,ssd_gb,gpu,motherboard',
@@ -160,24 +158,20 @@ class EquipoController extends Controller implements HasMiddleware
             'empresa:id,razon_social',
             'sede:id,nombre',
             'asignaciones.persona',
-            'evidencias.asignacion.persona',
             'asignaciones.evidencias',
+            'evidencias.asignacion.persona',
             'asignacionActual.persona',
             'checklist_seguridad.verificador:id,name',
-            'mantenimientos',
+            // La vista muestra solo el más reciente de cada uno
+            'mantenimientos'  => fn ($q) => $q->latest('fecha_mantenimiento'),
+            'item_compra'     => fn ($q) => $q->latest('id'),
             'item_compra.compra',
-            'evidencias',
             'estadoHistorial.usuario:id,name',
-        );
+        ]);
         $equipo->append(Equipo::SOFTWARE_APPENDS);
-
-        $usuarios = User::select('id', 'name')->orderBy('name')->get();
-
-        //return response()->json($usuarios);
 
         return Inertia::render('inventario/equipos/show/index', [
             'equipo' => $equipo,
-            'usuarios' => $usuarios,
         ]);
     }
 

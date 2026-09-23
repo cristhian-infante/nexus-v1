@@ -48,6 +48,59 @@ export interface Equipo {
     creador: Usuario | null;
     actualizador: Usuario | null;
     eliminador: Usuario | null;
+    // Relaciones que solo carga el detalle (EquipoController::show)
+    evidencias?: any[];
+    checklist_seguridad?: ChecklistSeguridad | null;
+    item_compra?: CompraItem[];
+    mantenimientos?: Mantenimiento[];
+    estado_historial?: EstadoHistorialItem[];
+}
+
+export interface ChecklistSeguridad {
+    bloqueo_usb: boolean;
+    controles_basc: boolean;
+    onedrive: boolean;
+    siga: boolean;
+    disco_x: boolean;
+    bartender: boolean;
+    fecha_verificacion: string | null;
+    verificador?: Usuario | null;
+}
+
+export interface CompraItem {
+    id: number;
+    precio_compra_soles: string | null;
+    precio_compra_dolares: string | null;
+    precio_alquiler_soles: string | null;
+    precio_alquiler_dolares: string | null;
+    garantia_meses: number | null;
+    observaciones: string | null;
+    compra: {
+        id: number;
+        numero_documento: string;
+        tipo_compra: 'COMPRA' | 'ALQUILER';
+        fecha_compra: string;
+        proveedor: string | null;
+        moneda: 'PEN' | 'USD';
+    } | null;
+}
+
+export interface Mantenimiento {
+    id: number;
+    fecha_mantenimiento: string;
+    tipo: string;
+    descripcion: string | null;
+    acciones_realizadas: string | null;
+    proximo_mantenimiento: string | null;
+}
+
+export interface EstadoHistorialItem {
+    id: number;
+    estado_anterior: string | null;
+    estado_nuevo: string;
+    motivo: string | null;
+    fecha_cambio: string;
+    usuario?: { id: number; name: string } | null;
 }
 
 export interface Usuario {

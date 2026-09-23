@@ -1,7 +1,8 @@
 // resources/js/pages/inventario/equipos/components/show/Configuraciones.tsx
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar, Clock, Pencil, Settings, Loader2 } from 'lucide-react';
+import { Pencil, Settings, Loader2 } from 'lucide-react';
+import { usePermissions } from '@/hooks/use-permissions';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -35,28 +36,6 @@ const ToggleItem = ({ label, value }: { label: string; value: boolean | undefine
     </div>
 );
 
-const InfoRow = ({
-    label,
-    value,
-    icon: Icon,
-}: {
-    label: string;
-    value: React.ReactNode;
-    icon?: any;
-}) => (
-    <div className="flex items-start py-1.5 border-b border-border last:border-0">
-        <div className="w-32 flex-shrink-0 flex items-center gap-1.5">
-            {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
-                {label}
-            </span>
-        </div>
-        <div className="flex-1 text-xs text-foreground font-medium break-all">
-            {value || <span className="text-muted-foreground">-</span>}
-        </div>
-    </div>
-);
-
 const configs = [
     { key: 'bloqueo_usb', label: 'Bloqueo USB' },
     { key: 'controles_basc', label: 'Controles BASC' },
@@ -78,6 +57,7 @@ const formatFecha = (date: string | null | undefined): string => {
 
 export default function Configuraciones({ equipo }: ConfiguracionesProps) {
     const checklist = equipo.checklist_seguridad ?? null;
+    const { can } = usePermissions();
     const [editOpen, setEditOpen] = useState(false);
     const [saving, setSaving] = useState(false);
 
@@ -120,6 +100,7 @@ export default function Configuraciones({ equipo }: ConfiguracionesProps) {
                         Configuraciones
                     </CardTitle>
 
+                    {can('inventario.equipos.editar') && (
                     <TooltipProvider delayDuration={200}>
                         <Tooltip>
                             <TooltipTrigger asChild>
@@ -137,6 +118,7 @@ export default function Configuraciones({ equipo }: ConfiguracionesProps) {
                             </TooltipContent>
                         </Tooltip>
                     </TooltipProvider>
+                    )}
                 </CardHeader>
 
                 <CardContent className="pt-3">
@@ -161,11 +143,6 @@ export default function Configuraciones({ equipo }: ConfiguracionesProps) {
                             </p>
                         </div>
                     )}
-
-                    <div className="mt-3 pt-2 border-t border-border flex justify-between text-[10px] text-muted-foreground bg-muted/40 p-1.5 rounded">
-                        <InfoRow label="Creado" value={formatFecha(equipo.created_at)} icon={Calendar} />
-                        <InfoRow label="Actualizado" value={formatFecha(equipo.updated_at)} icon={Clock} />
-                    </div>
                 </CardContent>
             </Card>
 

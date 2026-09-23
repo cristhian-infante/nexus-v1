@@ -76,12 +76,13 @@ export default function EspecificacionesTecnicas({ equipo }: EspecificacionesTec
                         <InfoRow label="USUARIO PC" value={equipo.nombre_usuario_pc} icon={User} />
                         <InfoRow label="NOMBRE PC" value={equipo.nombre_pc} icon={Network} />
                         <InfoRow label="MAC WIFI" value={equipo.mac_wifi} icon={Wifi} />
+                        <InfoRow label="MAC ETHERNET" value={equipo.mac_ethernet} icon={Network} />
                         <InfoRow label="IP" value={equipo.ip} icon={Network} />
                     </div>
                 </div>
 
                 <div className="mt-3 pt-2 border-t border-border">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="flex items-center justify-between bg-muted/40 px-4 py-2 rounded-md">
                             <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
                                 OS Licenciado
@@ -94,6 +95,16 @@ export default function EspecificacionesTecnicas({ equipo }: EspecificacionesTec
                             </span>
                             <span className="text-xs text-foreground font-medium">
                                 {equipo.vpn || <span className="text-muted-foreground">-</span>}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 bg-muted/40 px-4 py-2 rounded-md">
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                                Acceso remoto
+                            </span>
+                            <span className="truncate text-xs text-foreground font-medium" title={equipo.codigo_acceso_remoto ?? undefined}>
+                                {equipo.tipo_acceso_remoto
+                                    ? `${equipo.tipo_acceso_remoto}${equipo.codigo_acceso_remoto ? ` · ${equipo.codigo_acceso_remoto}` : ''}`
+                                    : <span className="text-muted-foreground">-</span>}
                             </span>
                         </div>
                     </div>
