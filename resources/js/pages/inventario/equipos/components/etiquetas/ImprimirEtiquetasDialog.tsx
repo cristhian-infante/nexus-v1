@@ -26,15 +26,16 @@ interface Props {
     query: Record<string, string>;
 }
 
-const CLAVE_TAMANO = 'nexus.etiquetas.tamano';
+// v2: la versión anterior guardaba 60x30 automáticamente; así todos arrancan en 62x29
+const CLAVE_TAMANO = 'nexus.etiquetas.tamano.v2';
 // Vista previa: se muestran las primeras N para que el modal abra rápido; se imprimen todas
 const MAX_VISTA_PREVIA = 24;
 
 function leerTamanoGuardado(): string {
     try {
-        return localStorage.getItem(CLAVE_TAMANO) ?? '60x30';
+        return localStorage.getItem(CLAVE_TAMANO) ?? TAMANOS_ETIQUETA[0].id;
     } catch {
-        return '60x30';
+        return TAMANOS_ETIQUETA[0].id;
     }
 }
 
@@ -43,7 +44,7 @@ export function ImprimirEtiquetasDialog({ open, onOpenChange, query }: Props) {
     const [error, setError] = useState<string | null>(null);
     const [imprimiendo, setImprimiendo] = useState(false);
     const [tamanoId, setTamanoId] = useState(leerTamanoGuardado);
-    const tamano = TAMANOS_ETIQUETA.find((t) => t.id === tamanoId) ?? TAMANOS_ETIQUETA[1];
+    const tamano = TAMANOS_ETIQUETA.find((t) => t.id === tamanoId) ?? TAMANOS_ETIQUETA[0];
     const claveQuery = JSON.stringify(query);
 
     useEffect(() => {

@@ -17,10 +17,11 @@ export interface TamanoEtiqueta {
     alto: number; // mm
 }
 
-// Relación 2:1 en todos los tamaños para que el diseño escale proporcionalmente
+// El primero es el tamaño por defecto. 62×29 = cinta Brother QL DK-11209 (la que usa TI).
 export const TAMANOS_ETIQUETA: TamanoEtiqueta[] = [
-    { id: '50x25', nombre: '50 × 25 mm', ancho: 50, alto: 25 },
+    { id: '62x29', nombre: '62 × 29 mm', ancho: 62, alto: 29 },
     { id: '60x30', nombre: '60 × 30 mm', ancho: 60, alto: 30 },
+    { id: '50x25', nombre: '50 × 25 mm', ancho: 50, alto: 25 },
 ];
 
 /**
@@ -37,13 +38,17 @@ export function EtiquetaEquipo({
     tamano: TamanoEtiqueta;
     className?: string;
 }) {
-    // Todas las medidas se definen para 60×30 mm y se escalan
-    const s = tamano.ancho / 60;
+    // Las medidas base están pensadas para 60×30 mm. Se escala por el lado más ajustado para que
+    // nada se salga en etiquetas con otra proporción (ej. 62×29): el alto sobrante no existe y el
+    // ancho sobrante lo aprovecha la columna de texto.
+    const s = Math.min(tamano.ancho / 60, tamano.alto / 30);
     const mm = (valor: number) => `${(valor * s).toFixed(2)}mm`;
 
     const padding = 1.8;
     const banda = 3.2;
-    const qr = 30 - padding * 2 - banda - 1.2;
+    const separacionBanda = 1.2;
+    // El QR ocupa todo el alto disponible (medido en mm reales, no escalados)
+    const qr = (tamano.alto - (padding * 2 + banda + separacionBanda) * s) / s;
     // El tamaño del código está pensado para 10 caracteres (ej. OSFCMP0010); si es más largo se reduce para no salirse
     const fuenteCodigo = 4.6 * Math.min(1, 10 / Math.max(equipo.etiqueta.length, 1));
 
@@ -100,7 +105,7 @@ export function EtiquetaEquipo({
                 className="flex shrink-0 items-center justify-center border border-black font-bold uppercase tracking-widest"
                 style={{
                     height: mm(banda),
-                    marginTop: mm(1.2),
+                    marginTop: mm(separacionBanda),
                     fontSize: mm(1.9),
                     backgroundImage: 'radial-gradient(#000 0.6px, transparent 0.6px)',
                     backgroundSize: `${mm(0.9)} ${mm(0.9)}`,

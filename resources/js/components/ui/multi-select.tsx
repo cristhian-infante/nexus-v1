@@ -14,6 +14,7 @@ import {
     CommandGroup,
     CommandInput,
     CommandItem,
+    CommandList,
     CommandSeparator,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
@@ -117,10 +118,11 @@ export function MultiSelect({
                 </button>
             )}
             </div>
-            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+            {/* Tailwind 4: variable CSS con w-(--var); w-[--var] era sintaxis de Tailwind 3 y se ignoraba */}
+            <PopoverContent className="w-(--radix-popover-trigger-width) min-w-56 p-0" align="start">
                 <Command>
                     <CommandInput placeholder="Buscar..." />
-                    <CommandEmpty>No se encontraron opciones</CommandEmpty>
+                    {/* "Seleccionar todo / Limpiar selección" queda fijo; solo las opciones hacen scroll */}
                     <CommandGroup>
                         <CommandItem value="__toggle_all__" onSelect={handleToggleAll}>
                             <div
@@ -141,6 +143,8 @@ export function MultiSelect({
                         </CommandItem>
                     </CommandGroup>
                     <CommandSeparator />
+                    <CommandList className="max-h-64">
+                    <CommandEmpty>No se encontraron opciones</CommandEmpty>
                     <CommandGroup>
                         {safeOptions.map((option) => (
                             <CommandItem
@@ -164,6 +168,7 @@ export function MultiSelect({
                             </CommandItem>
                         ))}
                     </CommandGroup>
+                    </CommandList>
                 </Command>
             </PopoverContent>
         </Popover>
