@@ -67,6 +67,7 @@ export function MultiSelect({
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
+            <div className={cn("relative w-full min-w-0", className)}>
             <PopoverTrigger asChild>
                 <Button
                     variant="outline"
@@ -74,7 +75,7 @@ export function MultiSelect({
                     aria-expanded={open}
                     className={cn(
                         "w-full min-w-0 justify-between gap-2 h-9 font-normal",
-                        className
+                        safeValue.length > 0 && "pr-9"
                     )}
                     title={selectedLabels.join(", ") || undefined}
                 >
@@ -100,19 +101,22 @@ export function MultiSelect({
                             </>
                         )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                        {safeValue.length > 0 && (
-                            <X
-                                className="h-4 w-4 opacity-50 hover:opacity-100"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onChange([]);
-                                }}
-                            />
-                        )}
-                    </div>
                 </Button>
             </PopoverTrigger>
+            {/* La X va FUERA del Button: el Button aplica [&_svg]:pointer-events-none,
+                así que un ícono dentro de él nunca recibe el clic (lo recibía el botón y abría la lista). */}
+            {safeValue.length > 0 && (
+                <button
+                    type="button"
+                    aria-label="Limpiar selección"
+                    title="Limpiar selección"
+                    onClick={() => onChange([])}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    <X className="h-4 w-4" />
+                </button>
+            )}
+            </div>
             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                 <Command>
                     <CommandInput placeholder="Buscar..." />
