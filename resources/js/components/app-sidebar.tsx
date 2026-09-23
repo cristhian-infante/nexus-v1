@@ -47,27 +47,6 @@ const mainNavGroup: NavGroup[] = [
                 items: [
                     {
                         title: 'Sistemas Operativos',
-                        href: inventario.sistemasOperativos.index(),
-                        permission: 'inventario.sistemas-operativos.ver',
-                    },
-                    {
-                        title: 'Antivirus',
-                        href: inventario.antivirus.index(),
-                        permission: 'inventario.antivirus.ver',
-                    },
-                    {
-                        title: 'Aplicaciones',
-                        href: '#',
-                        permission: ''
-                    },
-                ]
-            },
-            {
-                title: 'Software New',
-                icon: Package,
-                items: [
-                    {
-                        title: 'Sistemas Operativos',
                         href: software.index({ tipo: 'sistemas-operativos' }),
                         permission: 'inventario.sistemas-operativos.ver',
                     },

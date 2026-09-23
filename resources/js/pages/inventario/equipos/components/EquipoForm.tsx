@@ -9,6 +9,7 @@ import { EquipoRemoteAccess } from "./formulario/EquipoRemoteAccess";
 import { EquipoMaintenance } from "./formulario/EquipoMaintenance";
 import { EquipoEvidencias } from "./formulario/EquipoEvidencias";
 import { useRef, useState } from "react";
+import type { OpcionSoftware, SoftwareInstalado } from "../types";
 
 interface EquipoFormProps {
     equipo?: any;
@@ -18,8 +19,9 @@ interface EquipoFormProps {
     proveedores: any[];
     empresas: any[];
     sedes: any[];
-    antivirus: any[];
-    sistemasOperativos: any[];
+    antivirus: OpcionSoftware[];
+    sistemasOperativos: OpcionSoftware[];
+    aplicaciones: OpcionSoftware[];
     isEditing?: boolean;
     isEdit?: boolean;
     onSuccess?: () => void;
@@ -36,6 +38,7 @@ export function EquipoForm({
     sedes,
     antivirus,
     sistemasOperativos,
+    aplicaciones,
     isEditing,
     isEdit,
     onSuccess,
@@ -62,11 +65,13 @@ export function EquipoForm({
         nombre_usuario_pc: equipo?.nombre_usuario_pc || '',
         dominio: equipo?.dominio || '',
         os_licenciado: equipo?.os_licenciado || false,
-        antivirus_id: equipo?.antivirus_id || '',
+        // Software instalado (equipo_software): el backend los envía como sistema_operativo / antivirus / aplicaciones
+        sistema_operativo_id: equipo?.sistema_operativo?.id ? String(equipo.sistema_operativo.id) : '',
+        antivirus_id: equipo?.antivirus?.id ? String(equipo.antivirus.id) : '',
+        aplicaciones: (equipo?.aplicaciones ?? []).map((a: SoftwareInstalado) => String(a.id)) as string[],
         vpn: equipo?.vpn || '',
         tipo_acceso_remoto: equipo?.tipo_acceso_remoto || '',
         codigo_acceso_remoto: equipo?.codigo_acceso_remoto || '',
-        sistema_operativo_id: equipo?.sistema_operativo_id || '',
         ultimo_mantenimiento: equipo?.ultimo_mantenimiento || '',
         notas_condicion: equipo?.notas_condicion || '',
         evidencias: [],
@@ -249,6 +254,7 @@ export function EquipoForm({
                                 errors={errors}
                                 sistemasOperativos={sistemasOperativos}
                                 antivirus={antivirus}
+                                aplicaciones={aplicaciones}
                                 isEditMode={isEditMode}
                             />
                             <EquipoRemoteAccess

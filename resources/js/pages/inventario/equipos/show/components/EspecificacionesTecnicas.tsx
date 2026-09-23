@@ -1,7 +1,8 @@
 // resources/js/pages/inventario/equipos/components/show/EspecificacionesTecnicas.tsx
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Cpu, HardDrive, Server, Network, User, Monitor, Shield, Wifi, Laptop } from 'lucide-react';
+import { Cpu, HardDrive, Server, Network, User, Monitor, Shield, Wifi, Laptop, AppWindow } from 'lucide-react';
 import ToggleSi from '@/components/ui/ToggleSi';
+import { Badge } from '@/components/ui/badge';
 import { Equipo } from '../../types';
 
 interface EspecificacionesTecnicasProps {
@@ -53,8 +54,8 @@ export default function EspecificacionesTecnicas({ equipo }: EspecificacionesTec
                             value={
                                 sistemaOperativo ? (
                                     <span>
-                                        {sistemaOperativo.nombre}
-                                        {sistemaOperativo.version && ` ${sistemaOperativo.version}`}
+                                        {sistemaOperativo.nombre_mostrar ||
+                                            `${sistemaOperativo.nombre}${sistemaOperativo.version ? ` ${sistemaOperativo.version}` : ''}`}
                                     </span>
                                 ) : '-'
                             }
@@ -96,6 +97,26 @@ export default function EspecificacionesTecnicas({ equipo }: EspecificacionesTec
                             </span>
                         </div>
                     </div>
+                </div>
+
+                <div className="mt-3 pt-2 border-t border-border">
+                    <div className="flex items-center gap-1.5 mb-2">
+                        <AppWindow className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                            Aplicaciones instaladas
+                        </span>
+                    </div>
+                    {equipo.aplicaciones?.length ? (
+                        <div className="flex flex-wrap gap-1.5">
+                            {equipo.aplicaciones.map((app) => (
+                                <Badge key={app.id} variant="secondary" className="font-normal">
+                                    {app.nombre_mostrar || `${app.nombre}${app.version ? ` ${app.version}` : ''}`}
+                                </Badge>
+                            ))}
+                        </div>
+                    ) : (
+                        <span className="text-xs text-muted-foreground">Sin aplicaciones registradas</span>
+                    )}
                 </div>
             </CardContent>
         </Card>

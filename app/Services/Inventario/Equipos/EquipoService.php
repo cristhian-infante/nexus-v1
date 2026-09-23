@@ -2,14 +2,15 @@
 
 namespace App\Services\Inventario\Equipos;
 
-use App\Models\Antivirus;
+use App\Enums\TipoSoftware;
 use App\Models\Empresa;
 use App\Models\Equipo;
+use App\Models\Equipo_Software;
 use App\Models\Evidencia;
 use App\Models\Fabricante;
 use App\Models\Modelo;
 use App\Models\Sede;
-use App\Models\SistemaOperativo;
+use App\Models\Software;
 use App\Models\TipoActivo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,9 +32,45 @@ class EquipoService
                                         ->where('estado', true)->orderBy('nombre')->get(),
             'empresas'           => Empresa::select('id', 'razon_social')->where('estado', true)->orderBy('razon_social')->get(),
             'sedes'              => Sede::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
-            'antivirus'          => Antivirus::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
-            'sistemasOperativos' => SistemaOperativo::select('id', 'nombre_mostrar')->where('estado', true)->orderBy('nombre_mostrar')->get(),
+            'sistemasOperativos' => $this->opcionesSoftware(TipoSoftware::SistemaOperativo),
+            'antivirus'          => $this->opcionesSoftware(TipoSoftware::Antivirus),
+            'aplicaciones'       => $this->opcionesSoftware(TipoSoftware::Aplicacion),
         ];
+    }
+
+    /**
+     * Opciones activas del catálogo de software para los selects del formulario.
+     */
+    protected function opcionesSoftware(TipoSoftware $tipo)
+    {
+        return Software::select('id', 'nombre', 'nombre_mostrar', 'version')
+            ->where('tipo', $tipo)
+            ->where('estado', true)
+            ->orderBy('nombre')
+            ->orderBy('version')
+            ->get()
+            ->append('nombre_completo');
+    }
+
+    /**
+     * Reemplaza el software instalado del equipo (equipo_software) con lo enviado en el formulario.
+     * Los Form Requests ya validaron que cada id sea del tipo correcto.
+     * sync() conserva licencia_id y fecha_instalacion de lo que ya estaba instalado.
+     */
+    protected function sincronizarSoftware(Equipo $equipo, Request $request): void
+    {
+        $ids = collect([$request->input('sistema_operativo_id'), $request->input('antivirus_id')])
+            ->merge($request->input('aplicaciones', []))
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        // Filas en papelera chocarían con el índice único (equipo_id, software_id) al volver a instalar
+        Equipo_Software::onlyTrashed()->where('equipo_id', $equipo->id)->forceDelete();
+
+        $equipo->software()->sync($ids);
     }
 
     /**
@@ -181,17 +218,16 @@ class EquipoService
                 'nombre_usuario_pc'     => $request->nombre_usuario_pc,
                 'dominio'               => $request->dominio,
                 'os_licenciado'         => $request->boolean('os_licenciado'),
-                'antivirus_id'          => $request->antivirus_id,
                 'vpn'                   => $request->vpn,
                 'tipo_acceso_remoto'    => $request->tipo_acceso_remoto,
                 'codigo_acceso_remoto'  => $request->codigo_acceso_remoto,
-                'sistema_operativo_id'  => $request->sistema_operativo_id,
                 'ultimo_mantenimiento'  => $request->ultimo_mantenimiento,
                 'notas_condicion'       => $request->notas_condicion,
                 'creado_por'            => auth()->id(),
                 'actualizado_por'       => auth()->id(),
             ]);
 
+            $this->sincronizarSoftware($equipo, $request);
             $this->storeEvidencias($equipo, $request);
 
             return $equipo;
@@ -262,16 +298,15 @@ class EquipoService
                 'nombre_usuario_pc'     => $request->nombre_usuario_pc,
                 'dominio'               => $request->dominio,
                 'os_licenciado'         => $request->boolean('os_licenciado'),
-                'antivirus_id'          => $request->antivirus_id,
                 'vpn'                   => $request->vpn,
                 'tipo_acceso_remoto'    => $request->tipo_acceso_remoto,
                 'codigo_acceso_remoto'  => $request->codigo_acceso_remoto,
-                'sistema_operativo_id'  => $request->sistema_operativo_id,
                 'ultimo_mantenimiento'  => $request->ultimo_mantenimiento,
                 'notas_condicion'       => $request->notas_condicion,
                 'actualizado_por'       => auth()->id(),
             ]);
 
+            $this->sincronizarSoftware($equipo, $request);
             $this->deleteEvidencias($request);
             $this->updateEvidenciasNotas($request);
 

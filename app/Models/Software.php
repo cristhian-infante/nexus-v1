@@ -40,6 +40,12 @@ class Software extends Model
     public function actualizador() { return $this->belongsTo(User::class, 'actualizado_por'); }
     public function eliminador() { return $this->belongsTo(User::class, 'eliminado_por'); }
 
+    // "Microsoft Windows 11 Pro": usa nombre_mostrar si existe, si no nombre + versión
+    public function getNombreCompletoAttribute(): string
+    {
+        return $this->nombre_mostrar ?: trim("{$this->nombre} {$this->version}");
+    }
+
     public function licencias() { return $this->hasMany(Licencia::class); }
     public function equipos() { return $this->belongsToMany(Equipo::class, 'equipo_software')->withPivot('licencia_id')->withTimestamps(); }
 }

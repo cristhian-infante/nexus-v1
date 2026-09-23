@@ -2,6 +2,7 @@
 import { dashboard } from "@/routes";
 import inventario from "@/routes/inventario";
 import { EquipoForm } from "../components/EquipoForm";
+import type { OpcionSoftware } from "../types";
 
 interface EditEquipoProps {
     equipo: any;
@@ -11,8 +12,9 @@ interface EditEquipoProps {
     proveedores: any[];
     empresas: any[];
     sedes: any[];
-    antivirus: any[];
-    sistemasOperativos: any[];
+    antivirus: OpcionSoftware[];
+    sistemasOperativos: OpcionSoftware[];
+    aplicaciones: OpcionSoftware[];
 }
 
 export default function EditEquipo({
@@ -24,7 +26,8 @@ export default function EditEquipo({
     empresas,
     sedes,
     antivirus,
-    sistemasOperativos
+    sistemasOperativos,
+    aplicaciones
 }: EditEquipoProps) {
     return (
         <EquipoForm
@@ -37,6 +40,7 @@ export default function EditEquipo({
             sedes={sedes}
             antivirus={antivirus}
             sistemasOperativos={sistemasOperativos}
+            aplicaciones={aplicaciones}
             isEdit={true}
         />
     );

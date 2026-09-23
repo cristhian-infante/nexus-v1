@@ -98,12 +98,11 @@ class EquipoController extends Controller implements HasMiddleware
             'modelo',
             'empresa',
             'sede',
-            'sistemaOperativo',
-            'antivirus',
+            'software',
             'evidencias.asignacion.persona',
             'asignaciones.persona',
             'asignaciones.evidencias',
-        ]);
+        ])->append(Equipo::SOFTWARE_APPENDS);
 
         return Inertia::render('inventario/equipos/edit/index', $data);
     }
@@ -149,8 +148,7 @@ class EquipoController extends Controller implements HasMiddleware
             'fabricante:id,nombre',
             'tipoActivo:id,nombre',
             'modelo:id,nombre,cpu,ram_gb,tipo_disco_duro,disco_duro_gb,ssd_gb,gpu,motherboard',
-            'sistemaOperativo:id,nombre,version',
-            'antivirus:id,nombre,version',
+            'software',
             'empresa:id,razon_social',
             'sede:id,nombre',
             'asignaciones.persona',
@@ -163,6 +161,7 @@ class EquipoController extends Controller implements HasMiddleware
             'evidencias',
             'estadoHistorial.usuario:id,name',
         );
+        $equipo->append(Equipo::SOFTWARE_APPENDS);
 
         $usuarios = User::select('id', 'name')->orderBy('name')->get();
 

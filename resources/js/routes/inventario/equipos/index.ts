@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import configuraciones from './configuraciones'
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::trashed
- * @see app/Http/Controllers/Inventario/EquipoController.php:191
+ * @see app/Http/Controllers/Inventario/EquipoController.php:190
  * @route '/inventario/equipos/papelera'
  */
 export const trashed = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ trashed.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::trashed
- * @see app/Http/Controllers/Inventario/EquipoController.php:191
+ * @see app/Http/Controllers/Inventario/EquipoController.php:190
  * @route '/inventario/equipos/papelera'
  */
 trashed.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ trashed.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::trashed
- * @see app/Http/Controllers/Inventario/EquipoController.php:191
+ * @see app/Http/Controllers/Inventario/EquipoController.php:190
  * @route '/inventario/equipos/papelera'
  */
 trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::trashed
- * @see app/Http/Controllers/Inventario/EquipoController.php:191
+ * @see app/Http/Controllers/Inventario/EquipoController.php:190
  * @route '/inventario/equipos/papelera'
  */
 trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::trashed
- * @see app/Http/Controllers/Inventario/EquipoController.php:191
+ * @see app/Http/Controllers/Inventario/EquipoController.php:190
  * @route '/inventario/equipos/papelera'
  */
     const trashedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::trashed
- * @see app/Http/Controllers/Inventario/EquipoController.php:191
+ * @see app/Http/Controllers/Inventario/EquipoController.php:190
  * @route '/inventario/equipos/papelera'
  */
         trashedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,7 +64,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::trashed
- * @see app/Http/Controllers/Inventario/EquipoController.php:191
+ * @see app/Http/Controllers/Inventario/EquipoController.php:190
  * @route '/inventario/equipos/papelera'
  */
         trashedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -80,7 +80,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     trashed.form = trashedForm
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::ultimaEtiqueta
- * @see app/Http/Controllers/Inventario/EquipoController.php:259
+ * @see app/Http/Controllers/Inventario/EquipoController.php:258
  * @route '/inventario/equipos/ultima-etiqueta'
  */
 export const ultimaEtiqueta = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -95,7 +95,7 @@ ultimaEtiqueta.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::ultimaEtiqueta
- * @see app/Http/Controllers/Inventario/EquipoController.php:259
+ * @see app/Http/Controllers/Inventario/EquipoController.php:258
  * @route '/inventario/equipos/ultima-etiqueta'
  */
 ultimaEtiqueta.url = (options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ ultimaEtiqueta.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::ultimaEtiqueta
- * @see app/Http/Controllers/Inventario/EquipoController.php:259
+ * @see app/Http/Controllers/Inventario/EquipoController.php:258
  * @route '/inventario/equipos/ultima-etiqueta'
  */
 ultimaEtiqueta.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ ultimaEtiqueta.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::ultimaEtiqueta
- * @see app/Http/Controllers/Inventario/EquipoController.php:259
+ * @see app/Http/Controllers/Inventario/EquipoController.php:258
  * @route '/inventario/equipos/ultima-etiqueta'
  */
 ultimaEtiqueta.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +123,7 @@ ultimaEtiqueta.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::ultimaEtiqueta
- * @see app/Http/Controllers/Inventario/EquipoController.php:259
+ * @see app/Http/Controllers/Inventario/EquipoController.php:258
  * @route '/inventario/equipos/ultima-etiqueta'
  */
     const ultimaEtiquetaForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -133,7 +133,7 @@ ultimaEtiqueta.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::ultimaEtiqueta
- * @see app/Http/Controllers/Inventario/EquipoController.php:259
+ * @see app/Http/Controllers/Inventario/EquipoController.php:258
  * @route '/inventario/equipos/ultima-etiqueta'
  */
         ultimaEtiquetaForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -142,7 +142,7 @@ ultimaEtiqueta.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
         })
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::ultimaEtiqueta
- * @see app/Http/Controllers/Inventario/EquipoController.php:259
+ * @see app/Http/Controllers/Inventario/EquipoController.php:258
  * @route '/inventario/equipos/ultima-etiqueta'
  */
         ultimaEtiquetaForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -158,7 +158,7 @@ ultimaEtiqueta.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
     ultimaEtiqueta.form = ultimaEtiquetaForm
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::cambiarEstado
- * @see app/Http/Controllers/Inventario/EquipoController.php:241
+ * @see app/Http/Controllers/Inventario/EquipoController.php:240
  * @route '/inventario/equipos/{equipo}/cambiar-estado'
  */
 export const cambiarEstado = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -173,7 +173,7 @@ cambiarEstado.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::cambiarEstado
- * @see app/Http/Controllers/Inventario/EquipoController.php:241
+ * @see app/Http/Controllers/Inventario/EquipoController.php:240
  * @route '/inventario/equipos/{equipo}/cambiar-estado'
  */
 cambiarEstado.url = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions) => {
@@ -206,7 +206,7 @@ cambiarEstado.url = (args: { equipo: string | { etiqueta: string } } | [equipo: 
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::cambiarEstado
- * @see app/Http/Controllers/Inventario/EquipoController.php:241
+ * @see app/Http/Controllers/Inventario/EquipoController.php:240
  * @route '/inventario/equipos/{equipo}/cambiar-estado'
  */
 cambiarEstado.patch = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -216,7 +216,7 @@ cambiarEstado.patch = (args: { equipo: string | { etiqueta: string } } | [equipo
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::cambiarEstado
- * @see app/Http/Controllers/Inventario/EquipoController.php:241
+ * @see app/Http/Controllers/Inventario/EquipoController.php:240
  * @route '/inventario/equipos/{equipo}/cambiar-estado'
  */
     const cambiarEstadoForm = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -231,7 +231,7 @@ cambiarEstado.patch = (args: { equipo: string | { etiqueta: string } } | [equipo
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::cambiarEstado
- * @see app/Http/Controllers/Inventario/EquipoController.php:241
+ * @see app/Http/Controllers/Inventario/EquipoController.php:240
  * @route '/inventario/equipos/{equipo}/cambiar-estado'
  */
         cambiarEstadoForm.patch = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -247,7 +247,7 @@ cambiarEstado.patch = (args: { equipo: string | { etiqueta: string } } | [equipo
     cambiarEstado.form = cambiarEstadoForm
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::restaurar
- * @see app/Http/Controllers/Inventario/EquipoController.php:217
+ * @see app/Http/Controllers/Inventario/EquipoController.php:216
  * @route '/inventario/equipos/{equipo}/restaurar'
  */
 export const restaurar = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -262,7 +262,7 @@ restaurar.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::restaurar
- * @see app/Http/Controllers/Inventario/EquipoController.php:217
+ * @see app/Http/Controllers/Inventario/EquipoController.php:216
  * @route '/inventario/equipos/{equipo}/restaurar'
  */
 restaurar.url = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions) => {
@@ -295,7 +295,7 @@ restaurar.url = (args: { equipo: string | { etiqueta: string } } | [equipo: stri
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::restaurar
- * @see app/Http/Controllers/Inventario/EquipoController.php:217
+ * @see app/Http/Controllers/Inventario/EquipoController.php:216
  * @route '/inventario/equipos/{equipo}/restaurar'
  */
 restaurar.patch = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -305,7 +305,7 @@ restaurar.patch = (args: { equipo: string | { etiqueta: string } } | [equipo: st
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::restaurar
- * @see app/Http/Controllers/Inventario/EquipoController.php:217
+ * @see app/Http/Controllers/Inventario/EquipoController.php:216
  * @route '/inventario/equipos/{equipo}/restaurar'
  */
     const restaurarForm = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -320,7 +320,7 @@ restaurar.patch = (args: { equipo: string | { etiqueta: string } } | [equipo: st
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::restaurar
- * @see app/Http/Controllers/Inventario/EquipoController.php:217
+ * @see app/Http/Controllers/Inventario/EquipoController.php:216
  * @route '/inventario/equipos/{equipo}/restaurar'
  */
         restaurarForm.patch = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -336,7 +336,7 @@ restaurar.patch = (args: { equipo: string | { etiqueta: string } } | [equipo: st
     restaurar.form = restaurarForm
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::eliminarDefinitivo
- * @see app/Http/Controllers/Inventario/EquipoController.php:229
+ * @see app/Http/Controllers/Inventario/EquipoController.php:228
  * @route '/inventario/equipos/{equipo}/eliminar-definitivo'
  */
 export const eliminarDefinitivo = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -351,7 +351,7 @@ eliminarDefinitivo.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::eliminarDefinitivo
- * @see app/Http/Controllers/Inventario/EquipoController.php:229
+ * @see app/Http/Controllers/Inventario/EquipoController.php:228
  * @route '/inventario/equipos/{equipo}/eliminar-definitivo'
  */
 eliminarDefinitivo.url = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions) => {
@@ -384,7 +384,7 @@ eliminarDefinitivo.url = (args: { equipo: string | { etiqueta: string } } | [equ
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::eliminarDefinitivo
- * @see app/Http/Controllers/Inventario/EquipoController.php:229
+ * @see app/Http/Controllers/Inventario/EquipoController.php:228
  * @route '/inventario/equipos/{equipo}/eliminar-definitivo'
  */
 eliminarDefinitivo.delete = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -394,7 +394,7 @@ eliminarDefinitivo.delete = (args: { equipo: string | { etiqueta: string } } | [
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::eliminarDefinitivo
- * @see app/Http/Controllers/Inventario/EquipoController.php:229
+ * @see app/Http/Controllers/Inventario/EquipoController.php:228
  * @route '/inventario/equipos/{equipo}/eliminar-definitivo'
  */
     const eliminarDefinitivoForm = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -409,7 +409,7 @@ eliminarDefinitivo.delete = (args: { equipo: string | { etiqueta: string } } | [
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::eliminarDefinitivo
- * @see app/Http/Controllers/Inventario/EquipoController.php:229
+ * @see app/Http/Controllers/Inventario/EquipoController.php:228
  * @route '/inventario/equipos/{equipo}/eliminar-definitivo'
  */
         eliminarDefinitivoForm.delete = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -636,7 +636,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::show
- * @see app/Http/Controllers/Inventario/EquipoController.php:141
+ * @see app/Http/Controllers/Inventario/EquipoController.php:140
  * @route '/inventario/equipos/{equipo}'
  */
 export const show = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -651,7 +651,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::show
- * @see app/Http/Controllers/Inventario/EquipoController.php:141
+ * @see app/Http/Controllers/Inventario/EquipoController.php:140
  * @route '/inventario/equipos/{equipo}'
  */
 show.url = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -679,7 +679,7 @@ show.url = (args: { equipo: string | number } | [equipo: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::show
- * @see app/Http/Controllers/Inventario/EquipoController.php:141
+ * @see app/Http/Controllers/Inventario/EquipoController.php:140
  * @route '/inventario/equipos/{equipo}'
  */
 show.get = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -688,7 +688,7 @@ show.get = (args: { equipo: string | number } | [equipo: string | number ] | str
 })
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::show
- * @see app/Http/Controllers/Inventario/EquipoController.php:141
+ * @see app/Http/Controllers/Inventario/EquipoController.php:140
  * @route '/inventario/equipos/{equipo}'
  */
 show.head = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -698,7 +698,7 @@ show.head = (args: { equipo: string | number } | [equipo: string | number ] | st
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::show
- * @see app/Http/Controllers/Inventario/EquipoController.php:141
+ * @see app/Http/Controllers/Inventario/EquipoController.php:140
  * @route '/inventario/equipos/{equipo}'
  */
     const showForm = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -708,7 +708,7 @@ show.head = (args: { equipo: string | number } | [equipo: string | number ] | st
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::show
- * @see app/Http/Controllers/Inventario/EquipoController.php:141
+ * @see app/Http/Controllers/Inventario/EquipoController.php:140
  * @route '/inventario/equipos/{equipo}'
  */
         showForm.get = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -717,7 +717,7 @@ show.head = (args: { equipo: string | number } | [equipo: string | number ] | st
         })
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::show
- * @see app/Http/Controllers/Inventario/EquipoController.php:141
+ * @see app/Http/Controllers/Inventario/EquipoController.php:140
  * @route '/inventario/equipos/{equipo}'
  */
         showForm.head = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -835,7 +835,7 @@ edit.head = (args: { equipo: string | { etiqueta: string } } | [equipo: string |
     edit.form = editForm
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::update
- * @see app/Http/Controllers/Inventario/EquipoController.php:111
+ * @see app/Http/Controllers/Inventario/EquipoController.php:110
  * @route '/inventario/equipos/{equipo}'
  */
 export const update = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -850,7 +850,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::update
- * @see app/Http/Controllers/Inventario/EquipoController.php:111
+ * @see app/Http/Controllers/Inventario/EquipoController.php:110
  * @route '/inventario/equipos/{equipo}'
  */
 update.url = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -878,7 +878,7 @@ update.url = (args: { equipo: string | number } | [equipo: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::update
- * @see app/Http/Controllers/Inventario/EquipoController.php:111
+ * @see app/Http/Controllers/Inventario/EquipoController.php:110
  * @route '/inventario/equipos/{equipo}'
  */
 update.put = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -887,7 +887,7 @@ update.put = (args: { equipo: string | number } | [equipo: string | number ] | s
 })
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::update
- * @see app/Http/Controllers/Inventario/EquipoController.php:111
+ * @see app/Http/Controllers/Inventario/EquipoController.php:110
  * @route '/inventario/equipos/{equipo}'
  */
 update.patch = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -897,7 +897,7 @@ update.patch = (args: { equipo: string | number } | [equipo: string | number ] |
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::update
- * @see app/Http/Controllers/Inventario/EquipoController.php:111
+ * @see app/Http/Controllers/Inventario/EquipoController.php:110
  * @route '/inventario/equipos/{equipo}'
  */
     const updateForm = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -912,7 +912,7 @@ update.patch = (args: { equipo: string | number } | [equipo: string | number ] |
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::update
- * @see app/Http/Controllers/Inventario/EquipoController.php:111
+ * @see app/Http/Controllers/Inventario/EquipoController.php:110
  * @route '/inventario/equipos/{equipo}'
  */
         updateForm.put = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -926,7 +926,7 @@ update.patch = (args: { equipo: string | number } | [equipo: string | number ] |
         })
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::update
- * @see app/Http/Controllers/Inventario/EquipoController.php:111
+ * @see app/Http/Controllers/Inventario/EquipoController.php:110
  * @route '/inventario/equipos/{equipo}'
  */
         updateForm.patch = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -942,7 +942,7 @@ update.patch = (args: { equipo: string | number } | [equipo: string | number ] |
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::destroy
- * @see app/Http/Controllers/Inventario/EquipoController.php:177
+ * @see app/Http/Controllers/Inventario/EquipoController.php:176
  * @route '/inventario/equipos/{equipo}'
  */
 export const destroy = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -957,7 +957,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::destroy
- * @see app/Http/Controllers/Inventario/EquipoController.php:177
+ * @see app/Http/Controllers/Inventario/EquipoController.php:176
  * @route '/inventario/equipos/{equipo}'
  */
 destroy.url = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions) => {
@@ -990,7 +990,7 @@ destroy.url = (args: { equipo: string | { etiqueta: string } } | [equipo: string
 
 /**
 * @see \App\Http\Controllers\Inventario\EquipoController::destroy
- * @see app/Http/Controllers/Inventario/EquipoController.php:177
+ * @see app/Http/Controllers/Inventario/EquipoController.php:176
  * @route '/inventario/equipos/{equipo}'
  */
 destroy.delete = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1000,7 +1000,7 @@ destroy.delete = (args: { equipo: string | { etiqueta: string } } | [equipo: str
 
     /**
 * @see \App\Http\Controllers\Inventario\EquipoController::destroy
- * @see app/Http/Controllers/Inventario/EquipoController.php:177
+ * @see app/Http/Controllers/Inventario/EquipoController.php:176
  * @route '/inventario/equipos/{equipo}'
  */
     const destroyForm = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1015,7 +1015,7 @@ destroy.delete = (args: { equipo: string | { etiqueta: string } } | [equipo: str
 
             /**
 * @see \App\Http\Controllers\Inventario\EquipoController::destroy
- * @see app/Http/Controllers/Inventario/EquipoController.php:177
+ * @see app/Http/Controllers/Inventario/EquipoController.php:176
  * @route '/inventario/equipos/{equipo}'
  */
         destroyForm.delete = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

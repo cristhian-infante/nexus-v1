@@ -5,8 +5,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Inventario\FabricanteController;
 use App\Http\Controllers\Inventario\ModeloController;
 use App\Http\Controllers\Inventario\TipoActivoController;
-use App\Http\Controllers\Inventario\SistemasOperativosController;
-use App\Http\Controllers\Inventario\AntivirusController;
 use App\Http\Controllers\Inventario\EquipoController;
 use App\Http\Controllers\Inventario\AsignacionController;
 use App\Http\Controllers\Inventario\EvidenciaController;
@@ -107,25 +105,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::patch('modelos/{modelo}/restaurar', [ModeloController::class, 'restore'])->name('modelos.restaurar');
         Route::delete('modelos/{modelo}/eliminar-definitivo', [ModeloController::class, 'forceDelete'])->name('modelos.eliminar-definitivo');
 
-        // ============================================
-        // SISTEMAS OPERATIVOS
-        // ============================================
-        Route::get('sistemas-operativos/papelera', [SistemasOperativosController::class, 'trashed'])->name('sistemas-operativos.trashed');
-        Route::resource('sistemas-operativos', SistemasOperativosController::class)->names('sistemas-operativos');
-
-        Route::patch('sistemas-operativos/{sistemasOperativo}/cambiar-estado', [SistemasOperativosController::class, 'toggleStatus'])->name('sistemas-operativos.cambiar-estado');
-        Route::patch('sistemas-operativos/{sistemasOperativo}/restaurar', [SistemasOperativosController::class, 'restore'])->name('sistemas-operativos.restaurar');
-        Route::delete('sistemas-operativos/{sistemasOperativo}/eliminar-definitivo', [SistemasOperativosController::class, 'forceDelete'])->name('sistemas-operativos.eliminar-definitivo');
-
-        // ============================================
-        // ANTIVIRUS
-        // ============================================
-        Route::get('antivirus/papelera', [AntivirusController::class, 'trashed'])->name('antivirus.trashed');
-        Route::resource('antivirus', AntivirusController::class)->names('antivirus');
-
-        Route::patch('antivirus/{antivirus}/cambiar-estado', [AntivirusController::class, 'toggleStatus'])->name('antivirus.cambiar-estado');
-        Route::patch('antivirus/{antivirus}/restaurar', [AntivirusController::class, 'restore'])->name('antivirus.restaurar');
-        Route::delete('antivirus/{antivirus}/eliminar-definitivo', [AntivirusController::class, 'forceDelete'])->name('antivirus.eliminar-definitivo');
+        // Sistemas operativos y antivirus → ver grupo SOFTWARE (/software/{tipo})
 
         // ============================================
         // EQUIPOS

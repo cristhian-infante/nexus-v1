@@ -132,8 +132,7 @@ class ActaController extends Controller implements HasMiddleware
             'asignacion.equipo.tipoActivo:id,nombre',
             'asignacion.equipo.fabricante:id,nombre',
             'asignacion.equipo.modelo:id,nombre',
-            'asignacion.equipo.sistemaOperativo:id,nombre_mostrar',
-            'asignacion.equipo.antivirus:id,nombre',
+            'asignacion.equipo.software',
             'asignacion.persona.empresa:id,razon_social,abreviatura',
             'asignacion.persona.sede:id,nombre',
             'asignacion.persona.cargo:id,nombre',
@@ -147,6 +146,7 @@ class ActaController extends Controller implements HasMiddleware
             'actaAnterior:id,codigo_documento,version',
             'actasPosteriores:id,codigo_documento,version,acta_anterior_id',
         ]);
+        $acta->asignacion?->equipo?->append(\App\Models\Equipo::SOFTWARE_APPENDS);
 
         //return response()->json($acta);
         return Inertia::render('inventario/actas/show', [

@@ -40,8 +40,6 @@ class DataFinalSeeder extends Seeder
     DB::table('asignaciones')->truncate();
     DB::table('equipos')->truncate();
     //DB::table('proveedores')->truncate();
-    DB::table('antivirus')->truncate();
-    DB::table('sistemas_operativos')->truncate();
     DB::table('modelos')->truncate();
     DB::table('fabricante_tipo_activo')->truncate();
     DB::table('fabricantes')->truncate();
@@ -80,8 +78,6 @@ class DataFinalSeeder extends Seeder
         $this->importFabricantes($spreadsheet->getSheetByName('fabricantes'));
         $this->importFabricanteTipoActivo($spreadsheet->getSheetByName('fabricante_tipo_activo'));
         $this->importModelos($spreadsheet->getSheetByName('modelos'));
-        $this->importSistemasOperativos($spreadsheet->getSheetByName('sistemas_operativos'));
-        $this->importAntivirus($spreadsheet->getSheetByName('antivirus'));
         // $this->importProveedores($spreadsheet->getSheetByName('proveedores'));
         $this->importEquipos($spreadsheet->getSheetByName('equipos'));
         $this->importAsignaciones($spreadsheet->getSheetByName('asignaciones'));
@@ -397,42 +393,6 @@ class DataFinalSeeder extends Seeder
         DB::table('modelos')->insert($filas);
     }
 
-    protected function importSistemasOperativos(?Worksheet $sheet): void
-    {
-        if (! $sheet) return;
-        $filas = [];
-        foreach ($this->filas($sheet) as $r) {
-            $filas[] = [
-                'id' => $this->i($r[0]),
-                'nombre_mostrar' => $this->n($r[1]),
-                'nombre' => $this->n($r[2]),
-                'version' => $this->n($r[3]),
-                'descripcion' => $this->n($r[4]),
-                'estado' => $this->b($r[5], true),
-                'created_at' => $this->fecha($r[6]) ?? now(),
-                'updated_at' => $this->fecha($r[7]) ?? now(),
-            ];
-        }
-        DB::table('sistemas_operativos')->insert($filas);
-    }
-
-    protected function importAntivirus(?Worksheet $sheet): void
-    {
-        if (! $sheet) return;
-        $filas = [];
-        foreach ($this->filas($sheet) as $r) {
-            $filas[] = [
-                'id' => $this->i($r[0]),
-                'nombre' => $this->n($r[1]),
-                'version' => $this->n($r[2]),
-                'estado' => $this->b($r[3], true),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-        DB::table('antivirus')->insert($filas);
-    }
-
     // protected function importProveedores(?Worksheet $sheet): void
     // {
     //     if (! $sheet) return;
@@ -495,11 +455,11 @@ class DataFinalSeeder extends Seeder
                 'nombre_usuario_pc' => $this->n($r[14]),
                 'dominio' => $this->n($r[15]),
                 'os_licenciado' => $this->b($r[16], true),
-                'antivirus_id' => $this->i($r[17]),
+                // $r[17] (antivirus_id) y $r[21] (sistema_operativo_id) ya no se usan:
+                // el software del equipo se importa desde la hoja equipo_software
                 'vpn' => $this->n($r[18]),
                 'tipo_acceso_remoto' => $this->n($r[19]),
                 'codigo_acceso_remoto' => $this->n($r[20]),
-                'sistema_operativo_id' => $this->i($r[21]),
                 'ultimo_mantenimiento' => $this->fecha($r[22]),
                 'notas_condicion' => $this->n($r[23]),
                 'created_at' => now(),

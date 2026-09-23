@@ -65,8 +65,7 @@ class DashboardService
             'equipo.tipoActivo',
             'equipo.fabricante',
             'equipo.modelo',
-            'equipo.sistemaOperativo',
-            'equipo.antivirus',
+            'equipo.software',
             'equipo.empresa',
             'equipo.sede',
             'persona',
@@ -76,7 +75,8 @@ class DashboardService
             ->where('persona_id', $user->persona_id)
             ->whereNull('fecha_devolucion')
             ->orderByDesc('fecha_asignacion')
-            ->get();
+            ->get()
+            ->each(fn (Asignacion $a) => $a->equipo?->append(Equipo::SOFTWARE_APPENDS));
     }
 
     /**
