@@ -20,6 +20,7 @@ use App\Http\Controllers\Operaciones\TipoCambioController;
 use App\Http\Controllers\Auth\ForcePasswordController;
 use App\Http\Controllers\Inventario\FirmaUsuarioController;
 use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\Software\LicenciaController;
 use App\Enums\TipoSoftware;
 
 Route::get('/uploads/{path}', [UploadController::class, 'show'])->where('path', '.*');
@@ -207,6 +208,26 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::delete('compras/{compra}/force-delete', [CompraController::class, 'forceDelete'])->name('compras.force-delete')->withTrashed();
         Route::resource('compras', CompraController::class);
     });
+
+    // ============================================
+    // LICENCIAS DE SOFTWARE
+    // (antes del grupo software/{tipo}; "licencias" no coincide con sus tipos, así que no chocan)
+    // ============================================
+    Route::prefix('software/licencias')
+        ->name('licencias.')
+        ->where(['licencia' => '[0-9]+'])
+        ->controller(LicenciaController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('papelera', 'trashed')->name('trashed');
+            Route::post('/', 'store')->name('store');
+            Route::put('{licencia}', 'update')->name('update');
+            Route::delete('{licencia}', 'destroy')->name('destroy');
+            Route::patch('{licencia}/cambiar-estado', 'toggleStatus')->name('cambiar-estado');
+            Route::get('{licencia}/clave', 'revelarClave')->name('clave');
+            Route::patch('{licencia}/restaurar', 'restore')->name('restaurar')->withTrashed();
+            Route::delete('{licencia}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
+        });
 
     // ============================================
     // SOFTWARE (sistemas operativos, antivirus, aplicaciones)

@@ -1,6 +1,8 @@
+import LicenciaController from './LicenciaController'
 import SoftwareController from './SoftwareController'
 const Software = {
-    SoftwareController: Object.assign(SoftwareController, SoftwareController),
+    LicenciaController: Object.assign(LicenciaController, LicenciaController),
+SoftwareController: Object.assign(SoftwareController, SoftwareController),
 }
 
 export default Software

@@ -93,6 +93,7 @@ class RolesSeeder extends Seeder
                 'inventario.antivirus.ver-detalle',
                 'inventario.aplicaciones.ver',
                 'inventario.aplicaciones.ver-detalle',
+                'inventario.licencias.ver',
                 // Inventario - Equipos
                 'inventario.equipos.ver',
                 'inventario.equipos.ver-detalle',
@@ -152,6 +153,7 @@ class RolesSeeder extends Seeder
                 'inventario.sistemas-operativos.ver',
                 'inventario.antivirus.ver',
                 'inventario.aplicaciones.ver',
+                'inventario.licencias.ver',
                 // Inventario - Equipos
                 'inventario.equipos.ver',
                 'inventario.equipos.ver-detalle',

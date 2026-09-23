@@ -159,6 +159,19 @@ class PermisosSeeder extends Seeder
             'inventario.aplicaciones.cambiar-estado',
 
             // ============================================
+            // 11.2 INVENTARIO - Licencias de software
+            // ============================================
+            'inventario.licencias.ver',
+            'inventario.licencias.crear',
+            'inventario.licencias.editar',
+            'inventario.licencias.eliminar',
+            'inventario.licencias.ver-papelera',
+            'inventario.licencias.restaurar',
+            'inventario.licencias.eliminar-definitivo',
+            'inventario.licencias.cambiar-estado',
+            'inventario.licencias.ver-clave',       // ver la clave descifrada (dato sensible)
+
+            // ============================================
             // 12. INVENTARIO - Equipos (Principal)
             // ============================================
             'inventario.equipos.ver',

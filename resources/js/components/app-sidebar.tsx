@@ -18,6 +18,7 @@ import inventario from '@/routes/inventario';
 import seguridad from '@/routes/seguridad';
 import operaciones from '@/routes/operaciones';
 import software from '@/routes/software';
+import licencias from '@/routes/licencias';
 
 const mainNavGroup: NavGroup[] = [
     {
@@ -59,6 +60,11 @@ const mainNavGroup: NavGroup[] = [
                         title: 'Aplicaciones',
                         href: software.index({ tipo: 'aplicaciones' }),
                         permission: 'inventario.aplicaciones.ver',
+                    },
+                    {
+                        title: 'Licencias',
+                        href: licencias.index(),
+                        permission: 'inventario.licencias.ver',
                     },
                 ]
             },
