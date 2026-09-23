@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-
         Schema::create('tipo_cambio', function (Blueprint $table) {
             $table->id();
             $table->date('fecha');
@@ -27,48 +26,33 @@ return new class extends Migration
         Schema::create('compras', function (Blueprint $table) {
             $table->id();
 
-            $table->string('numero_compra')->unique();
+            $table->string('numero_documento')->unique();
+            $table->enum('tipo_compra', ['COMPRA', 'ALQUILER'])->default('COMPRA');
             $table->date('fecha_compra');
-            $table->string('orden_compra')->nullable();
-            $table->string('factura_numero')->nullable();
-            $table->date('factura_fecha')->nullable();
 
+            // Texto libre: el proveedor externo no siempre es una de tus empresas registradas.
             $table->string('proveedor');
             $table->string('proveedor_contacto')->nullable();
             $table->string('proveedor_telefono')->nullable();
-
-            $table->enum('tipo_compra', ['DIRECTA', 'CONCURSO', 'LICITACION', 'ALQUILER']);
-            $table->enum('estado_compra', ['COTIZANDO', 'APROBADA', 'PENDIENTE_PAGO', 'PAGADA', 'RECIBIDA', 'CANCELADA']);
-            $table->date('fecha_entrega_estimada')->nullable();
-            $table->date('fecha_entrega_real')->nullable();
 
             $table->enum('moneda', ['PEN', 'USD'])->default('PEN');
             $table->decimal('subtotal', 12, 2)->nullable();
             $table->decimal('igv', 12, 2)->nullable();
             $table->decimal('total', 12, 2)->nullable();
             $table->foreignId('tipo_cambio_id')->nullable()->constrained('tipo_cambio');
-            $table->string('forma_pago')->nullable();
-            $table->integer('dias_credito')->nullable();
 
-            $table->text('condiciones_garantia')->nullable();
-            $table->text('observaciones')->nullable();
+            $table->text('condiciones_garantia')->nullable();        
 
-            $table->string('documento_path')->nullable();
-            $table->string('documento_nombre_original')->nullable();
-            
             $table->timestamps();
             $table->softDeletes();
             $table->unsignedBigInteger('creado_por')->nullable();
             $table->unsignedBigInteger('actualizado_por')->nullable();
             $table->unsignedBigInteger('eliminado_por')->nullable();
 
-            $table->index('numero_compra');
+            $table->index('numero_documento');
             $table->index('fecha_compra');
             $table->index('proveedor');
-            $table->index('estado_compra');
         });
-
-        
 
         Schema::create('compra_items', function (Blueprint $table) {
             $table->id();
@@ -95,6 +79,5 @@ return new class extends Migration
         Schema::dropIfExists('compra_items');
         Schema::dropIfExists('compras');
         Schema::dropIfExists('tipo_cambio');
-        
     }
 };

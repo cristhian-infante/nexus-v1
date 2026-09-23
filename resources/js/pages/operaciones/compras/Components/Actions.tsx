@@ -1,6 +1,8 @@
 // resources/js/pages/operaciones/compras/components/Actions.tsx
 
-import { Pencil, Trash2, RotateCcw, Eye, MoreHorizontal } from "lucide-react";
+import { useState } from "react";
+import { router } from "@inertiajs/react";
+import { Eye, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,8 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useConfirmStore } from "@/stores/useConfirmStore";
-import { router } from "@inertiajs/react";
-import { useState } from "react";
 import { usePermissions } from "@/hooks/use-permissions";
 import operaciones from "@/routes/operaciones";
 import { Compra } from "../types/compra";
@@ -22,152 +22,139 @@ interface ActionsProps {
   variant?: "default" | "trashed";
 }
 
-const ESTADOS_ELIMINABLES: Compra["estado_compra"][] = ["CANCELADA"];
+const OPCIONES = {
+  preserveScroll: true,
+  preserveState: true,
+};
 
-export default function Actions({
-  compra,
-  onUpdate,
-  variant = "default",
-}: ActionsProps) {
+export default function Actions({ compra, onUpdate, variant = "default" }: ActionsProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const confirm = useConfirmStore((state) => state.confirm);
   const { can } = usePermissions();
 
-  const esEliminable = ESTADOS_ELIMINABLES.includes(compra.estado_compra);
+  const numero = compra.numero_documento;
 
-  // ============ Acciones comunes ============
-  const handleView = () => {
+  // ============ Permisos (mismos nombres que el middleware del controlador) ============
+  const puedeVer = can("operaciones.compras.ver-detalles");
+  const puedeEditar = can("operaciones.compras.editar");
+  const puedeEliminar = can("operaciones.compras.eliminar");
+  const puedeRestaurar = can("operaciones.compras.restaurar");
+  const puedeEliminarDefinitivo = can("operaciones.compras.eliminar-definitivo");
+
+  const hayAccionesDefault = puedeVer || puedeEditar || puedeEliminar;
+  const hayAccionesPapelera = puedeRestaurar || puedeEliminarDefinitivo;
+
+  if (variant === "default" ? !hayAccionesDefault : !hayAccionesPapelera) return null;
+
+  const ejecutar = (accion: () => void) => (e: Event) => {
+    e.preventDefault();
     setMenuOpen(false);
-    router.visit(operaciones.compras.show(String(compra.numero_compra)));
+    accion();
   };
 
-  const handleEdit = () => {
-    setMenuOpen(false);
-    router.visit(operaciones.compras.edit(String(compra.numero_compra)));
-  };
+  // ============ Índice ============
+  const handleView = () => router.visit(operaciones.compras.show(numero));
 
-  // ============ Acciones para índice normal ============
-  const handleDelete = () => {
-    setMenuOpen(false);
+  const handleEdit = () => router.visit(operaciones.compras.edit(numero));
+
+  const handleDelete = () =>
     confirm({
       icon: "warning",
       title: "Eliminar compra",
-      message: `¿Estás seguro de eliminar "${compra.numero_compra}"? Los datos se almacenarán en la papelera.`,
-      onConfirm: () => {
-        router.delete(operaciones.compras.destroy(String(compra.numero_compra)), {
-          preserveScroll: true,
-          preserveState: true,
+      message: `¿Enviar la compra "${numero}" a la papelera? Podrás restaurarla después.`,
+      onConfirm: () =>
+        router.delete(operaciones.compras.destroy(numero), {
+          ...OPCIONES,
           onSuccess: () => onUpdate?.(),
-        });
-      },
+        }),
     });
-  };
 
-  // ============ Acciones para papelera ============
-  const handleRestore = () => {
-    setMenuOpen(false);
+  // ============ Papelera ============
+  const handleRestore = () =>
     confirm({
       icon: "info",
       title: "Restaurar compra",
-      message: `¿Restaurar "${compra.numero_compra}"? Volverá al listado principal.`,
-      onConfirm: () => {
-        router.post(
-          operaciones.compras.restore(String(compra.numero_compra)),
-          {},
-          {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => onUpdate?.(),
-          }
-        );
-      },
+      message: `¿Restaurar la compra "${numero}"? Volverá al listado principal.`,
+      onConfirm: () =>
+        router.post(operaciones.compras.restore(numero), {}, {
+          ...OPCIONES,
+          onSuccess: () => onUpdate?.(),
+        }),
     });
-  };
 
-  const handleForceDelete = () => {
-    setMenuOpen(false);
+  const handleForceDelete = () =>
     confirm({
       icon: "warning",
       title: "Eliminar permanentemente",
-      message: `Esta acción NO se puede deshacer. Se eliminará "${compra.numero_compra}" y todos sus items definitivamente.`,
-      onConfirm: () => {
-        router.delete(
-          operaciones.compras.forceDelete(String(compra.numero_compra)),
-          {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => onUpdate?.(),
-          }
-        );
-      },
+      message: `Esta acción no se puede deshacer. Se eliminará la compra "${numero}" junto con sus equipos vinculados y sus documentos.`,
+      onConfirm: () =>
+        router.delete(operaciones.compras.forceDelete(numero), {
+          ...OPCIONES,
+          onSuccess: () => onUpdate?.(),
+        }),
     });
-  };
 
   return (
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
+        <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Acciones de ${numero}`}>
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-52">
         {variant === "default" && (
           <>
-            <DropdownMenuItem
-              onSelect={(e) => {
-                e.preventDefault();
-                handleEdit();
-              }}
-              disabled={!can("operaciones.compras.editar")}
-            >
-              <Pencil className="mr-2 h-4 w-4" />
-              Editar
-            </DropdownMenuItem>
-
-            {esEliminable && (
-              <DropdownMenuItem
-                onSelect={(e) => {
-                  e.preventDefault();
-                  handleDelete();
-                }}
-                className="text-red-600 focus:text-red-600"
-                disabled={!can("operaciones.compras.eliminar")}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Eliminar
+            {puedeVer && (
+              <DropdownMenuItem onSelect={ejecutar(handleView)}>
+                <Eye className="mr-2 h-4 w-4" />
+                Ver detalle
               </DropdownMenuItem>
+            )}
+
+            {puedeEditar && (
+              <DropdownMenuItem onSelect={ejecutar(handleEdit)}>
+                <Pencil className="mr-2 h-4 w-4" />
+                Editar
+              </DropdownMenuItem>
+            )}
+
+            {puedeEliminar && (
+              <>
+                {(puedeVer || puedeEditar) && <DropdownMenuSeparator />}
+                <DropdownMenuItem
+                  onSelect={ejecutar(handleDelete)}
+                  className="text-red-600 focus:text-red-600"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Eliminar
+                </DropdownMenuItem>
+              </>
             )}
           </>
         )}
 
         {variant === "trashed" && (
           <>
+            {puedeRestaurar && (
+              <DropdownMenuItem onSelect={ejecutar(handleRestore)}>
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Restaurar
+              </DropdownMenuItem>
+            )}
 
-            <DropdownMenuItem
-              onSelect={(e) => {
-                e.preventDefault();
-                handleRestore();
-              }}
-              disabled={!can("operaciones.compras.restaurar")}
-            >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Restaurar
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem
-              onSelect={(e) => {
-                e.preventDefault();
-                handleForceDelete();
-              }}
-              className="text-red-600 focus:text-red-600"
-              disabled={!can("operaciones.compras.eliminar")}
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Eliminar permanentemente
-            </DropdownMenuItem>
+            {puedeEliminarDefinitivo && (
+              <>
+                {puedeRestaurar && <DropdownMenuSeparator />}
+                <DropdownMenuItem
+                  onSelect={ejecutar(handleForceDelete)}
+                  className="text-red-600 focus:text-red-600"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Eliminar permanentemente
+                </DropdownMenuItem>
+              </>
+            )}
           </>
         )}
       </DropdownMenuContent>

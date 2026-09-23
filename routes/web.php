@@ -21,6 +21,8 @@ use App\Http\Controllers\Actas\ActaController;
 use App\Http\Controllers\Operaciones\TipoCambioController;
 use App\Http\Controllers\Auth\ForcePasswordController;
 use App\Http\Controllers\Inventario\FirmaUsuarioController;
+use App\Http\Controllers\Software\SoftwareController;
+use App\Enums\TipoSoftware;
 
 Route::get('/uploads/{path}', [UploadController::class, 'show'])->where('path', '.*');
 Route::inertia('/', 'welcome')->name('home');
@@ -224,6 +226,26 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::delete('compras/{compra}/force-delete', [CompraController::class, 'forceDelete'])->name('compras.force-delete')->withTrashed();
         Route::resource('compras', CompraController::class);
     });
+
+    // ============================================
+    // SOFTWARE (sistemas operativos, antivirus, aplicaciones)
+    // /software/{tipo} → tipo: sistemas-operativos | antivirus | aplicaciones
+    // Los permisos se validan por tipo en SoftwareController::autorizar()
+    // ============================================
+    Route::prefix('software/{tipo}')
+        ->name('software.')
+        ->where(['tipo' => TipoSoftware::patronSlugs(), 'software' => '[0-9]+'])
+        ->controller(SoftwareController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('papelera', 'trashed')->name('trashed');
+            Route::post('/', 'store')->name('store');
+            Route::put('{software}', 'update')->name('update');
+            Route::delete('{software}', 'destroy')->name('destroy');
+            Route::patch('{software}/cambiar-estado', 'toggleStatus')->name('cambiar-estado');
+            Route::patch('{software}/restaurar', 'restore')->name('restaurar')->withTrashed();
+            Route::delete('{software}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
+        });
 
 
 });

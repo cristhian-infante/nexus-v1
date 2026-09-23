@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Box, CheckCircle2, Database, FileCheck, LayoutGrid, Package, PenTool, Shield, ShieldCheck, ShoppingCart, Tag, User } from 'lucide-react';
+import { AppWindowMac, Box, CheckCircle2, Database, FileCheck, LayoutGrid, Package, PenTool, Shield, ShieldCheck, ShoppingCart, Square, Tag, User } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -17,6 +17,7 @@ import type { NavGroup } from '@/types';
 import inventario from '@/routes/inventario';
 import seguridad from '@/routes/seguridad';
 import operaciones from '@/routes/operaciones';
+import software from '@/routes/software';
 
 const mainNavGroup: NavGroup[] = [
     {
@@ -38,6 +39,49 @@ const mainNavGroup: NavGroup[] = [
                 href: inventario.equipos.index(),
                 icon: Box,
                 permission: 'inventario.equipos.ver',
+            },
+
+            {
+                title: 'Software',
+                icon: Package,
+                items: [
+                    {
+                        title: 'Sistemas Operativos',
+                        href: inventario.sistemasOperativos.index(),
+                        permission: 'inventario.sistemas-operativos.ver',
+                    },
+                    {
+                        title: 'Antivirus',
+                        href: inventario.antivirus.index(),
+                        permission: 'inventario.antivirus.ver',
+                    },
+                    {
+                        title: 'Aplicaciones',
+                        href: '#',
+                        permission: ''
+                    },
+                ]
+            },
+            {
+                title: 'Software New',
+                icon: Package,
+                items: [
+                    {
+                        title: 'Sistemas Operativos',
+                        href: software.index({ tipo: 'sistemas-operativos' }),
+                        permission: 'inventario.sistemas-operativos.ver',
+                    },
+                    {
+                        title: 'Antivirus',
+                        href: software.index({ tipo: 'antivirus' }),
+                        permission: 'inventario.antivirus.ver',
+                    },
+                    {
+                        title: 'Aplicaciones',
+                        href: software.index({ tipo: 'aplicaciones' }),
+                        permission: 'inventario.aplicaciones.ver',
+                    },
+                ]
             },
             {
                 title: 'Actas',
@@ -75,16 +119,6 @@ const mainNavGroup: NavGroup[] = [
                         permission: 'inventario.modelos.ver',
                     },
                     {
-                        title: 'Sistemas Operativos',
-                        href: inventario.sistemasOperativos.index(),
-                        permission: 'inventario.sistemas-operativos.ver',
-                    },
-                    {
-                        title: 'Antivirus',
-                        href: inventario.antivirus.index(),
-                        permission: 'inventario.antivirus.ver',
-                    },
-                    {
                         title: 'Firmas de usuarios',
                         href: inventario.firmasUsuarios.index(),
                         permission: 'inventario.firmas-usuarios.ver',
@@ -109,7 +143,7 @@ const mainNavGroup: NavGroup[] = [
                 permission: 'operaciones.vacaciones.ver',
             },
             {
-                title: 'Compras',
+                title: 'Compra / Alquiler',
                 href: operaciones.compras.index(),
                 icon: ShoppingCart,
                 permission: 'operaciones.compras.ver',

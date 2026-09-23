@@ -1,25 +1,98 @@
 // pages/operaciones/compras/types/compra.ts
+// Tipos alineados con la respuesta real del controlador (compra + items.equipo.modelo.fabricante + items.empresa)
 
-import { PaginatedResponse } from "@/types/pagination";
+export type Moneda = "PEN" | "USD";
 
+export interface Fabricante {
+  id: number;
+  nombre: string;
+}
+
+export interface Modelo {
+  id: number;
+  nombre: string;
+  cpu: string | null;
+  ram_gb: number | null;
+  disco_duro_gb: number | null;
+  tipo_disco_duro: string | null;
+  ssd_gb: number | null;
+  gpu: string | null;
+  fabricante?: Fabricante | null;
+}
+
+export interface Equipo {
+  id: number;
+  etiqueta: string;
+  empresa_id?: number | null;
+  modelo_id?: number | null;
+  estado: string;
+  numero_serie: string | null;
+  color: string | null;
+  nombre_pc: string | null;
+  nombre_usuario_pc: string | null;
+  modelo?: Modelo | null;
+}
+
+export interface Empresa {
+  id: number;
+  ruc: string | null;
+  razon_social: string;
+  abreviatura: string | null;
+}
+
+export interface TipoCambio {
+  id: number;
+  compra: string | number;
+  venta: string | number;
+  fecha?: string;
+}
+
+export interface CompraItem {
+  id?: number;
+  compra_id?: number;
+  equipo_id: number;
+  empresa_id: number | null;
+  precio_compra_soles: string | null;
+  precio_compra_dolares: string | null;
+  precio_alquiler_soles: string | null;
+  precio_alquiler_dolares: string | null;
+  garantia_meses: number | null;
+  observaciones: string | null;
+  equipo?: Equipo | null;
+  empresa?: Empresa | null;
+}
+
+export interface CompraDocumento {
+  id: number;
+  compra_id?: number;
+  url: string;
+}
+
+export interface Compra {
+  eliminado_por: any;
+  deleted_at: any;
+  id: number;
+  numero_documento: string;
+  tipo_compra: string;
+  fecha_compra: string;
+  proveedor: string;
+  proveedor_contacto: string | null;
+  proveedor_telefono: string | null;
+  moneda: Moneda | string;
+  subtotal: string;
+  igv: string;
+  total: string;
+  tipo_cambio_id: number | null;
+  tipo_cambio?: TipoCambio | null;
+  condiciones_garantia: string | null;
+  observaciones: string | null;
+  documentos?: CompraDocumento[];
+  created_at: string;
+  updated_at: string;
+  items?: CompraItem[];
+}
 // ============================================
-// Enums
-// ============================================
-
-export type Moneda = 'PEN' | 'USD';
-
-export type TipoCompra = 'DIRECTA' | 'CONCURSO' | 'LICITACION' | 'ALQUILER';
-
-export type EstadoCompra =
-  | 'COTIZANDO'
-  | 'APROBADA'
-  | 'PENDIENTE_PAGO'
-  | 'PAGADA'
-  | 'RECIBIDA'
-  | 'CANCELADA';
-
-// ============================================
-// Opciones (contrato con el backend)
+// Formulario (Create / Edit)
 // ============================================
 
 export interface Option {
@@ -27,106 +100,29 @@ export interface Option {
   label: string;
 }
 
-export interface EquipoOption extends Option {
+export interface EquipoOption {
+  id: number;
+  label: string;
   sublabel: string;
   serie: string | null;
   empresa_id: number | null;
   modelo_id: number | null;
 }
 
-export interface UserBasic {
-  id: number;
-  name: string;
-}
-
-// ============================================
-// Modelos
-// ============================================
-
-export interface Compra {
-  creador: any;
-  actualizador: any
-  eliminador: any
-  documento_nombre_original: string | undefined;
-  id: number;
-  numero_compra: string;
+export interface CompraFormData {
+  numero_documento: string;
   fecha_compra: string;
-  orden_compra: string | null;
-  factura_numero: string | null;
-  factura_fecha: string | null;
   proveedor: string;
-  proveedor_contacto: string | null;
-  proveedor_telefono: string | null;
-  tipo_compra: TipoCompra;
-  estado_compra: EstadoCompra;
-  fecha_entrega_estimada: string | null;
-  fecha_entrega_real: string | null;
-  moneda: Moneda;
-  subtotal: string | null;
-  igv: string | null;
-  total: string | null;
-  tipo_cambio_id: number | null;
-  forma_pago: string | null;
-  dias_credito: number | null;
-  condiciones_garantia: string | null;
-  observaciones: string | null;
-  documento_path: string | null;
-  created_at: string | null;
-  updated_at: string | null;
-  deleted_at: string | null;
-  creado_por: UserBasic | null;
-  actualizado_por: UserBasic | null;
-  eliminado_por: UserBasic | null;
-
-  tipo_cambio?: TipoCambioModel | null;
-  items?: CompraItem[];
-  items_count?: number;
+  proveedor_contacto: string;
+  proveedor_telefono: string;
+  tipo_compra: "COMPRA" | "ALQUILER" | "";
+  moneda: Moneda | "";
+  subtotal: string;
+  igv: string;
+  tipo_cambio_id: string;
+  condiciones_garantia: string;
+  documentos: string[];
 }
-
-export interface CompraItem {
-  id?: number;
-  compra_id?: number;
-  equipo_id: number;
-  empresa_id: number;
-  precio_compra_soles: string | null;
-  precio_compra_dolares: string | null;
-  precio_alquiler_soles: string | null;
-  precio_alquiler_dolares: string | null;
-  garantia_meses: number | null;
-  observaciones: string | null;
-  equipo?: EquipoModel;
-  empresa?: EmpresaModel;
-}
-
-export interface TipoCambioModel {
-  id: number;
-  fecha: string;
-  compra: string | null;
-  venta: string | null;
-  estado: boolean;
-}
-
-export interface EquipoModel {
-  id: number;
-  etiqueta: string;
-  numero_serie: string | null;
-  modelo_id?: number;
-  empresa_id?: number;
-  modelo?: {
-    id: number;
-    nombre: string;
-    fabricante?: { id: number; nombre: string };
-  };
-}
-
-export interface EmpresaModel {
-  id: number;
-  razon_social: string;
-}
-
-// ============================================
-// Form data
-// ============================================
 
 export interface CompraItemForm {
   equipo: EquipoOption;
@@ -140,51 +136,7 @@ export interface CompraItemForm {
   observaciones: string;
 }
 
-/**
- * Plantilla por modelo: valores que se heredan a los siguientes
- * items del mismo modelo.
- */
-export interface ModelTemplate {
-  empresa_id: string;
-  precio_compra_soles: string;
-  precio_compra_dolares: string;
-  precio_alquiler_soles: string;
-  precio_alquiler_dolares: string;
-  garantia_meses: string;
-}
-
-export interface CompraFormData {
-  numero_compra: string;
-  fecha_compra: string;
-  orden_compra: string;
-  factura_numero: string;
-  factura_fecha: string;
-  proveedor: string;
-  proveedor_contacto: string;
-  proveedor_telefono: string;
-  tipo_compra: TipoCompra | '';
-  estado_compra: EstadoCompra | '';
-  fecha_entrega_estimada: string;
-  fecha_entrega_real: string;
-  moneda: Moneda | '';
-  subtotal: string;
-  igv: string;
-  tipo_cambio_id: string;
-  forma_pago: string;
-  dias_credito: string;
-  condiciones_garantia: string;
-  observaciones: string;
-}
-
-// ============================================
-// Props de páginas
-// ============================================
-
-export interface CompraIndexProps {
-  compras: PaginatedResponse<Compra>;
-  countDeleted: number;
-  search?: string;
-}
+export type ModelTemplate = Omit<CompraItemForm, "equipo" | "equipo_id" | "observaciones">;
 
 export interface CompraCreateProps {
   tiposCambio: Option[];

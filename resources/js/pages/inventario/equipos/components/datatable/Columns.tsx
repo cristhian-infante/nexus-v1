@@ -3,22 +3,24 @@ import { Badge } from '@/components/ui/badge';
 import DataTableColumnHeader from '@/components/ui/DataTable/DataTableColumnHeader';
 import ActionMenu from './ActionMenu';
 import { Equipo } from '../../types';
+import { Link } from '@inertiajs/react';
 
 const ESTADO_VARIANT: Record<string, string> = {
     DISPONIBLE: 'bg-emerald-100 text-emerald-700',
     ASIGNADO: 'bg-blue-100 text-blue-700',
     RESERVADO: 'bg-amber-100 text-amber-700',
     INOPERATIVO: 'bg-red-100 text-red-700',
-    MANTENIMIENTO: 'bg-purple-100 text-purple-700',
+    EN_MANTENIMIENTO: 'bg-purple-100 text-purple-700',
+    EN_REPARACION: 'bg-orange-100 text-orange-700',
     INACTIVO: 'bg-gray-100 text-gray-600',
-    BAJA: 'bg-gray-200 text-gray-500',
 };
 
 export const columns: ColumnDef<Equipo>[] = [
     {
         accessorKey: 'etiqueta',
         header: ({ column }) => <DataTableColumnHeader column={column} title="Etiqueta" />,
-        cell: ({ row }) => <span className="font-medium">{row.original.etiqueta}</span>,
+        cell: ({ row }) =>
+            <Link href={`/inventario/equipos/${row.original.etiqueta}`} className="font-medium">{row.original.etiqueta}</Link>,
     },
     {
         id: 'tipo',

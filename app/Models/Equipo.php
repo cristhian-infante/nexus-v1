@@ -35,7 +35,7 @@ class Equipo extends Model
     }
     
     protected $fillable = [
-        'etiqueta', 'estado',
+        'etiqueta', 'estado', 'modalidad_adquisicion','precio_compra','precio_alquiler','archivo_adquisicion',
         'tipo_activo_id', 'fabricante_id', 'modelo_id', 'empresa_id', 'sede_id',
         'numero_serie', 'color', 'ip', 'mac_wifi', 'mac_ethernet',
         'nombre_pc', 'nombre_usuario_pc', 'dominio', 'os_licenciado', 'antivirus_id',

@@ -33,18 +33,18 @@ export const ComprasTrashedColumns = ({
     onUpdate?: () => void;
 }): ColumnDef<Compra>[] => [
         {
-            accessorKey: "numero_compra",
+            accessorKey: "numero_documento",
             header: ({ column }) => (
                 <Button
                     variant="ghost"
                     onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                 >
-                    N° compra
+                    N° documento
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
             ),
             cell: ({ row }) => (
-                <span className="font-medium">{row.original.numero_compra}</span>
+                <span className="font-medium">{row.original.numero_documento}</span>
             ),
         },
         {
@@ -59,27 +59,7 @@ export const ComprasTrashedColumns = ({
                 </Button>
             ),
         },
-        {
-            accessorKey: "estado_compra",
-            header: ({ column }) => (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Estado
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-            ),
-            cell: ({ row }) => (
-                <Badge
-                    variant="outline"
-                    className={cn("border", ESTADO_BADGE[row.original.estado_compra])}
-                >
-                    {ESTADO_LABEL[row.original.estado_compra] ??
-                        row.original.estado_compra}
-                </Badge>
-            ),
-        },
+
         {
             accessorKey: "total",
             header: ({ column }) => (

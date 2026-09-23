@@ -1,71 +1,75 @@
-// pages/operaciones/compras/Components/sections/DocumentoSection.tsx
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/shared/FormField";
-import { FileText } from "lucide-react";
-import {
-  DOCUMENTO_ACCEPTED_TYPES,
-  MAX_DOCUMENTO_SIZE_MB,
-} from "../../constants/compra.constants";
+import { FileText, ExternalLink } from "lucide-react";
 
 interface Props {
-  documento: File | null;
+  documentoUrl?: string | null;
   error: string | null;
-  onChange: (file: File | null) => void;
-  existingPath?: string | null;
+  onChange: (url: string) => void;
 }
-const UPLOADS_URL = import.meta.env.VITE_UPLOADS_URL || '/uploads';
 
 export function DocumentoSection({
-  documento,
+  documentoUrl = "",
   error,
   onChange,
-  existingPath,
 }: Props) {
+  const url = documentoUrl ?? "";
+
   return (
     <Card>
       <CardHeader className="pb-3">
         <CardTitle>Documento</CardTitle>
       </CardHeader>
+
       <CardContent className="flex flex-col gap-4">
         <FormField
-          label="Factura / orden de compra (PDF o imagen)"
-          htmlFor="documento"
+          label="URL del documento"
+          htmlFor="documento_url"
           error={error ?? undefined}
         >
           <Input
-            id="documento"
-            type="file"
-            accept={DOCUMENTO_ACCEPTED_TYPES}
-            onChange={(e) => onChange(e.target.files?.[0] ?? null)}
+            id="documento_url"
+            type="url"
+            placeholder="https://ejemplo.com/documento.pdf"
+            value={url}
+            onChange={(e) => onChange(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground mt-1">
-            Máximo {MAX_DOCUMENTO_SIZE_MB} MB. Formatos: PDF, JPG, PNG.
+
+          <p className="mt-1 text-xs text-muted-foreground">
+            Ingresa la URL donde se encuentra almacenado el documento de la
+            compra.
           </p>
         </FormField>
 
-        {documento && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-md border p-3">
-            <FileText className="size-4 shrink-0" />
-            <span className="font-medium">{documento.name}</span>
-            <span>({(documento.size / 1024 / 1024).toFixed(2)} MB)</span>
-          </div>
-        )}
+        {url.trim() !== "" && (
+          <div className="flex items-center gap-3 rounded-md border p-3">
+            <FileText className="size-4 shrink-0 text-muted-foreground" />
 
-        {!documento && existingPath && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-md border p-3">
-            <FileText className="size-4 shrink-0" />
-            <span>Documento actual:</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">
+                Documento registrado
+              </p>
+
+              <p className="truncate text-xs text-muted-foreground">
+                {url}
+              </p>
+            </div>
+
             <a
-              href={`${UPLOADS_URL}/${existingPath}`}
+              href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-primary"
+              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
             >
-              ver archivo
+              Ver
+              <ExternalLink className="size-3.5" />
             </a>
-            <span className="ml-1">(subir uno nuevo lo reemplaza)</span>
           </div>
         )}
       </CardContent>

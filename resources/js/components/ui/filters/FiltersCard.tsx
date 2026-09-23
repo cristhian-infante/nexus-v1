@@ -88,7 +88,7 @@ export function FiltersCard({
                 )}>
                     {filters.map((filter, index) => (
                         <FilterField
-                            key={`${filter.key}-${index}`}  // 👈 KEY ÚNICA
+                            key={`${filter.key}-${index}`}
                             config={filter}
                             value={values[filter.key]}
                             onChange={(val) => handleFilterChange(filter.key, val)}

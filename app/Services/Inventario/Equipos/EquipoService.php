@@ -79,25 +79,50 @@ class EquipoService
             'estado'        => 'estado',
         ];
 
+        $todosLosEstados = [
+            'DISPONIBLE', 'ASIGNADO', 'RESERVADO', 
+            'INOPERATIVO', 'EN_MANTENIMIENTO', 'EN_REPARACION', 'INACTIVO'
+        ];
+
         $filters = [];
         foreach ($filterMap as $param => $column) {
             $value = $request->input($param);
-            $filters[$param] = $value;
 
-            if ($value === null || $value === '') {
+            if ($value === null || $value === '' || $value === []) {
                 continue;
             }
 
+            // Normalizar si viene como string separado por comas
+            if (is_string($value) && str_contains($value, ',')) {
+                $value = explode(',', $value);
+            }
+
+            // Forzar array si es el campo estado para soportar selección múltiple
+            if (!is_array($value) && $column === 'estado') {
+                $value = [$value];
+            }
+
             if (is_array($value)) {
-                $query->whereIn($column, array_filter($value, fn ($v) => $v !== null && $v !== ''));
+                $cleanValues = array_filter($value, fn ($v) => $v !== null && $v !== '' && $v !== '__toggle_all__');
+
+                // Si seleccionó todos los estados o el array quedó vacío, omitimos el filtro
+                if ($column === 'estado' && (count($cleanValues) >= count($todosLosEstados) || empty($cleanValues))) {
+                    $filters[$param] = [];
+                    continue; 
+                }
+
+                if (!empty($cleanValues)) {
+                    $query->whereIn($column, $cleanValues);
+                }
+                $filters[$param] = $cleanValues;
             } else {
                 $query->where($column, $value);
+                $filters[$param] = $value;
             }
         }
 
         return [$query, $filters];
     }
-
     /**
      * Datos auxiliares para el index (filtros dependientes).
      */

@@ -146,6 +146,19 @@ class PermisosSeeder extends Seeder
             'inventario.antivirus.cambiar-estado',
 
             // ============================================
+            // 11.1 INVENTARIO - Aplicaciones (Catálogo de software)
+            // ============================================
+            'inventario.aplicaciones.ver',
+            'inventario.aplicaciones.ver-detalle',
+            'inventario.aplicaciones.crear',
+            'inventario.aplicaciones.editar',
+            'inventario.aplicaciones.eliminar',
+            'inventario.aplicaciones.ver-papelera',
+            'inventario.aplicaciones.restaurar',
+            'inventario.aplicaciones.eliminar-definitivo',
+            'inventario.aplicaciones.cambiar-estado',
+
+            // ============================================
             // 12. INVENTARIO - Equipos (Principal)
             // ============================================
             'inventario.equipos.ver',

@@ -52,6 +52,8 @@ class DataFinalSeeder extends Seeder
     DB::table('empresa_sede')->truncate();
     DB::table('sedes')->truncate();
     DB::table('empresas')->truncate();
+    DB::table('software')->truncate();
+    DB::table('equipo_software')->truncate();
     
     DB::statement('SET CONSTRAINTS ALL IMMEDIATE;');
     $this->command->info('✅ Tablas limpiadas correctamente.');
@@ -83,6 +85,8 @@ class DataFinalSeeder extends Seeder
         // $this->importProveedores($spreadsheet->getSheetByName('proveedores'));
         $this->importEquipos($spreadsheet->getSheetByName('equipos'));
         $this->importAsignaciones($spreadsheet->getSheetByName('asignaciones'));
+        $this->importarSoftware($spreadsheet->getSheetByName('software'));
+        $this->importarEquipoSoftware($spreadsheet->getSheetByName('equipo_software'));
     });
 
     $this->command->info('🎉 Importación de DATA_FINAL.xlsx completada.');
@@ -575,5 +579,54 @@ class DataFinalSeeder extends Seeder
             $this->command->warn("IDs de personas no encontradas: " . implode(', ', array_slice($personasFaltantes, 0, 20)) . (count($personasFaltantes) > 20 ? ' ...' : ''));
         }
         $this->command->info("✅ " . count($filas) . " asignaciones insertadas.");
+    }
+
+    protected function importarSoftware(?Worksheet $sheet): void
+    {
+        if (! $sheet) return;
+        $filas = [];
+        foreach($this->filas($sheet) as $r) {
+            //id,nombre,version,tipo,fabricante,estado,created_at,updated_at,deleted_at,es_licencia,creado_por,actualizado_por,eliminado_por,Columna1
+            $filas[] = [
+                'id' => $this->i($r[0]),
+                'tipo' => $this->n($r[1]),
+                'nombre' => $this->n($r[2]),
+                'nombre_mostrar' => $this->n($r[3]),
+                'version' => $this->n($r[4]),
+                'fabricante' => $this->n($r[5]),
+                'arquitectura' => $this->n($r[6]),
+                'descripcion' => $this->n($r[7]),
+                'requiere_licencia' => $this->n($r[8]),
+                'estado' => $this->n($r[9]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        foreach(array_chunk($filas, 200) as $chunk){
+            DB::table('software')->insert($chunk);
+        }
+        $this->command->info("✅ " . count($filas) . " softwares insertados.");
+    }
+
+    protected function importarEquipoSoftware(?Worksheet $sheet): void
+    {
+        if (! $sheet) return;
+        $filas = [];
+        foreach($this->filas($sheet) as $r) {
+            //id,equipo_id,software_id,created_at,updated_at,deleted_at,creado_por,actualizado_por,eliminado_por,fecha_instalacion,fecha_caducidad,version
+            $filas[] = [
+                'id' => $this->i($r[0]),
+                'equipo_id' => $this->i($r[1]),
+                'software_id' => $this->i($r[2]),
+                'licencia_id' => $this->i($r[3]),
+                'fecha_instalacion' => $this->fecha($r[4]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        foreach(array_chunk($filas, 200) as $chunk){
+            DB::table('equipo_software')->insert($chunk);
+        }
+        $this->command->info("✅ " . count($filas) . " equipo_software insertados.");
     }
 }

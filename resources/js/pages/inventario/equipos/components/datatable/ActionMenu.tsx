@@ -3,7 +3,6 @@ import {
     Eye,
     MoreHorizontal,
     Pencil,
-    Trash2,
     UserPlus,
     CalendarPlus,
     ArrowLeftToLine,
@@ -12,7 +11,6 @@ import {
     RotateCcw,
     XCircle,
     CheckCircle2,
-    Loader2,
     Hammer,
     CircleSlash,
     Power,
@@ -56,8 +54,9 @@ const ESTADOS = {
     BAJA: "BAJA",
 } as const;
 
+
 // Estados con motivo obligatorio
-const ESTADOS_CON_MOTIVO = ["RESERVADO", "INOPERATIVO", "INACTIVO", "BAJA"];
+const ESTADOS_CON_MOTIVO = ["RESERVADO", "INOPERATIVO", "INACTIVO", "BAJA", "EN_REPARACION"];
 
 export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -255,16 +254,22 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                             </>
                         )}
 
-                        {/* ============ INOPERATIVO ============ */}
+                        {/* ============ INOPERATIVO (nuevo flujo) ============ */}
                         {isInoperativo && (
                             <>
-                                <DropdownMenuItem onSelect={() => abrirCambioEstado(ESTADOS.DISPONIBLE)} className="text-green-600">
-                                    <RotateCcw className="mr-2 h-4 w-4" />
-                                    Reactivar → Disponible
+                                <DropdownMenuItem
+                                    onSelect={() => abrirCambioEstado(ESTADOS.EN_REPARACION)}
+                                    disabled={!can("inventario.equipos.reparacion")}
+                                >
+                                    <Hammer className="mr-2 h-4 w-4" />
+                                    Enviar a reparación
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => abrirCambioEstado(ESTADOS.BAJA)} className="text-red-600">
-                                    <Archive className="mr-2 h-4 w-4" />
-                                    Dar de baja
+                                <DropdownMenuItem
+                                    onSelect={() => abrirCambioEstado(ESTADOS.INACTIVO)}
+                                    className="text-amber-600"
+                                >
+                                    <CircleSlash className="mr-2 h-4 w-4" />
+                                    Marcar inactivo
                                 </DropdownMenuItem>
                             </>
                         )}

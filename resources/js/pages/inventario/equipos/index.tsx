@@ -52,15 +52,6 @@ export default function EquiposIndex({
     const [scannerOpen, setScannerOpen] = useState(false);
     const isMobile = useIsMobile();
 
-    // const handleScan = (result: string) => {
-    //     const equipo = equipos.data.find(e => e.etiqueta === result);
-    //     if (equipo) {
-    //         router.visit(inventario.equipos.show(equipo.etiqueta));
-    //     } else {
-    //         toast.error(`No se encontró el equipo con etiqueta: ${result}`);
-    //     }
-    // };
-
     const handleScan = (result: string) => {
         const cleanEtiqueta = result.trim();
         if (!cleanEtiqueta) return;

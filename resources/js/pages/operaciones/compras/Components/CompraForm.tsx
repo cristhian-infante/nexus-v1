@@ -1,15 +1,12 @@
 // pages/operaciones/compras/Components/CompraForm.tsx
 
-import { useState, useEffect } from "react"; // <-- Agregado useState y useEffect
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useCompraForm } from "../hooks/useCompraForm";
-import { DatosGeneralesSection } from "./sections/DatosGeneralesSection";
-import { ProveedorSection } from "./sections/ProveedorSection";
-import { CondicionesComercialesSection } from "./sections/CondicionesComercialesSection";
-import { MontosSection } from "./sections/MontosSection";
+import { InformacionGeneralSection } from "./sections/InformacionGeneralSection";
+import { MontosDocumentoSection } from "./sections/MontosDocumentoSection";
 import { ItemsSection } from "./sections/ItemsSection";
-import { DocumentoSection } from "./sections/DocumentoSection";
-import { TipoCambioModal } from "./TipoCambioModal"; // <-- Importamos el modal (debes crearlo)
+import { TipoCambioModal } from "./TipoCambioModal";
 import {
   Compra,
   CompraItem,
@@ -49,13 +46,8 @@ export default function CompraForm({
 
   // Función que se ejecuta cuando se guarda un nuevo tipo de cambio en el modal
   const handleSaveTipoCambio = (nuevoTipoCambio: Option) => {
-    // 1. Agregamos el nuevo tipo de cambio a la lista local
     setTiposCambio(prev => [...prev, nuevoTipoCambio]);
-
-    // 2. Seleccionamos automáticamente el nuevo tipo de cambio en el formulario
     form.setData('tipo_cambio_id', String(nuevoTipoCambio.id));
-
-    // 3. Cerramos el modal
     setIsTipoCambioModalOpen(false);
   };
 
@@ -65,45 +57,23 @@ export default function CompraForm({
         onSubmit={form.submit}
         className="flex flex-col gap-4 w-full"
       >
-        {/* Fila 1: Datos generales + Proveedor */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <DatosGeneralesSection
-            data={form.data}
-            errors={form.errors}
-            setData={form.setData}
-          />
-          <ProveedorSection
-            data={form.data}
-            errors={form.errors}
-            setData={form.setData}
-          />
-        </div>
-
-        {/* Fila 2: Condiciones comerciales (full width) */}
-        <CondicionesComercialesSection
+        {/* Bloque 1: Información de la compra (datos + proveedor + condiciones) */}
+        <InformacionGeneralSection
           data={form.data}
           errors={form.errors}
           setData={form.setData}
         />
 
-        {/* Fila 3: Montos + Documento */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <MontosSection
-            data={form.data}
-            errors={form.errors}
-            setData={form.setData}
-            tiposCambio={tiposCambio}
-            onOpenTipoCambioModal={() => setIsTipoCambioModalOpen(true)} // <-- ¡AQUÍ ESTÁ LA CONEXIÓN!
-          />
-          <DocumentoSection
-            documento={form.documento}
-            error={form.documentoError}
-            onChange={form.handleDocumentoChange}
-            existingPath={compra?.documento_path}
-          />
-        </div>
+        {/* Bloque 2: Montos + Documento de respaldo */}
+        <MontosDocumentoSection
+          data={form.data}
+          errors={form.errors}
+          setData={form.setData}
+          tiposCambio={tiposCambio}
+          onOpenTipoCambioModal={() => setIsTipoCambioModalOpen(true)}
+        />
 
-        {/* Fila 4: Items (full width) */}
+        {/* Bloque 3: Items (full width) */}
         <ItemsSection
           items={form.items}
           equiposDisponibles={equiposDisponibles}
@@ -120,7 +90,7 @@ export default function CompraForm({
           totalCompra={form.totalCompra}
         />
 
-        {/* Fila 5: botones */}
+        {/* Botones */}
         <div className="flex gap-3 justify-end pt-2">
           {onCancel && (
             <Button type="button" variant="outline" onClick={onCancel}>
@@ -138,8 +108,6 @@ export default function CompraForm({
       </form>
 
       {/* MODAL PARA CREAR NUEVO TIPO DE CAMBIO */}
-      {/* Este modal debe estar fuera del <form> para evitar que el botón "Guardar" del modal 
-          dispare el submit del formulario principal. */}
       <TipoCambioModal
         isOpen={isTipoCambioModalOpen}
         onClose={() => setIsTipoCambioModalOpen(false)}

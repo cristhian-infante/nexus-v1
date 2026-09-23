@@ -10,7 +10,6 @@ import {
   EquipoOption,
   ModelTemplate,
 } from "../types/compra";
-import { MAX_DOCUMENTO_SIZE_MB } from "../constants/compra.constants";
 import { toDateInput } from "@/lib/formatters";
 
 interface UseCompraFormProps {
@@ -25,26 +24,18 @@ interface UseCompraFormProps {
 
 function buildInitialData(compra?: Compra | null): CompraFormData {
   return {
-    numero_compra: compra?.numero_compra ?? '',
+    numero_documento: compra?.numero_documento ?? '',
     fecha_compra: toDateInput(compra?.fecha_compra),
-    orden_compra: compra?.orden_compra ?? '',
-    factura_numero: compra?.factura_numero ?? '',
-    factura_fecha: toDateInput(compra?.factura_fecha),
     proveedor: compra?.proveedor ?? '',
     proveedor_contacto: compra?.proveedor_contacto ?? '',
     proveedor_telefono: compra?.proveedor_telefono ?? '',
-    tipo_compra: compra?.tipo_compra ?? '',
-    estado_compra: compra?.estado_compra ?? '',
-    fecha_entrega_estimada: toDateInput(compra?.fecha_entrega_estimada),
-    fecha_entrega_real: toDateInput(compra?.fecha_entrega_real),
-    moneda: compra?.moneda ?? '',
+    tipo_compra: (compra?.tipo_compra ?? '') as CompraFormData['tipo_compra'],
+    moneda: (compra?.moneda ?? '') as CompraFormData['moneda'],
     subtotal: compra?.subtotal ?? '',
     igv: compra?.igv ?? '',
     tipo_cambio_id: compra?.tipo_cambio_id ? String(compra.tipo_cambio_id) : '',
-    forma_pago: compra?.forma_pago ?? '',
-    dias_credito: compra?.dias_credito != null ? String(compra.dias_credito) : '',
     condiciones_garantia: compra?.condiciones_garantia ?? '',
-    observaciones: compra?.observaciones ?? '',
+    documentos: compra?.documentos?.map((d) => d.url) ?? [],
   };
 }
 
@@ -143,8 +134,6 @@ export function useCompraForm({
     () => buildInitialTemplates(initialItems.map(buildItemFromExisting))
   );
 
-  const [documento, setDocumento] = useState<File | null>(null);
-  const [documentoError, setDocumentoError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // ============================================
@@ -186,29 +175,11 @@ export function useCompraForm({
   /**
    * ¿Se puede guardar el formulario?
    */
-  const puedeGuardar =
-    items.length > 0 &&
-    !excedeTotal &&
-    !documentoError;
+  const puedeGuardar = items.length > 0 && !excedeTotal;
 
   // ============================================
   // Handlers
   // ============================================
-
-  const handleDocumentoChange = useCallback((file: File | null) => {
-    if (!file) {
-      setDocumento(null);
-      setDocumentoError(null);
-      return;
-    }
-    if (file.size > MAX_DOCUMENTO_SIZE_MB * 1024 * 1024) {
-      setDocumentoError(`El archivo no debe superar ${MAX_DOCUMENTO_SIZE_MB} MB`);
-      setDocumento(null);
-      return;
-    }
-    setDocumentoError(null);
-    setDocumento(file);
-  }, []);
 
   const addItem = useCallback(
     (equipo: EquipoOption) => {
@@ -260,72 +231,55 @@ export function useCompraForm({
     []
   );
 
-  const buildFormData = useCallback((): FormData => {
-    const formData = new FormData();
-
-    (Object.keys(data) as Array<keyof CompraFormData>).forEach((key) => {
-      const value = data[key];
-      if (value !== '' && value !== null && value !== undefined) {
-        formData.append(key, String(value));
-      }
-    });
-
-    items.forEach((item, index) => {
-      const add = (key: string, value: unknown) => {
-        if (value !== '' && value !== null && value !== undefined) {
-          formData.append(`items[${index}][${key}]`, String(value));
-        }
-      };
-      add('equipo_id', item.equipo_id);
-      add('empresa_id', item.empresa_id);
-      add('precio_compra_soles', item.precio_compra_soles);
-      add('precio_compra_dolares', item.precio_compra_dolares);
-      add('precio_alquiler_soles', item.precio_alquiler_soles);
-      add('precio_alquiler_dolares', item.precio_alquiler_dolares);
-      add('garantia_meses', item.garantia_meses);
-      add('observaciones', item.observaciones);
-    });
-
-    if (documento) {
-      formData.append('documento', documento);
-    }
-
-    return formData;
-  }, [data, items, documento]);
+  const buildPayload = useCallback(() => {
+    return {
+      ...data,
+      // Se envían todas (también las vacías) para que los índices de error
+      // del backend (documentos.0, documentos.1...) coincidan con los inputs.
+      // El service descarta las vacías al guardar.
+      documentos: (data.documentos ?? []).map((u) => u.trim()),
+      items: items.map((item) => ({
+        equipo_id: item.equipo_id,
+        empresa_id: item.empresa_id || null,
+        precio_compra_soles: item.precio_compra_soles || null,
+        precio_compra_dolares: item.precio_compra_dolares || null,
+        precio_alquiler_soles: item.precio_alquiler_soles || null,
+        precio_alquiler_dolares: item.precio_alquiler_dolares || null,
+        garantia_meses: item.garantia_meses || null,
+        observaciones: item.observaciones || null,
+      })),
+    };
+  }, [data, items]);
 
   const submit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
 
       // Guards de validación
-      if (documentoError) return;
       if (items.length === 0) return;
       if (excedeTotal) return;   // ✅ Bloquea submit si excede
 
       setIsSubmitting(true);
-      const formData = buildFormData();
+      const payload = buildPayload();
 
       const options = {
-        forceFormData: true,
         preserveScroll: true,
         onSuccess: () => {
           reset();
           setItems([]);
           setTemplates({});
-          setDocumento(null);
           onSuccess?.();
         },
         onFinish: () => setIsSubmitting(false),
       };
 
       if (isEditMode && compra) {
-        formData.append('_method', 'put');
-        router.post(`/operaciones/compras/${compra.numero_compra}`, formData, options);
+        router.put(`/operaciones/compras/${compra.numero_documento}`, payload, options);
       } else {
-        router.post('/operaciones/compras', formData, options);
+        router.post('/operaciones/compras', payload, options);
       }
     },
-    [buildFormData, documentoError, isEditMode, compra, items.length, onSuccess, reset, excedeTotal]
+    [buildPayload, isEditMode, compra, items.length, onSuccess, reset, excedeTotal]
   );
 
   return {
@@ -339,9 +293,6 @@ export function useCompraForm({
     addItem,
     removeItem,
     updateItem,
-    documento,
-    documentoError,
-    handleDocumentoChange,
     submit,
     sumaItems,
     totalCompra,

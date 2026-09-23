@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::trashed
- * @see app/Http/Controllers/Operaciones/CompraController.php:122
+ * @see app/Http/Controllers/Operaciones/CompraController.php:121
  * @route '/operaciones/compras/papelera'
  */
 export const trashed = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ trashed.definition = {
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::trashed
- * @see app/Http/Controllers/Operaciones/CompraController.php:122
+ * @see app/Http/Controllers/Operaciones/CompraController.php:121
  * @route '/operaciones/compras/papelera'
  */
 trashed.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ trashed.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::trashed
- * @see app/Http/Controllers/Operaciones/CompraController.php:122
+ * @see app/Http/Controllers/Operaciones/CompraController.php:121
  * @route '/operaciones/compras/papelera'
  */
 trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::trashed
- * @see app/Http/Controllers/Operaciones/CompraController.php:122
+ * @see app/Http/Controllers/Operaciones/CompraController.php:121
  * @route '/operaciones/compras/papelera'
  */
 trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Operaciones\CompraController::trashed
- * @see app/Http/Controllers/Operaciones/CompraController.php:122
+ * @see app/Http/Controllers/Operaciones/CompraController.php:121
  * @route '/operaciones/compras/papelera'
  */
     const trashedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Operaciones\CompraController::trashed
- * @see app/Http/Controllers/Operaciones/CompraController.php:122
+ * @see app/Http/Controllers/Operaciones/CompraController.php:121
  * @route '/operaciones/compras/papelera'
  */
         trashedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Operaciones\CompraController::trashed
- * @see app/Http/Controllers/Operaciones/CompraController.php:122
+ * @see app/Http/Controllers/Operaciones/CompraController.php:121
  * @route '/operaciones/compras/papelera'
  */
         trashedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,10 +79,10 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     trashed.form = trashedForm
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::restore
- * @see app/Http/Controllers/Operaciones/CompraController.php:143
+ * @see app/Http/Controllers/Operaciones/CompraController.php:140
  * @route '/operaciones/compras/{compra}/restore'
  */
-export const restore = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const restore = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: restore.url(args, options),
     method: 'post',
 })
@@ -94,16 +94,16 @@ restore.definition = {
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::restore
- * @see app/Http/Controllers/Operaciones/CompraController.php:143
+ * @see app/Http/Controllers/Operaciones/CompraController.php:140
  * @route '/operaciones/compras/{compra}/restore'
  */
-restore.url = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions) => {
+restore.url = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { compra: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'numero_compra' in args) {
-            args = { compra: args.numero_compra }
+            if (typeof args === 'object' && !Array.isArray(args) && 'numero_documento' in args) {
+            args = { compra: args.numero_documento }
         }
     
     if (Array.isArray(args)) {
@@ -116,7 +116,7 @@ restore.url = (args: { compra: string | { numero_compra: string } } | [compra: s
 
     const parsedArgs = {
                         compra: typeof args.compra === 'object'
-                ? args.compra.numero_compra
+                ? args.compra.numero_documento
                 : args.compra,
                 }
 
@@ -127,30 +127,30 @@ restore.url = (args: { compra: string | { numero_compra: string } } | [compra: s
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::restore
- * @see app/Http/Controllers/Operaciones/CompraController.php:143
+ * @see app/Http/Controllers/Operaciones/CompraController.php:140
  * @route '/operaciones/compras/{compra}/restore'
  */
-restore.post = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+restore.post = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: restore.url(args, options),
     method: 'post',
 })
 
     /**
 * @see \App\Http\Controllers\Operaciones\CompraController::restore
- * @see app/Http/Controllers/Operaciones/CompraController.php:143
+ * @see app/Http/Controllers/Operaciones/CompraController.php:140
  * @route '/operaciones/compras/{compra}/restore'
  */
-    const restoreForm = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const restoreForm = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: restore.url(args, options),
         method: 'post',
     })
 
             /**
 * @see \App\Http\Controllers\Operaciones\CompraController::restore
- * @see app/Http/Controllers/Operaciones/CompraController.php:143
+ * @see app/Http/Controllers/Operaciones/CompraController.php:140
  * @route '/operaciones/compras/{compra}/restore'
  */
-        restoreForm.post = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        restoreForm.post = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: restore.url(args, options),
             method: 'post',
         })
@@ -158,10 +158,10 @@ restore.post = (args: { compra: string | { numero_compra: string } } | [compra: 
     restore.form = restoreForm
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::forceDelete
- * @see app/Http/Controllers/Operaciones/CompraController.php:151
+ * @see app/Http/Controllers/Operaciones/CompraController.php:148
  * @route '/operaciones/compras/{compra}/force-delete'
  */
-export const forceDelete = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const forceDelete = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: forceDelete.url(args, options),
     method: 'delete',
 })
@@ -173,16 +173,16 @@ forceDelete.definition = {
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::forceDelete
- * @see app/Http/Controllers/Operaciones/CompraController.php:151
+ * @see app/Http/Controllers/Operaciones/CompraController.php:148
  * @route '/operaciones/compras/{compra}/force-delete'
  */
-forceDelete.url = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions) => {
+forceDelete.url = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { compra: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'numero_compra' in args) {
-            args = { compra: args.numero_compra }
+            if (typeof args === 'object' && !Array.isArray(args) && 'numero_documento' in args) {
+            args = { compra: args.numero_documento }
         }
     
     if (Array.isArray(args)) {
@@ -195,7 +195,7 @@ forceDelete.url = (args: { compra: string | { numero_compra: string } } | [compr
 
     const parsedArgs = {
                         compra: typeof args.compra === 'object'
-                ? args.compra.numero_compra
+                ? args.compra.numero_documento
                 : args.compra,
                 }
 
@@ -206,20 +206,20 @@ forceDelete.url = (args: { compra: string | { numero_compra: string } } | [compr
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::forceDelete
- * @see app/Http/Controllers/Operaciones/CompraController.php:151
+ * @see app/Http/Controllers/Operaciones/CompraController.php:148
  * @route '/operaciones/compras/{compra}/force-delete'
  */
-forceDelete.delete = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+forceDelete.delete = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: forceDelete.url(args, options),
     method: 'delete',
 })
 
     /**
 * @see \App\Http\Controllers\Operaciones\CompraController::forceDelete
- * @see app/Http/Controllers/Operaciones/CompraController.php:151
+ * @see app/Http/Controllers/Operaciones/CompraController.php:148
  * @route '/operaciones/compras/{compra}/force-delete'
  */
-    const forceDeleteForm = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const forceDeleteForm = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: forceDelete.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -231,10 +231,10 @@ forceDelete.delete = (args: { compra: string | { numero_compra: string } } | [co
 
             /**
 * @see \App\Http\Controllers\Operaciones\CompraController::forceDelete
- * @see app/Http/Controllers/Operaciones/CompraController.php:151
+ * @see app/Http/Controllers/Operaciones/CompraController.php:148
  * @route '/operaciones/compras/{compra}/force-delete'
  */
-        forceDeleteForm.delete = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        forceDeleteForm.delete = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: forceDelete.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',
@@ -458,10 +458,10 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::show
- * @see app/Http/Controllers/Operaciones/CompraController.php:78
+ * @see app/Http/Controllers/Operaciones/CompraController.php:77
  * @route '/operaciones/compras/{compra}'
  */
-export const show = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -473,16 +473,16 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::show
- * @see app/Http/Controllers/Operaciones/CompraController.php:78
+ * @see app/Http/Controllers/Operaciones/CompraController.php:77
  * @route '/operaciones/compras/{compra}'
  */
-show.url = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions) => {
+show.url = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { compra: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'numero_compra' in args) {
-            args = { compra: args.numero_compra }
+            if (typeof args === 'object' && !Array.isArray(args) && 'numero_documento' in args) {
+            args = { compra: args.numero_documento }
         }
     
     if (Array.isArray(args)) {
@@ -495,7 +495,7 @@ show.url = (args: { compra: string | { numero_compra: string } } | [compra: stri
 
     const parsedArgs = {
                         compra: typeof args.compra === 'object'
-                ? args.compra.numero_compra
+                ? args.compra.numero_documento
                 : args.compra,
                 }
 
@@ -506,48 +506,48 @@ show.url = (args: { compra: string | { numero_compra: string } } | [compra: stri
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::show
- * @see app/Http/Controllers/Operaciones/CompraController.php:78
+ * @see app/Http/Controllers/Operaciones/CompraController.php:77
  * @route '/operaciones/compras/{compra}'
  */
-show.get = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::show
- * @see app/Http/Controllers/Operaciones/CompraController.php:78
+ * @see app/Http/Controllers/Operaciones/CompraController.php:77
  * @route '/operaciones/compras/{compra}'
  */
-show.head = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })
 
     /**
 * @see \App\Http\Controllers\Operaciones\CompraController::show
- * @see app/Http/Controllers/Operaciones/CompraController.php:78
+ * @see app/Http/Controllers/Operaciones/CompraController.php:77
  * @route '/operaciones/compras/{compra}'
  */
-    const showForm = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const showForm = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: show.url(args, options),
         method: 'get',
     })
 
             /**
 * @see \App\Http\Controllers\Operaciones\CompraController::show
- * @see app/Http/Controllers/Operaciones/CompraController.php:78
+ * @see app/Http/Controllers/Operaciones/CompraController.php:77
  * @route '/operaciones/compras/{compra}'
  */
-        showForm.get = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.get = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, options),
             method: 'get',
         })
             /**
 * @see \App\Http\Controllers\Operaciones\CompraController::show
- * @see app/Http/Controllers/Operaciones/CompraController.php:78
+ * @see app/Http/Controllers/Operaciones/CompraController.php:77
  * @route '/operaciones/compras/{compra}'
  */
-        showForm.head = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.head = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -563,7 +563,7 @@ show.head = (args: { compra: string | { numero_compra: string } } | [compra: str
  * @see app/Http/Controllers/Operaciones/CompraController.php:91
  * @route '/operaciones/compras/{compra}/edit'
  */
-export const edit = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -578,13 +578,13 @@ edit.definition = {
  * @see app/Http/Controllers/Operaciones/CompraController.php:91
  * @route '/operaciones/compras/{compra}/edit'
  */
-edit.url = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions) => {
+edit.url = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { compra: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'numero_compra' in args) {
-            args = { compra: args.numero_compra }
+            if (typeof args === 'object' && !Array.isArray(args) && 'numero_documento' in args) {
+            args = { compra: args.numero_documento }
         }
     
     if (Array.isArray(args)) {
@@ -597,7 +597,7 @@ edit.url = (args: { compra: string | { numero_compra: string } } | [compra: stri
 
     const parsedArgs = {
                         compra: typeof args.compra === 'object'
-                ? args.compra.numero_compra
+                ? args.compra.numero_documento
                 : args.compra,
                 }
 
@@ -611,7 +611,7 @@ edit.url = (args: { compra: string | { numero_compra: string } } | [compra: stri
  * @see app/Http/Controllers/Operaciones/CompraController.php:91
  * @route '/operaciones/compras/{compra}/edit'
  */
-edit.get = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -620,7 +620,7 @@ edit.get = (args: { compra: string | { numero_compra: string } } | [compra: stri
  * @see app/Http/Controllers/Operaciones/CompraController.php:91
  * @route '/operaciones/compras/{compra}/edit'
  */
-edit.head = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
 })
@@ -630,7 +630,7 @@ edit.head = (args: { compra: string | { numero_compra: string } } | [compra: str
  * @see app/Http/Controllers/Operaciones/CompraController.php:91
  * @route '/operaciones/compras/{compra}/edit'
  */
-    const editForm = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const editForm = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: edit.url(args, options),
         method: 'get',
     })
@@ -640,7 +640,7 @@ edit.head = (args: { compra: string | { numero_compra: string } } | [compra: str
  * @see app/Http/Controllers/Operaciones/CompraController.php:91
  * @route '/operaciones/compras/{compra}/edit'
  */
-        editForm.get = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.get = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, options),
             method: 'get',
         })
@@ -649,7 +649,7 @@ edit.head = (args: { compra: string | { numero_compra: string } } | [compra: str
  * @see app/Http/Controllers/Operaciones/CompraController.php:91
  * @route '/operaciones/compras/{compra}/edit'
  */
-        editForm.head = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.head = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -665,7 +665,7 @@ edit.head = (args: { compra: string | { numero_compra: string } } | [compra: str
  * @see app/Http/Controllers/Operaciones/CompraController.php:101
  * @route '/operaciones/compras/{compra}'
  */
-export const update = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -680,13 +680,13 @@ update.definition = {
  * @see app/Http/Controllers/Operaciones/CompraController.php:101
  * @route '/operaciones/compras/{compra}'
  */
-update.url = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions) => {
+update.url = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { compra: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'numero_compra' in args) {
-            args = { compra: args.numero_compra }
+            if (typeof args === 'object' && !Array.isArray(args) && 'numero_documento' in args) {
+            args = { compra: args.numero_documento }
         }
     
     if (Array.isArray(args)) {
@@ -699,7 +699,7 @@ update.url = (args: { compra: string | { numero_compra: string } } | [compra: st
 
     const parsedArgs = {
                         compra: typeof args.compra === 'object'
-                ? args.compra.numero_compra
+                ? args.compra.numero_documento
                 : args.compra,
                 }
 
@@ -713,7 +713,7 @@ update.url = (args: { compra: string | { numero_compra: string } } | [compra: st
  * @see app/Http/Controllers/Operaciones/CompraController.php:101
  * @route '/operaciones/compras/{compra}'
  */
-update.put = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -722,7 +722,7 @@ update.put = (args: { compra: string | { numero_compra: string } } | [compra: st
  * @see app/Http/Controllers/Operaciones/CompraController.php:101
  * @route '/operaciones/compras/{compra}'
  */
-update.patch = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -732,7 +732,7 @@ update.patch = (args: { compra: string | { numero_compra: string } } | [compra: 
  * @see app/Http/Controllers/Operaciones/CompraController.php:101
  * @route '/operaciones/compras/{compra}'
  */
-    const updateForm = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
@@ -747,7 +747,7 @@ update.patch = (args: { compra: string | { numero_compra: string } } | [compra: 
  * @see app/Http/Controllers/Operaciones/CompraController.php:101
  * @route '/operaciones/compras/{compra}'
  */
-        updateForm.put = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.put = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
@@ -761,7 +761,7 @@ update.patch = (args: { compra: string | { numero_compra: string } } | [compra: 
  * @see app/Http/Controllers/Operaciones/CompraController.php:101
  * @route '/operaciones/compras/{compra}'
  */
-        updateForm.patch = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.patch = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -774,10 +774,10 @@ update.patch = (args: { compra: string | { numero_compra: string } } | [compra: 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::destroy
- * @see app/Http/Controllers/Operaciones/CompraController.php:114
+ * @see app/Http/Controllers/Operaciones/CompraController.php:113
  * @route '/operaciones/compras/{compra}'
  */
-export const destroy = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -789,16 +789,16 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::destroy
- * @see app/Http/Controllers/Operaciones/CompraController.php:114
+ * @see app/Http/Controllers/Operaciones/CompraController.php:113
  * @route '/operaciones/compras/{compra}'
  */
-destroy.url = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions) => {
+destroy.url = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { compra: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'numero_compra' in args) {
-            args = { compra: args.numero_compra }
+            if (typeof args === 'object' && !Array.isArray(args) && 'numero_documento' in args) {
+            args = { compra: args.numero_documento }
         }
     
     if (Array.isArray(args)) {
@@ -811,7 +811,7 @@ destroy.url = (args: { compra: string | { numero_compra: string } } | [compra: s
 
     const parsedArgs = {
                         compra: typeof args.compra === 'object'
-                ? args.compra.numero_compra
+                ? args.compra.numero_documento
                 : args.compra,
                 }
 
@@ -822,20 +822,20 @@ destroy.url = (args: { compra: string | { numero_compra: string } } | [compra: s
 
 /**
 * @see \App\Http\Controllers\Operaciones\CompraController::destroy
- * @see app/Http/Controllers/Operaciones/CompraController.php:114
+ * @see app/Http/Controllers/Operaciones/CompraController.php:113
  * @route '/operaciones/compras/{compra}'
  */
-destroy.delete = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
 
     /**
 * @see \App\Http\Controllers\Operaciones\CompraController::destroy
- * @see app/Http/Controllers/Operaciones/CompraController.php:114
+ * @see app/Http/Controllers/Operaciones/CompraController.php:113
  * @route '/operaciones/compras/{compra}'
  */
-    const destroyForm = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -847,10 +847,10 @@ destroy.delete = (args: { compra: string | { numero_compra: string } } | [compra
 
             /**
 * @see \App\Http\Controllers\Operaciones\CompraController::destroy
- * @see app/Http/Controllers/Operaciones/CompraController.php:114
+ * @see app/Http/Controllers/Operaciones/CompraController.php:113
  * @route '/operaciones/compras/{compra}'
  */
-        destroyForm.delete = (args: { compra: string | { numero_compra: string } } | [compra: string | { numero_compra: string } ] | string | { numero_compra: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { compra: string | { numero_documento: string } } | [compra: string | { numero_documento: string } ] | string | { numero_documento: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',

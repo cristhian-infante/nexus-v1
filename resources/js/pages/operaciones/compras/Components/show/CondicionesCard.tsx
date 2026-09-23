@@ -1,91 +1,59 @@
 // pages/operaciones/compras/Components/show/CondicionesCard.tsx
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { CardIcon } from "@/components/ui/card-icon";
-import { Field } from "@/components/ui/field";
-import { Separator } from "@/components/ui/separator";
-import {
-  ShoppingBag,
-  CreditCard,
-  CalendarClock,
-  ShieldCheck,
-  MessageSquareText,
-  CalendarCheck,
-} from "lucide-react";
+import { CalendarClock, MessageSquareText, ShieldCheck } from "lucide-react";
 import { Compra } from "../../types/compra";
-import { formatFecha } from "@/lib/formatters";
+import { InfoRow, SectionCard } from "./SectionCard";
+import { formatMeses, resumenGarantia } from "./utils";
 
 interface Props {
   compra: Compra;
 }
 
-const TIPO_LABEL: Record<string, string> = {
-  DIRECTA: "Compra directa",
-  CONCURSO: "Concurso",
-  LICITACION: "Licitación",
-  ALQUILER: "Alquiler",
-};
-
 export function CondicionesCard({ compra }: Props) {
+  const garantia = resumenGarantia(compra.items ?? []);
+
+  const garantiaTexto = garantia.uniforme
+    ? garantia.meses
+      ? formatMeses(garantia.meses)
+      : null
+    : "Varía por equipo";
+
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardIcon icon={ShieldCheck} title="Condiciones comerciales" />
-      </CardHeader>
+    <SectionCard icon={ShieldCheck} title="Garantía y condiciones" className="h-full">
+      <dl className="space-y-4">
+        <InfoRow icon={CalendarClock} label="Garantía de equipos" value={garantiaTexto} />
 
-      <CardContent className="space-y-5">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
-          <Field
-            icon={ShoppingBag}
-            label="Tipo compra"
-            value={TIPO_LABEL[compra.tipo_compra] ?? compra.tipo_compra}
-          />
-          <Field icon={CreditCard} label="Forma de pago" value={compra.forma_pago} />
-          <Field icon={CalendarClock} label="Días crédito" value={compra.dias_credito} mono />
-          <Field icon={ShieldCheck} label="Garantía (meses)" value={compra.garantia_meses} mono />
+        <Bloque icon={ShieldCheck} label="Condiciones de garantía" texto={compra.condiciones_garantia} />
+        <Bloque icon={MessageSquareText} label="Observaciones" texto={compra.observaciones} vacio="Sin observaciones" />
+      </dl>
+    </SectionCard>
+  );
+}
 
-          <Field
-            icon={CalendarClock}
-            label="Entrega estimada"
-            value={formatFecha(compra.fecha_entrega_estimada)}
-          />
-          <Field
-            icon={CalendarCheck}
-            label="Entrega real"
-            value={formatFecha(compra.fecha_entrega_real)}
-          />
-        </div>
-
-        {compra.condiciones_garantia && (
-          <>
-            <Separator />
-            <Field
-              icon={ShieldCheck}
-              label="Condiciones de garantía"
-              value={
-                <span className="font-normal text-muted-foreground">
-                  {compra.condiciones_garantia}
-                </span>
-              }
-            />
-          </>
+function Bloque({
+  icon: Icon,
+  label,
+  texto,
+  vacio = "No especificado",
+}: {
+  icon: typeof ShieldCheck;
+  label: string;
+  texto: string | null;
+  vacio?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+        <Icon className="size-3.5" />
+        {label}
+      </dt>
+      <dd className="rounded-md bg-muted/40 px-3 py-2 text-sm">
+        {texto ? (
+          <span className="whitespace-pre-wrap">{texto}</span>
+        ) : (
+          <span className="text-muted-foreground">{vacio}</span>
         )}
-
-        {compra.observaciones && (
-          <>
-            <Separator />
-            <Field
-              icon={MessageSquareText}
-              label="Observaciones"
-              value={
-                <span className="font-normal text-muted-foreground">
-                  {compra.observaciones}
-                </span>
-              }
-            />
-          </>
-        )}
-      </CardContent>
-    </Card>
+      </dd>
+    </div>
   );
 }

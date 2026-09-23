@@ -14,12 +14,12 @@ export const ComprasColumns = ({ onUpdate }: { onUpdate?: () => void }): ColumnD
                 variant="ghost"
                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
-                N° compra
+                N° Documento
                 <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
         ),
         cell: ({ row }) => {
-            const numero_compra = row.original.numero_compra;
+            const numero_compra = row.original.numero_documento;
             return (
                 <Button
                     variant="link"
@@ -71,18 +71,6 @@ export const ComprasColumns = ({ onUpdate }: { onUpdate?: () => void }): ColumnD
                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
                 Ítems
-                <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-        ),
-    },
-    {
-        accessorKey: "estado_compra",
-        header: ({ column }) => (
-            <Button
-                variant="ghost"
-                onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            >
-                Estado
                 <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
         ),
