@@ -41,7 +41,7 @@ export function MultiSelect({
     const safeValue = Array.isArray(value) ? value : [];
     const safeOptions = Array.isArray(options) ? options : [];
 
-    const allSelected = safeOptions.length > 0 && safeValue.length === safeOptions.length;
+    const allSelected = safeOptions.length > 0 && safeOptions.every((o) => safeValue.includes(o.value));
     const someSelected = safeValue.length > 0 && !allSelected;
 
     const handleSelect = (optionValue: string) => {
@@ -51,8 +51,10 @@ export function MultiSelect({
         onChange(newValue);
     };
 
+    // Con cualquier selección (parcial o total) limpia; sin selección, marca todo.
+    // Antes, con selección parcial marcaba todo y no había forma de limpiar desde la lista.
     const handleToggleAll = () => {
-        if (allSelected) {
+        if (safeValue.length > 0) {
             onChange([]);
         } else {
             onChange(safeOptions.map((o) => o.value));
@@ -130,7 +132,7 @@ export function MultiSelect({
                                 {(allSelected || someSelected) && <Check className="h-3 w-3" />}
                             </div>
                             <span className="font-medium">
-                                {allSelected ? "Deseleccionar todo" : "Seleccionar todo"}
+                                {safeValue.length > 0 ? "Limpiar selección" : "Seleccionar todo"}
                             </span>
                         </CommandItem>
                     </CommandGroup>
@@ -139,7 +141,9 @@ export function MultiSelect({
                         {safeOptions.map((option) => (
                             <CommandItem
                                 key={option.value}
-                                value={option.value}
+                                // El buscador filtra por este value: debe contener el texto visible (no solo el id).
+                                // Se agrega el id para que dos opciones con el mismo nombre no se confundan.
+                                value={`${option.label} ${option.value}`}
                                 onSelect={() => handleSelect(option.value)}
                             >
                                 <div
