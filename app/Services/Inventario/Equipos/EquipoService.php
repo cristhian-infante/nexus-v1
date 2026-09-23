@@ -119,46 +119,23 @@ class EquipoService
             'estado'        => 'estado',
         ];
 
-        $todosLosEstados = [
-            'DISPONIBLE', 'ASIGNADO', 'RESERVADO', 
-            'INOPERATIVO', 'EN_MANTENIMIENTO', 'EN_REPARACION', 'INACTIVO'
-        ];
-
+        // Todos los filtros son de selección múltiple (llegan como "3,7" o como array)
         $filters = [];
         foreach ($filterMap as $param => $column) {
-            $value = $request->input($param);
+            $valores = $this->valoresFiltro($request, $param);
 
-            if ($value === null || $value === '' || $value === []) {
+            if (empty($valores)) {
                 continue;
             }
 
-            // Normalizar si viene como string separado por comas
-            if (is_string($value) && str_contains($value, ',')) {
-                $value = explode(',', $value);
+            // Si seleccionó todos los estados, equivale a no filtrar
+            if ($column === 'estado' && count($valores) >= count(Equipo::ESTADOS)) {
+                $filters[$param] = $valores;
+                continue;
             }
 
-            // Forzar array si es el campo estado para soportar selección múltiple
-            if (!is_array($value) && $column === 'estado') {
-                $value = [$value];
-            }
-
-            if (is_array($value)) {
-                $cleanValues = array_filter($value, fn ($v) => $v !== null && $v !== '' && $v !== '__toggle_all__');
-
-                // Si seleccionó todos los estados o el array quedó vacío, omitimos el filtro
-                if ($column === 'estado' && (count($cleanValues) >= count($todosLosEstados) || empty($cleanValues))) {
-                    $filters[$param] = [];
-                    continue; 
-                }
-
-                if (!empty($cleanValues)) {
-                    $query->whereIn($column, $cleanValues);
-                }
-                $filters[$param] = $cleanValues;
-            } else {
-                $query->where($column, $value);
-                $filters[$param] = $value;
-            }
+            $query->whereIn($column, $valores);
+            $filters[$param] = $valores;
         }
 
         $this->filtrarPorModalidad($query, $request, $filters);
@@ -172,9 +149,10 @@ class EquipoService
      */
     protected function filtrarPorModalidad($query, Request $request, array &$filters): void
     {
-        $valor = $request->input('modalidad_adquisicion');
-        $modalidades = is_array($valor) ? $valor : explode(',', (string) $valor);
-        $modalidades = array_values(array_intersect($modalidades, [...Compra::TIPOS, self::SIN_REGISTRO_COMPRA]));
+        $modalidades = array_values(array_intersect(
+            $this->valoresFiltro($request, 'modalidad_adquisicion'),
+            [...Compra::TIPOS, self::SIN_REGISTRO_COMPRA]
+        ));
 
         if (empty($modalidades)) {
             return;
@@ -193,6 +171,26 @@ class EquipoService
 
         $filters['modalidad_adquisicion'] = $modalidades;
     }
+
+    /**
+     * Normaliza un filtro de selección múltiple a array: acepta "3,7", ["3","7"] o "3".
+     * Descarta vacíos y el valor interno "__toggle_all__" del MultiSelect.
+     */
+    protected function valoresFiltro(Request $request, string $param): array
+    {
+        $valor = $request->input($param);
+
+        if ($valor === null || $valor === '' || $valor === []) {
+            return [];
+        }
+
+        $valores = is_array($valor) ? $valor : explode(',', (string) $valor);
+
+        return array_values(array_unique(array_filter(
+            array_map(fn ($v) => trim((string) $v), $valores),
+            fn ($v) => $v !== '' && $v !== '__toggle_all__'
+        )));
+    }
     /**
      * Datos auxiliares para el index (filtros dependientes).
      */
@@ -202,20 +200,22 @@ class EquipoService
         $empresas    = Empresa::select('id', 'razon_social')->orderBy('razon_social')->get();
         $sedes       = Sede::select('id', 'nombre')->orderBy('nombre')->get();
 
+        // Filtros dependientes: fabricantes según los tipos elegidos; modelos según tipos y fabricantes
+        $tiposElegidos       = $this->valoresFiltro($request, 'tipo_activo_id');
+        $fabricantesElegidos = $this->valoresFiltro($request, 'fabricante_id');
+
         $fabricantesQuery = Fabricante::select('id', 'nombre')->orderBy('nombre');
-        if ($request->filled('tipo_activo_id')) {
-            $fabricantesQuery->whereHas('modelos', function ($q) use ($request) {
-                $q->where('tipo_activo_id', $request->tipo_activo_id);
-            });
+        if ($tiposElegidos) {
+            $fabricantesQuery->whereHas('modelos', fn ($q) => $q->whereIn('tipo_activo_id', $tiposElegidos));
         }
         $fabricantes = $fabricantesQuery->get();
 
         $modelosQuery = Modelo::select('id', 'nombre', 'fabricante_id', 'tipo_activo_id')->orderBy('nombre');
-        if ($request->filled('tipo_activo_id')) {
-            $modelosQuery->where('tipo_activo_id', $request->tipo_activo_id);
+        if ($tiposElegidos) {
+            $modelosQuery->whereIn('tipo_activo_id', $tiposElegidos);
         }
-        if ($request->filled('fabricante_id')) {
-            $modelosQuery->where('fabricante_id', $request->fabricante_id);
+        if ($fabricantesElegidos) {
+            $modelosQuery->whereIn('fabricante_id', $fabricantesElegidos);
         }
         $modelos = $modelosQuery->get();
 

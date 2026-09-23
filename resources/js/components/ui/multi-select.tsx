@@ -24,7 +24,7 @@ interface MultiSelectProps {
     onChange: (value: string[]) => void;
     placeholder?: string;
     className?: string;
-    /** A partir de cuántos seleccionados se resume como "N seleccionados" en vez de mostrar cada badge. Default: 3 */
+    /** A partir de cuántos seleccionados se muestra "N seleccionados" en vez de "Primera +N". Default: 3 */
     summaryThreshold?: number;
 }
 
@@ -71,26 +71,34 @@ export function MultiSelect({
                     role="combobox"
                     aria-expanded={open}
                     className={cn(
-                        "w-full justify-between h-9 font-normal",
+                        "w-full min-w-0 justify-between gap-2 h-9 font-normal",
                         className
                     )}
+                    title={selectedLabels.join(", ") || undefined}
                 >
-                    <div className="flex flex-wrap gap-1 overflow-hidden">
+                    {/* Siempre en una sola línea: nunca crece de alto ni se desborda */}
+                    <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
                         {selectedLabels.length === 0 ? (
-                            <span className="text-muted-foreground">{placeholder}</span>
+                            <span className="truncate text-muted-foreground">{placeholder}</span>
+                        ) : allSelected && safeOptions.length > 1 ? (
+                            <span className="truncate">Todos</span>
                         ) : selectedLabels.length > summaryThreshold ? (
-                            <span>
-                                {allSelected ? "Todos" : `${selectedLabels.length} seleccionados`}
-                            </span>
+                            <span className="truncate">{selectedLabels.length} seleccionados</span>
                         ) : (
-                            selectedLabels.map((label) => (
-                                <Badge key={label} variant="secondary" className="mr-1">
-                                    {label}
+                            <>
+                                {/* Primera opción (se recorta con "…" si no entra) + contador del resto */}
+                                <Badge variant="secondary" className="min-w-0 shrink">
+                                    <span className="min-w-0 truncate">{selectedLabels[0]}</span>
                                 </Badge>
-                            ))
+                                {selectedLabels.length > 1 && (
+                                    <Badge variant="secondary" className="shrink-0">
+                                        +{selectedLabels.length - 1}
+                                    </Badge>
+                                )}
+                            </>
                         )}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1">
                         {safeValue.length > 0 && (
                             <X
                                 className="h-4 w-4 opacity-50 hover:opacity-100"
