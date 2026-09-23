@@ -1,4 +1,4 @@
-// resources/js/pages/inventario/equipos/etiquetas/components/EtiquetaEquipo.tsx
+// resources/js/pages/inventario/equipos/components/etiquetas/EtiquetaEquipo.tsx
 import { cn } from '@/lib/utils';
 import { CodigoQR } from './CodigoQR';
 

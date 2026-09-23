@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import AsignarEquipoDialog from "@/pages/inventario/asignaciones/components/dialogs/AsignarEquipoDialog";
 import DevolverEquipoDialog from "@/pages/inventario/asignaciones/components/dialogs/DevolverEquipoDialog";
 import { EstadoChangeDialog } from "../dialogs/EstadoChangeDialog";
+import { ImprimirEtiquetasDialog } from "../etiquetas/ImprimirEtiquetasDialog";
 import { Equipo } from "../../types";
 
 interface ActionMenuProps {
@@ -69,6 +70,7 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
     const [dialogOpenAsignar, setDialogOpenAsignar] = useState(false);
     const [dialogOpenDevolver, setDialogOpenDevolver] = useState(false);
     const [selectedEquipo, setSelectedEquipo] = useState<Equipo | null>(null);
+    const [etiquetaOpen, setEtiquetaOpen] = useState(false);
 
     const estado = equipo.estado;
     const isDisponible = estado === ESTADOS.DISPONIBLE;
@@ -97,10 +99,9 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
         router.visit(inventario.equipos.show(equipo.etiqueta));
     };
 
-    // Abre la vista de impresión en otra pestaña para no perder el listado ni sus filtros
     const handleImprimirEtiqueta = () => {
         setMenuOpen(false);
-        window.open(inventario.equipos.etiquetas.url({ query: { equipos: equipo.etiqueta } }), '_blank');
+        setEtiquetaOpen(true);
     };
 
     const handleEdit = () => {
@@ -340,6 +341,15 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                         setDialogOpenAsignar(false);
                         setSelectedEquipo(null);
                     }}
+                />
+            )}
+
+            {/* Dialog: imprimir etiqueta (se monta solo al abrir para no pedir datos por cada fila) */}
+            {etiquetaOpen && (
+                <ImprimirEtiquetasDialog
+                    open={etiquetaOpen}
+                    onOpenChange={setEtiquetaOpen}
+                    query={{ equipos: equipo.etiqueta }}
                 />
             )}
 

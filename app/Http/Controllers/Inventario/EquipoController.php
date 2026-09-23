@@ -61,11 +61,11 @@ class EquipoController extends Controller implements HasMiddleware
     }
 
     /**
-     * Vista de impresión de etiquetas (una o varias). Ver EquipoService::datosEtiquetas.
+     * Datos para el modal de impresión de etiquetas (una o varias). Ver EquipoService::datosEtiquetas.
      */
     public function etiquetas(Request $request)
     {
-        return Inertia::render('inventario/equipos/etiquetas/index', $this->equipoService->datosEtiquetas($request));
+        return response()->json($this->equipoService->datosEtiquetas($request));
     }
 
     public function create()

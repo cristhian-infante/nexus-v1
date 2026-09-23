@@ -21,6 +21,7 @@ import type { Equipo, Fabricante, TipoActivo, Modelo, Sede, Empresa, Proveedor }
 import { renderEquipoCard, mobileExpandContent } from './components/info/EquipoCard';
 import { MobileFab } from './components/MobileFab';
 import { getFilterFields } from './components/info/FilterFields';
+import { ImprimirEtiquetasDialog } from './components/etiquetas/ImprimirEtiquetasDialog';
 
 interface Props {
     equipos: PaginatedResponse<Equipo>;
@@ -66,12 +67,13 @@ export default function EquiposIndex({
 
     // Imprime las etiquetas de todo el listado filtrado (no solo la página actual).
     // Los filtros activos ya están en la URL (use-server-table), así que se reenvían tal cual.
+    const [etiquetasQuery, setEtiquetasQuery] = useState<Record<string, string> | null>(null);
     const imprimirEtiquetasFiltradas = () => {
         const query: Record<string, string> = { filtrados: '1' };
         new URLSearchParams(window.location.search).forEach((valor, clave) => {
             if (clave !== 'page') query[clave] = valor;
         });
-        window.open(inventario.equipos.etiquetas.url({ query }), '_blank');
+        setEtiquetasQuery(query);
     };
 
     const renderDesktopActions = () => {
@@ -136,6 +138,14 @@ export default function EquiposIndex({
                     mobileExpandContent={mobileExpandContent}
                 />
             </div>
+
+            {etiquetasQuery && (
+                <ImprimirEtiquetasDialog
+                    open
+                    onOpenChange={(abierto) => !abierto && setEtiquetasQuery(null)}
+                    query={etiquetasQuery}
+                />
+            )}
 
             {/* Componente de FAB aislado */}
             {isMobile && (

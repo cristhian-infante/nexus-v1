@@ -1,4 +1,4 @@
-// resources/js/pages/inventario/equipos/etiquetas/components/CodigoQR.tsx
+// resources/js/pages/inventario/equipos/components/etiquetas/CodigoQR.tsx
 import { useMemo } from 'react';
 import { BarcodeFormat, EncodeHintType, QRCodeWriter } from '@zxing/library';
 
