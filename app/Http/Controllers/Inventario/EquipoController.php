@@ -27,7 +27,7 @@ class EquipoController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('permission:inventario.equipos.ver', only: ['index']),
-            new Middleware('permission:inventario.equipos.ver-detalle', only: ['show']),
+            new Middleware('permission:inventario.equipos.ver-detalle', only: ['show', 'etiquetas']),
             new Middleware('permission:inventario.equipos.crear', only: ['create', 'store']),
             new Middleware('permission:inventario.equipos.editar', only: ['edit', 'update']),
             new Middleware('permission:inventario.equipos.eliminar', only: ['destroy']),
@@ -58,6 +58,14 @@ class EquipoController extends Controller implements HasMiddleware
             'sedes'        => $aux['sedes'],
             'countDeleted' => Equipo::onlyTrashed()->count(),
         ]);
+    }
+
+    /**
+     * Vista de impresión de etiquetas (una o varias). Ver EquipoService::datosEtiquetas.
+     */
+    public function etiquetas(Request $request)
+    {
+        return Inertia::render('inventario/equipos/etiquetas/index', $this->equipoService->datosEtiquetas($request));
     }
 
     public function create()

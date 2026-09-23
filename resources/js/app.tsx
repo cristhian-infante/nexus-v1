@@ -19,6 +19,7 @@ createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name === 'inventario/equipos/etiquetas/index': // vista de impresión, sin sidebar
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

@@ -12,7 +12,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { toast } from 'sonner';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Printer, Trash2 } from 'lucide-react';
 import { ScannerModal } from '@/components/ui/scanner-modal';
 // Interfaces
 import type { Equipo, Fabricante, TipoActivo, Modelo, Sede, Empresa, Proveedor } from './types';
@@ -64,9 +64,25 @@ export default function EquiposIndex({
         tipoActivos, fabricantes, modelos, empresas, proveedores, sedes
     });
 
+    // Imprime las etiquetas de todo el listado filtrado (no solo la página actual).
+    // Los filtros activos ya están en la URL (use-server-table), así que se reenvían tal cual.
+    const imprimirEtiquetasFiltradas = () => {
+        const query: Record<string, string> = { filtrados: '1' };
+        new URLSearchParams(window.location.search).forEach((valor, clave) => {
+            if (clave !== 'page') query[clave] = valor;
+        });
+        window.open(inventario.equipos.etiquetas.url({ query }), '_blank');
+    };
+
     const renderDesktopActions = () => {
         return (
             <div className="hidden md:flex items-center gap-2">
+                {can('inventario.equipos.ver-detalle') && equipos.total > 0 && (
+                    <Button variant="outline" onClick={imprimirEtiquetasFiltradas}>
+                        <Printer className="mr-2 h-4 w-4" />
+                        Imprimir etiquetas ({equipos.total})
+                    </Button>
+                )}
                 {can('inventario.equipos.ver-papelera') && countDeleted > 0 && (
                     <Link href={inventario.equipos.trashed()}>
                         <Button variant="outline">

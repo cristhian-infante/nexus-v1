@@ -14,6 +14,7 @@ import {
     Hammer,
     CircleSlash,
     Power,
+    Printer,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -96,6 +97,12 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
         router.visit(inventario.equipos.show(equipo.etiqueta));
     };
 
+    // Abre la vista de impresión en otra pestaña para no perder el listado ni sus filtros
+    const handleImprimirEtiqueta = () => {
+        setMenuOpen(false);
+        window.open(inventario.equipos.etiquetas.url({ query: { equipos: equipo.etiqueta } }), '_blank');
+    };
+
     const handleEdit = () => {
         setMenuOpen(false);
         router.visit(inventario.equipos.edit(equipo.etiqueta));
@@ -152,6 +159,10 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                         <DropdownMenuItem onSelect={handleEdit} disabled={!can("inventario.equipos.editar")}>
                             <Pencil className="mr-2 h-4 w-4" />
                             Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={handleImprimirEtiqueta} disabled={!can("inventario.equipos.ver-detalle")}>
+                            <Printer className="mr-2 h-4 w-4" />
+                            Imprimir etiqueta
                         </DropdownMenuItem>
                     </DropdownMenuGroup>
 

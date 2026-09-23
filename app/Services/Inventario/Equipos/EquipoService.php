@@ -140,6 +140,9 @@ class EquipoService
 
         $this->filtrarPorModalidad($query, $request, $filters);
 
+        // Orden fijo: sin ORDER BY, PostgreSQL puede repetir o saltar registros entre páginas
+        $query->orderBy('etiqueta')->orderBy('id');
+
         return [$query, $filters];
     }
 
@@ -170,6 +173,48 @@ class EquipoService
         });
 
         $filters['modalidad_adquisicion'] = $modalidades;
+    }
+
+    public const MAX_ETIQUETAS = 500;
+
+    /**
+     * Datos para imprimir etiquetas.
+     *   ?equipos=OSFCMP0001,OSFCMP0002  → esos equipos
+     *   ?filtrados=1&estado=...&search=... → los mismos equipos que muestra el listado con esos filtros
+     */
+    public function datosEtiquetas(Request $request): array
+    {
+        if ($request->boolean('filtrados')) {
+            [$query] = $this->buildIndexQuery($request);
+        } else {
+            $query = Equipo::query()
+                ->whereIn('etiqueta', $this->valoresFiltro($request, 'equipos'))
+                ->orderBy('etiqueta');
+        }
+
+        $total = (clone $query)->count();
+
+        $equipos = $query
+            ->with(['tipoActivo:id,nombre', 'fabricante:id,nombre', 'modelo:id,nombre', 'empresa:id,razon_social,abreviatura'])
+            ->limit(self::MAX_ETIQUETAS)
+            ->get()
+            ->map(fn (Equipo $e) => [
+                'etiqueta'     => $e->etiqueta,
+                'numero_serie' => $e->numero_serie,
+                'tipo'         => $e->tipoActivo?->nombre,
+                'modelo'       => trim(($e->fabricante?->nombre ?? '') . ' ' . ($e->modelo?->nombre ?? '')) ?: null,
+                'empresa'      => $e->empresa ? [
+                    'razon_social' => $e->empresa->razon_social,
+                    'logo_url'     => $e->empresa->logo_url,
+                ] : null,
+            ]);
+
+        return [
+            'equipos'   => $equipos,
+            'total'     => $total,
+            'recortado' => $total > self::MAX_ETIQUETAS,
+            'maximo'    => self::MAX_ETIQUETAS,
+        ];
     }
 
     /**
