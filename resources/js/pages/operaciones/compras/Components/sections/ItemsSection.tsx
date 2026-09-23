@@ -347,6 +347,9 @@ export function ItemsSection({
                             disabled={!habilitarCompraSoles}
                             placeholder={habilitarCompraSoles ? '' : '—'}
                           />
+                          {errors[`items.${index}.precio_compra_soles`] && (
+                            <p className="text-xs text-destructive mt-1">{errors[`items.${index}.precio_compra_soles`]}</p>
+                          )}
                         </TableCell>
 
                         {/* P. compra $ */}
@@ -362,6 +365,9 @@ export function ItemsSection({
                             disabled={!habilitarCompraDolares}
                             placeholder={habilitarCompraDolares ? '' : '—'}
                           />
+                          {errors[`items.${index}.precio_compra_dolares`] && (
+                            <p className="text-xs text-destructive mt-1">{errors[`items.${index}.precio_compra_dolares`]}</p>
+                          )}
                         </TableCell>
 
                         {/* P. alquiler S/ */}
@@ -377,6 +383,9 @@ export function ItemsSection({
                             disabled={!habilitarAlquilerSoles}
                             placeholder={habilitarAlquilerSoles ? '' : '—'}
                           />
+                          {errors[`items.${index}.precio_alquiler_soles`] && (
+                            <p className="text-xs text-destructive mt-1">{errors[`items.${index}.precio_alquiler_soles`]}</p>
+                          )}
                         </TableCell>
 
                         {/* P. alquiler $ */}
@@ -392,6 +401,9 @@ export function ItemsSection({
                             disabled={!habilitarAlquilerDolares}
                             placeholder={habilitarAlquilerDolares ? '' : '—'}
                           />
+                          {errors[`items.${index}.precio_alquiler_dolares`] && (
+                            <p className="text-xs text-destructive mt-1">{errors[`items.${index}.precio_alquiler_dolares`]}</p>
+                          )}
                         </TableCell>
 
                         <TableCell>
@@ -404,6 +416,9 @@ export function ItemsSection({
                               onUpdate(item.equipo_id, 'garantia_meses', e.target.value)
                             }
                           />
+                          {errors[`items.${index}.garantia_meses`] && (
+                            <p className="text-xs text-destructive mt-1">{errors[`items.${index}.garantia_meses`]}</p>
+                          )}
                         </TableCell>
 
                         <TableCell>

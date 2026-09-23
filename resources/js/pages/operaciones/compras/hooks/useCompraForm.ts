@@ -1,7 +1,8 @@
 // pages/operaciones/compras/hooks/useCompraForm.ts
 
-import { router, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { useCallback, useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
   Compra,
   CompraFormData,
@@ -122,9 +123,8 @@ export function useCompraForm({
 }: UseCompraFormProps) {
   const isEditMode = !!compra?.id;
 
-  const { data, setData, processing, errors, reset } = useForm<CompraFormData>(
-    buildInitialData(compra)
-  );
+  const { data, setData, processing, errors, reset, transform, post, put, setError, clearErrors } =
+    useForm<CompraFormData>(buildInitialData(compra));
 
   const [items, setItems] = useState<CompraItemForm[]>(() =>
     initialItems.map(buildItemFromExisting)
@@ -254,13 +254,25 @@ export function useCompraForm({
   const submit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
+      clearErrors();
 
-      // Guards de validación
-      if (items.length === 0) return;
-      if (excedeTotal) return;   // ✅ Bloquea submit si excede
+      // Guards de validación (antes cortaban el envío sin avisar)
+      if (items.length === 0) {
+        setError('items' as keyof CompraFormData, 'Agrega al menos un equipo a la compra.');
+        toast.error('Agrega al menos un equipo a la compra.');
+        return;
+      }
+      if (excedeTotal) {
+        toast.error('La suma de los precios de los equipos supera el total de la compra.');
+        return;
+      }
 
       setIsSubmitting(true);
-      const payload = buildPayload();
+
+      // Se envía con el post/put de useForm (no con router.*) para que los errores de validación
+      // del backend lleguen a `errors` y se muestren en el formulario. Los items viven en otro
+      // estado, por eso se agregan con transform.
+      transform(() => buildPayload());
 
       const options = {
         preserveScroll: true,
@@ -270,16 +282,23 @@ export function useCompraForm({
           setTemplates({});
           onSuccess?.();
         },
+        // Algunos errores (precios de items, documentos) no tienen un campo visible: se resumen aquí
+        onError: (errs: Record<string, string>) => {
+          const mensajes = [...new Set(Object.values(errs))];
+          toast.error('No se pudo guardar la compra', {
+            description: mensajes.slice(0, 3).join(' · ') + (mensajes.length > 3 ? ` (+${mensajes.length - 3} más)` : ''),
+          });
+        },
         onFinish: () => setIsSubmitting(false),
       };
 
       if (isEditMode && compra) {
-        router.put(`/operaciones/compras/${compra.numero_documento}`, payload, options);
+        put(`/operaciones/compras/${compra.numero_documento}`, options);
       } else {
-        router.post('/operaciones/compras', payload, options);
+        post('/operaciones/compras', options);
       }
     },
-    [buildPayload, isEditMode, compra, items.length, onSuccess, reset, excedeTotal]
+    [buildPayload, isEditMode, compra, items.length, onSuccess, reset, excedeTotal, transform, post, put, setError, clearErrors]
   );
 
   return {
