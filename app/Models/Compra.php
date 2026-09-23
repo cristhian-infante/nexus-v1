@@ -16,6 +16,9 @@ class Compra extends Model
 {
     use SoftDeletes;
 
+    // Valores de tipo_compra (deben coincidir con TIPO_COMPRA_OPTIONS del front)
+    public const TIPOS = ['COMPRA', 'ALQUILER'];
+
     protected $fillable = [
         'numero_documento',
         'tipo_compra',

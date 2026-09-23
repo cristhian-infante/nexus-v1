@@ -3,6 +3,7 @@
 namespace App\Services\Inventario\Equipos;
 
 use App\Enums\TipoSoftware;
+use App\Models\Compra;
 use App\Models\Empresa;
 use App\Models\Equipo;
 use App\Models\Equipo_Software;
@@ -19,6 +20,8 @@ use Illuminate\Support\Str;
 
 class EquipoService
 {
+    public const SIN_REGISTRO_COMPRA = 'SIN_REGISTRO';
+
     /**
      * Datos comunes para formularios de create/edit.
      */
@@ -158,7 +161,37 @@ class EquipoService
             }
         }
 
+        $this->filtrarPorModalidad($query, $request, $filters);
+
         return [$query, $filters];
+    }
+
+    /**
+     * La modalidad no se guarda en equipos: sale de la compra a la que está vinculado
+     * (compra_items → compras.tipo_compra). SIN_REGISTRO = equipos sin compra ni alquiler.
+     */
+    protected function filtrarPorModalidad($query, Request $request, array &$filters): void
+    {
+        $valor = $request->input('modalidad_adquisicion');
+        $modalidades = is_array($valor) ? $valor : explode(',', (string) $valor);
+        $modalidades = array_values(array_intersect($modalidades, [...Compra::TIPOS, self::SIN_REGISTRO_COMPRA]));
+
+        if (empty($modalidades)) {
+            return;
+        }
+
+        $tipos = array_values(array_intersect($modalidades, Compra::TIPOS));
+
+        $query->where(function ($q) use ($tipos, $modalidades) {
+            if ($tipos) {
+                $q->orWhereHas('item_compra.compra', fn ($c) => $c->whereIn('tipo_compra', $tipos));
+            }
+            if (in_array(self::SIN_REGISTRO_COMPRA, $modalidades, true)) {
+                $q->orWhereDoesntHave('item_compra.compra');
+            }
+        });
+
+        $filters['modalidad_adquisicion'] = $modalidades;
     }
     /**
      * Datos auxiliares para el index (filtros dependientes).
