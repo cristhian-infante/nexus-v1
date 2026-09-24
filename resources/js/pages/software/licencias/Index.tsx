@@ -1,21 +1,23 @@
 // resources/js/pages/software/licencias/Index.tsx
 import { Head, Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Infinity as InfinityIcon, KeyRound, Plus, Trash2, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Infinity as InfinityIcon, Plus, Trash2, XCircle } from 'lucide-react';
 import { dashboard } from '@/routes';
 import licencias from '@/routes/licencias';
 import { usePermissionGuard } from '@/hooks/use-permission-guard';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import DataTableWithPagination from '@/components/shared/DataTableWithPagination';
 import type { FilterConfig } from '@/types/filters';
 import { cn } from '@/lib/utils';
 import type { Licencia, LicenciasPageProps, Vigencia } from './types';
-import { getColumns, nombreSoftware } from './components/Columns';
+import { getColumns } from './components/Columns';
 import LicenciaFormDialog from './components/LicenciaFormDialog';
-import Actions from './components/Actions';
-import { OPCIONES_VIGENCIA, PuestosUso, textoVencimiento, VigenciaBadge } from './components/vigencia';
+import { LicenciaMobileCard } from './components/LicenciaMobileCard';
+import { MobileFab } from './components/MobileFab';
+import { OPCIONES_VIGENCIA } from './components/vigencia';
 
 const TIPOS_SOFTWARE = [
     { value: 'sistema_operativo', label: 'Sistema operativo' },
@@ -30,29 +32,13 @@ const RESUMEN: { vigencia: Vigencia; label: string; icono: typeof CheckCircle2; 
     { vigencia: 'sin_vencimiento', label: 'Perpetuas', icono: InfinityIcon, clase: 'text-slate-500' },
 ];
 
-// Vista móvil: una card por licencia
-const renderCard = (l: Licencia) => (
-    <div className="flex items-start gap-3">
-        <div className="rounded-full bg-primary/10 p-2">
-            <KeyRound className="h-4 w-4 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-start justify-between gap-2">
-                <span className="truncate text-sm font-semibold">{nombreSoftware(l)}</span>
-                <Actions licencia={l} />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-                <VigenciaBadge vigencia={l.vigencia} />
-                <span className="text-xs text-muted-foreground">{textoVencimiento(l)}</span>
-            </div>
-            <PuestosUso usados={l.instalaciones_count ?? 0} total={l.cantidad_puestos} />
-        </div>
-    </div>
-);
+// Vista móvil: misma card que el resto de módulos de software
+const renderCard = (l: Licencia) => <LicenciaMobileCard licencia={l} />;
 
 export default function LicenciasIndex({ licencias: paginacion, countDeleted, search, filters, resumen, tiposLicencia, diasPorVencer }: LicenciasPageProps) {
     usePermissionGuard();
     const { can } = usePermissions();
+    const isMobile = useIsMobile();
     const [crearOpen, setCrearOpen] = useState(false);
     const [dialogKey, setDialogKey] = useState(0);
 
@@ -78,7 +64,8 @@ export default function LicenciasIndex({ licencias: paginacion, countDeleted, se
                         <h1 className="text-2xl font-bold">Licencias</h1>
                         <p className="text-muted-foreground">Claves, puestos y vencimientos del software de la empresa</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    {/* En móvil estas acciones van en el FAB */}
+                    <div className="hidden items-center gap-2 md:flex">
                         {can('inventario.licencias.ver-papelera') && countDeleted > 0 && (
                             <Link href={licencias.trashed()}>
                                 <Button variant="outline">
@@ -129,6 +116,15 @@ export default function LicenciasIndex({ licencias: paginacion, countDeleted, se
                     renderCard={renderCard}
                 />
             </div>
+
+            {isMobile && (
+                <MobileFab
+                    countDeleted={countDeleted}
+                    canViewTrash={can('inventario.licencias.ver-papelera')}
+                    canCreate={can('inventario.licencias.crear')}
+                    onCreateClick={abrirCrear}
+                />
+            )}
 
             <LicenciaFormDialog key={dialogKey} open={crearOpen} onOpenChange={setCrearOpen} />
         </>
