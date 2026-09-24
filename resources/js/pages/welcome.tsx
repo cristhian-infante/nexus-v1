@@ -13,12 +13,12 @@ const CONTACT = {
 };
 
 const companies = [
-    { id: 1, name: 'Oceano Seafood', path: '/storage/images/logos/osf.svg' },
-    { id: 2, name: 'Pesquera Altair', path: '/storage/images/logos/pesquera_altair.png' },
-    { id: 3, name: 'Inmobiliaria Colinas S.A.C.', path: '/storage/images/logos/colinas_del_chipe.png' },
-    { id: 4, name: 'Oceano Fishing Services S.A.C.', path: '/storage/images/logos/oceanofishing.png' },
-    { id: 5, name: 'Port Logistics S.A.C.', path: '/storage/images/logos/plx.png' },
-    { id: 6, name: 'Bluefish Peru S.A.C.', path: '/storage/images/logos/BLUEFISH-logo.png' },
+    { id: 1, name: 'Oceano Seafood', path: '/images/logos/osf.svg' },
+    { id: 2, name: 'Pesquera Altair', path: '/images/logos/pesquera_altair.png' },
+    { id: 3, name: 'Inmobiliaria Colinas S.A.C.', path: '/images/logos/colinas_del_chipe.png' },
+    { id: 4, name: 'Oceano Fishing Services S.A.C.', path: '/images/logos/oceanofishing.png' },
+    { id: 5, name: 'Port Logistics S.A.C.', path: '/images/logos/plx.png' },
+    { id: 6, name: 'Bluefish Peru S.A.C.', path: '/images/logos/BLUEFISH-logo.png' },
 ];
 
 const stats = [
@@ -145,7 +145,7 @@ export default function Welcome() {
                 <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0A1628]/90 backdrop-blur">
                     <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
                         <img
-                            src="/storage/images/logos/oceanocorp.png"
+                            src="/images/logos/oceanocorp.png"
                             alt="Oceano Corp"
                             className="h-9 w-auto object-contain brightness-0 invert sm:h-10"
                         />

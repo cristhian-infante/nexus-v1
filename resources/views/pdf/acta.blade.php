@@ -214,9 +214,10 @@
      * ========================================================= */
     $logo = $imagenBase64(
         collect([
+            public_path('images/logos/oceanocorp.png'),
             resource_path('images/logos/oceanocorp.png'),
-            public_path('storage/images/logos/oceanocorp.png'),
-            storage_path('app/public/images/logos/oceanocorp.png'),
+            public_path('public/images/logos/oceanocorp.png'),
+            public_path('images/logos/oceanocorp.png'),
         ])->first(fn ($p) => is_file($p))
     );
 
