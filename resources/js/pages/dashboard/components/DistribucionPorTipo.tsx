@@ -90,7 +90,7 @@ export function DistribucionPorTipo({ estadisticas }: DistribucionPorTipoProps) 
                             Distribución por tipo de activo
                         </CardTitle>
                         <p className="mt-1 text-xs text-muted-foreground">
-                            Los porcentajes por estado se calculan sobre el 100% de cada tipo · {totalGlobal.toLocaleString()} equipos en total
+                            Los porcentajes por estado se calculan sobre el 100% de cada tipo · {totalGlobal.toLocaleString('es-PE')} equipos en total
                         </p>
                     </div>
                 </div>
@@ -187,7 +187,7 @@ export function DistribucionPorTipo({ estadisticas }: DistribucionPorTipoProps) 
                         {filas.length} tipos de activo · cada fila suma 100%
                     </span>
                     <span className="font-medium">
-                        Total: <span className="tabular-nums">{totalGlobal.toLocaleString()}</span> equipos
+                        Total: <span className="tabular-nums">{totalGlobal.toLocaleString('es-PE')}</span> equipos
                     </span>
                 </div>
             </CardContent>
