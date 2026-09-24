@@ -45,14 +45,14 @@ export default function ComprasIndex({ compras, countDeleted, search }: Props) {
 
   return (
     <>
-      <Head title="Compras" />
+      <Head title="Compra / Alquiler" />
       <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
         {/* Header */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Compras</h1>
+            <h1 className="text-2xl font-bold">Compra / Alquiler</h1>
             <p className="text-muted-foreground">
-              Administra las compras de equipos
+              Administra las compras / alquileres de equipos de forma eficiente.
             </p>
           </div>
 
@@ -70,7 +70,7 @@ export default function ComprasIndex({ compras, countDeleted, search }: Props) {
               <Link href={operaciones.compras.create()}>
                 <Button>
                   <Plus className="mr-2 h-4 w-4" />
-                  Registrar Compra
+                  Registrar Compra / Alquiler
                 </Button>
               </Link>
             )}

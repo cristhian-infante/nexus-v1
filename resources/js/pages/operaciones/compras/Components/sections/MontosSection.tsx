@@ -161,7 +161,7 @@ export function MontosSection({
 
           {/* TOTAL */}
           <div className="flex-1">
-            <FormField label="Total" htmlFor="total" error={errors.total}>
+            <FormField label="Total" htmlFor="total">
               <Input
                 id="total"
                 type="number"

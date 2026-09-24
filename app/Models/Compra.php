@@ -6,58 +6,57 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Empresa;
+use App\Models\User;
+use App\Models\TipoCambio;
+use App\Models\CompraItem;
+use App\Models\CompraDocumento;
 
 class Compra extends Model
 {
     use SoftDeletes;
 
+    // Valores de tipo_compra (deben coincidir con TIPO_COMPRA_OPTIONS del front)
+    public const TIPOS = ['COMPRA', 'ALQUILER'];
+
     protected $fillable = [
-        'numero_compra', 'fecha_compra', 'orden_compra', 'factura_numero', 'factura_fecha',
-        'proveedor', 'proveedor_contacto', 'proveedor_telefono',
-        'tipo_compra', 'estado_compra', 'fecha_entrega_estimada', 'fecha_entrega_real',
-        'moneda', 'subtotal', 'igv', 'total', 'tipo_cambio_id', 'forma_pago', 'dias_credito',
-        'condiciones_garantia', 'observaciones',
-        'documento_path', 'documento_nombre_original',
-        'creado_por', 'actualizado_por', 'eliminado_por',
+        'numero_documento',
+        'tipo_compra',
+        'fecha_compra',
+        'proveedor',
+        'proveedor_contacto',
+        'proveedor_telefono',
+        'moneda',
+        'subtotal',
+        'igv',
+        'total',
+        'tipo_cambio_id',
+        'condiciones_garantia',
+        'creado_por',
+        'actualizado_por',
+        'eliminado_por',
     ];
 
     protected $casts = [
-        'fecha_compra'           => 'date',
-        'factura_fecha'          => 'date',
-        'fecha_entrega_estimada' => 'date',
-        'fecha_entrega_real'     => 'date',
-        'subtotal'               => 'decimal:2',
-        'igv'                    => 'decimal:2',
-        'total'                  => 'decimal:2',
+        'fecha_compra' => 'date',
+        'subtotal'     => 'decimal:2',
+        'igv'          => 'decimal:2',
+        'total'        => 'decimal:2',
     ];
 
-    public const ESTADOS_ACTIVOS = ['COTIZANDO', 'APROBADA', 'PENDIENTE_PAGO', 'PAGADA', 'RECIBIDA'];
 
     public function getRouteKeyName(): string
     {
-        return 'numero_compra';
+        return 'numero_documento';
     }
 
     // ============ Relaciones ============
 
-    public function items(): HasMany
-    {
-        return $this->hasMany(CompraItem::class);
-    }
-
-    public function tipoCambio(): BelongsTo
-    {
-        return $this->belongsTo(TipoCambio::class);
-    }
-
-    // ============ Reglas de negocio ============
-
-    public function esEliminable(): bool
-    {
-        return $this->estado_compra === 'CANCELADA';
-    }
-
+    public function items(): HasMany { return $this->hasMany(CompraItem::class); }
+    public function tipoCambio(): BelongsTo { return $this->belongsTo(TipoCambio::class); }
+    public function empresa(): BelongsTo { return $this->belongsTo(Empresa::class); }
     public function creadoPor() { return $this->belongsTo(User::class, 'creado_por'); }
     public function actualizadoPor() { return $this->belongsTo(User::class, 'actualizado_por'); }
     public function eliminadoPor() { return $this->belongsTo(User::class, 'eliminado_por'); }
+    public function documentos(): HasMany { return $this->hasMany(CompraDocumento::class); }
 }

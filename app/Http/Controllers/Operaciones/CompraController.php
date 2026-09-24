@@ -21,14 +21,14 @@ class CompraController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:operaciones.compras.ver', only: ['index']), 
-            new Middleware('permission:operaciones.compras.ver-detalles', only: ['show']), 
-            new Middleware('permission:operaciones.compras.crear', only: ['create','store']), 
-            new Middleware('permission:operaciones.compras.editar', only: ['edit','update']), 
-            new Middleware('permission:operaciones.compras.eliminar', only: ['destroy']), 
-            new Middleware('permission:operaciones.compras.ver-papelera', only: ['trashed']), 
-            new Middleware('permission:operaciones.compras.eliminar-definitivo', only: ['forceDelete']), 
-            new Middleware('permission:operaciones.compras.restaurar', only: ['restore']),        
+            new Middleware('permission:operaciones.compras.ver', only: ['index']),
+            new Middleware('permission:operaciones.compras.ver-detalles', only: ['show']),
+            new Middleware('permission:operaciones.compras.crear', only: ['create','store']),
+            new Middleware('permission:operaciones.compras.editar', only: ['edit','update']),
+            new Middleware('permission:operaciones.compras.eliminar', only: ['destroy']),
+            new Middleware('permission:operaciones.compras.ver-papelera', only: ['trashed']),
+            new Middleware('permission:operaciones.compras.eliminar-definitivo', only: ['forceDelete']),
+            new Middleware('permission:operaciones.compras.restaurar', only: ['restore']),
         ];
     }
 
@@ -36,7 +36,7 @@ class CompraController extends Controller implements HasMiddleware
     {
         $compras = Compra::query()
             ->when($request->search, fn ($q) => $q->where(function ($q) use ($request) {
-                $q->where('numero_compra', 'ilike', "%{$request->search}%")
+                $q->where('numero_documento', 'ilike', "%{$request->search}%")
                   ->orWhere('proveedor', 'ilike', "%{$request->search}%");
             }))
             ->withCount('items')
@@ -47,7 +47,7 @@ class CompraController extends Controller implements HasMiddleware
             ->latest('fecha_compra')
             ->paginate(15)
             ->withQueryString();
-        //return response()->json($compras);
+
         return Inertia::render('operaciones/compras/Index', [
             'compras'      => $compras,
             'countDeleted' => Compra::onlyTrashed()->count(),
@@ -67,7 +67,6 @@ class CompraController extends Controller implements HasMiddleware
     {
         $compra = $this->service->crear(
             $request->validated(),
-            $request->file('documento'),
             $request->user()->id,
         );
 
@@ -75,12 +74,13 @@ class CompraController extends Controller implements HasMiddleware
         return to_route('operaciones.compras.show', $compra);
     }
 
-    public function show(Compra $compra): Response
+    public function show(Compra $compra): Response | JsonResponse
     {
         $compra->load([
             'items.equipo.modelo.fabricante',
             'items.empresa',
             'tipoCambio',
+            'documentos',
         ]);
 
         return Inertia::render('operaciones/compras/Show', [
@@ -90,11 +90,11 @@ class CompraController extends Controller implements HasMiddleware
 
     public function edit(Compra $compra): Response
     {
-        $compra->load(['items.equipo.modelo.fabricante', 'items.empresa']);
+        $compra->load(['items.equipo.modelo.fabricante', 'items.empresa', 'documentos']);
 
         return Inertia::render('operaciones/compras/Edit', [
             'compra' => $compra,
-            ...$this->service->datosParaFormulario(),
+            ...$this->service->datosParaFormulario($compra),
         ]);
     }
 
@@ -103,7 +103,6 @@ class CompraController extends Controller implements HasMiddleware
         $this->service->actualizar(
             $compra,
             $request->validated(),
-            $request->file('documento'),
             $request->user()->id,
         );
 
@@ -123,7 +122,7 @@ class CompraController extends Controller implements HasMiddleware
     {
         $compras = Compra::onlyTrashed()
             ->when($request->search, fn ($q) => $q->where(function ($q) use ($request) {
-                $q->where('numero_compra', 'ilike', "%{$request->search}%")
+                $q->where('numero_documento', 'ilike', "%{$request->search}%")
                   ->orWhere('proveedor', 'ilike', "%{$request->search}%");
             }))
             ->withCount('items')
@@ -131,8 +130,6 @@ class CompraController extends Controller implements HasMiddleware
             ->latest('fecha_compra')
             ->paginate(15)
             ->withQueryString();
-
-        //return response()->json($compras);
 
         return Inertia::render('operaciones/compras/Trashed', [
             'compras' => $compras,

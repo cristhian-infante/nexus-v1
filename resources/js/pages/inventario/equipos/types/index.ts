@@ -22,11 +22,9 @@ export interface Equipo {
     nombre_usuario_pc: string;
     dominio: string;
     os_licenciado: boolean;
-    antivirus_id: number;
     vpn: string;
     tipo_acceso_remoto: string;
     codigo_acceso_remoto: string;
-    sistema_operativo_id: number;
     ultimo_mantenimiento: string;
     notas_condicion: string;
     motivo_baja: string;
@@ -40,8 +38,9 @@ export interface Equipo {
     fabricante: Fabricante;
     tipo_activo: TipoActivo;
     modelo: Modelo;
-    sistema_operativo: SistemaOperativo;
-    antivirus: Antivirus;
+    sistema_operativo: SistemaOperativo | null;
+    antivirus: Antivirus | null;
+    aplicaciones: SoftwareInstalado[];
     empresa: Empresa;
     sede: Sede;
     asignacion_actual: Asignacion;
@@ -49,6 +48,59 @@ export interface Equipo {
     creador: Usuario | null;
     actualizador: Usuario | null;
     eliminador: Usuario | null;
+    // Relaciones que solo carga el detalle (EquipoController::show)
+    evidencias?: any[];
+    checklist_seguridad?: ChecklistSeguridad | null;
+    item_compra?: CompraItem[];
+    mantenimientos?: Mantenimiento[];
+    estado_historial?: EstadoHistorialItem[];
+}
+
+export interface ChecklistSeguridad {
+    bloqueo_usb: boolean;
+    controles_basc: boolean;
+    onedrive: boolean;
+    siga: boolean;
+    disco_x: boolean;
+    bartender: boolean;
+    fecha_verificacion: string | null;
+    verificador?: Usuario | null;
+}
+
+export interface CompraItem {
+    id: number;
+    precio_compra_soles: string | null;
+    precio_compra_dolares: string | null;
+    precio_alquiler_soles: string | null;
+    precio_alquiler_dolares: string | null;
+    garantia_meses: number | null;
+    observaciones: string | null;
+    compra: {
+        id: number;
+        numero_documento: string;
+        tipo_compra: 'COMPRA' | 'ALQUILER';
+        fecha_compra: string;
+        proveedor: string | null;
+        moneda: 'PEN' | 'USD';
+    } | null;
+}
+
+export interface Mantenimiento {
+    id: number;
+    fecha_mantenimiento: string;
+    tipo: string;
+    descripcion: string | null;
+    acciones_realizadas: string | null;
+    proximo_mantenimiento: string | null;
+}
+
+export interface EstadoHistorialItem {
+    id: number;
+    estado_anterior: string | null;
+    estado_nuevo: string;
+    motivo: string | null;
+    fecha_cambio: string;
+    usuario?: { id: number; name: string } | null;
 }
 
 export interface Usuario {
@@ -73,16 +125,30 @@ export interface Modelo {
     motherboard: string | null;
 }
 
-export interface SistemaOperativo {
+/**
+ * Registro del catálogo software instalado en el equipo (tabla equipo_software).
+ * El backend lo envía como equipo.sistema_operativo, equipo.antivirus y equipo.aplicaciones.
+ */
+export interface SoftwareInstalado {
     id: number;
+    tipo: 'sistema_operativo' | 'antivirus' | 'aplicacion';
     nombre: string;
+    nombre_mostrar: string | null;
     version: string;
+    fabricante: string | null;
+    pivot?: { licencia_id: number | null; fecha_instalacion: string | null };
 }
 
-export interface Antivirus {
+export type SistemaOperativo = SoftwareInstalado;
+export type Antivirus = SoftwareInstalado;
+
+/** Opción de los selects de software en el formulario de equipos */
+export interface OpcionSoftware {
     id: number;
     nombre: string;
+    nombre_mostrar: string | null;
     version: string;
+    nombre_completo: string;
 }
 
 export interface Empresa {
@@ -161,11 +227,9 @@ export interface Activo {
     nombre_usuario_pc: string;
     dominio: string | null;
     os_licenciado: boolean;
-    antivirus_id: number;
     vpn: string;
     tipo_acceso_remoto: string | null;
     codigo_acceso_remoto: string | null;
-    sistema_operativo_id: number;
     ultimo_mantenimiento: string | null;
     notas_condicion: string | null;
     created_at: string;
@@ -180,8 +244,9 @@ export interface Activo {
     fabricante: Fabricante;
     tipo_activo: TipoActivo;
     modelo: Modelo;
-    sistema_operativo: SistemaOperativo;
-    antivirus: Antivirus;
+    sistema_operativo: SistemaOperativo | null;
+    antivirus: Antivirus | null;
+    aplicaciones: SoftwareInstalado[];
     empresa: Empresa;
     sede: Sede;
     asignaciones: Asignacion[];

@@ -5,7 +5,6 @@ import { Switch } from "@/components/ui/switch";
 import { FilterConfig, FilterValue } from '@/types/filters';
 import { MultiSelect } from "@/components/ui/multi-select";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
-// 👈 IMPORTAMOS EL NUEVO COMPONENTE CREADO
 import { FilterSelect } from "@/components/ui/filters/FilterSelect";
 
 interface FilterFieldProps {
@@ -22,7 +21,6 @@ export function FilterField({ config, value, onChange }: FilterFieldProps) {
                     <Label className="text-xs font-medium text-muted-foreground">
                         {config.label}
                     </Label>
-                    {/* 👈 USAMOS EL NUEVO FILTERSELECT PARA EVITAR DUPLICADOS */}
                     <FilterSelect
                         key={`filter-${config.key}`}
                         id={`filter-${config.key}`}

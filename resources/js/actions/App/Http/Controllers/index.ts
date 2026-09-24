@@ -6,6 +6,7 @@ import Organizacion from './Organizacion'
 import Inventario from './Inventario'
 import Actas from './Actas'
 import Operaciones from './Operaciones'
+import Software from './Software'
 import Settings from './Settings'
 const Controllers = {
     UploadController: Object.assign(UploadController, UploadController),
@@ -16,6 +17,7 @@ Organizacion: Object.assign(Organizacion, Organizacion),
 Inventario: Object.assign(Inventario, Inventario),
 Actas: Object.assign(Actas, Actas),
 Operaciones: Object.assign(Operaciones, Operaciones),
+Software: Object.assign(Software, Software),
 Settings: Object.assign(Settings, Settings),
 }
 

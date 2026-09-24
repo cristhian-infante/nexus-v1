@@ -5,8 +5,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Inventario\FabricanteController;
 use App\Http\Controllers\Inventario\ModeloController;
 use App\Http\Controllers\Inventario\TipoActivoController;
-use App\Http\Controllers\Inventario\SistemasOperativosController;
-use App\Http\Controllers\Inventario\AntivirusController;
 use App\Http\Controllers\Inventario\EquipoController;
 use App\Http\Controllers\Inventario\AsignacionController;
 use App\Http\Controllers\Inventario\EvidenciaController;
@@ -21,6 +19,9 @@ use App\Http\Controllers\Actas\ActaController;
 use App\Http\Controllers\Operaciones\TipoCambioController;
 use App\Http\Controllers\Auth\ForcePasswordController;
 use App\Http\Controllers\Inventario\FirmaUsuarioController;
+use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\Software\LicenciaController;
+use App\Enums\TipoSoftware;
 
 Route::get('/uploads/{path}', [UploadController::class, 'show'])->where('path', '.*');
 Route::inertia('/', 'welcome')->name('home');
@@ -105,31 +106,14 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::patch('modelos/{modelo}/restaurar', [ModeloController::class, 'restore'])->name('modelos.restaurar');
         Route::delete('modelos/{modelo}/eliminar-definitivo', [ModeloController::class, 'forceDelete'])->name('modelos.eliminar-definitivo');
 
-        // ============================================
-        // SISTEMAS OPERATIVOS
-        // ============================================
-        Route::get('sistemas-operativos/papelera', [SistemasOperativosController::class, 'trashed'])->name('sistemas-operativos.trashed');
-        Route::resource('sistemas-operativos', SistemasOperativosController::class)->names('sistemas-operativos');
-
-        Route::patch('sistemas-operativos/{sistemasOperativo}/cambiar-estado', [SistemasOperativosController::class, 'toggleStatus'])->name('sistemas-operativos.cambiar-estado');
-        Route::patch('sistemas-operativos/{sistemasOperativo}/restaurar', [SistemasOperativosController::class, 'restore'])->name('sistemas-operativos.restaurar');
-        Route::delete('sistemas-operativos/{sistemasOperativo}/eliminar-definitivo', [SistemasOperativosController::class, 'forceDelete'])->name('sistemas-operativos.eliminar-definitivo');
-
-        // ============================================
-        // ANTIVIRUS
-        // ============================================
-        Route::get('antivirus/papelera', [AntivirusController::class, 'trashed'])->name('antivirus.trashed');
-        Route::resource('antivirus', AntivirusController::class)->names('antivirus');
-
-        Route::patch('antivirus/{antivirus}/cambiar-estado', [AntivirusController::class, 'toggleStatus'])->name('antivirus.cambiar-estado');
-        Route::patch('antivirus/{antivirus}/restaurar', [AntivirusController::class, 'restore'])->name('antivirus.restaurar');
-        Route::delete('antivirus/{antivirus}/eliminar-definitivo', [AntivirusController::class, 'forceDelete'])->name('antivirus.eliminar-definitivo');
+        // Sistemas operativos y antivirus → ver grupo SOFTWARE (/software/{tipo})
 
         // ============================================
         // EQUIPOS
         // ============================================
         Route::get('equipos/papelera', [EquipoController::class, 'trashed'])->name('equipos.trashed');
         Route::get('equipos/ultima-etiqueta', [EquipoController::class, 'ultimaEtiqueta'])->name('equipos.ultima-etiqueta');
+        Route::get('equipos/etiquetas', [EquipoController::class, 'etiquetas'])->name('equipos.etiquetas');
         Route::patch('equipos/{equipo}/cambiar-estado', [EquipoController::class, 'toggleStatus'])->name('equipos.cambiar-estado');
         Route::patch('equipos/{equipo}/restaurar', [EquipoController::class, 'restore'])->name('equipos.restaurar');
         Route::delete('equipos/{equipo}/eliminar-definitivo', [EquipoController::class, 'forceDelete'])->name('equipos.eliminar-definitivo');
@@ -224,6 +208,46 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::delete('compras/{compra}/force-delete', [CompraController::class, 'forceDelete'])->name('compras.force-delete')->withTrashed();
         Route::resource('compras', CompraController::class);
     });
+
+    // ============================================
+    // LICENCIAS DE SOFTWARE
+    // (antes del grupo software/{tipo}; "licencias" no coincide con sus tipos, así que no chocan)
+    // ============================================
+    Route::prefix('software/licencias')
+        ->name('licencias.')
+        ->where(['licencia' => '[0-9]+'])
+        ->controller(LicenciaController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('papelera', 'trashed')->name('trashed');
+            Route::post('/', 'store')->name('store');
+            Route::put('{licencia}', 'update')->name('update');
+            Route::delete('{licencia}', 'destroy')->name('destroy');
+            Route::patch('{licencia}/cambiar-estado', 'toggleStatus')->name('cambiar-estado');
+            Route::get('{licencia}/clave', 'revelarClave')->name('clave');
+            Route::patch('{licencia}/restaurar', 'restore')->name('restaurar')->withTrashed();
+            Route::delete('{licencia}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
+        });
+
+    // ============================================
+    // SOFTWARE (sistemas operativos, antivirus, aplicaciones)
+    // /software/{tipo} → tipo: sistemas-operativos | antivirus | aplicaciones
+    // Los permisos se validan por tipo en SoftwareController::autorizar()
+    // ============================================
+    Route::prefix('software/{tipo}')
+        ->name('software.')
+        ->where(['tipo' => TipoSoftware::patronSlugs(), 'software' => '[0-9]+'])
+        ->controller(SoftwareController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('papelera', 'trashed')->name('trashed');
+            Route::post('/', 'store')->name('store');
+            Route::put('{software}', 'update')->name('update');
+            Route::delete('{software}', 'destroy')->name('destroy');
+            Route::patch('{software}/cambiar-estado', 'toggleStatus')->name('cambiar-estado');
+            Route::patch('{software}/restaurar', 'restore')->name('restaurar')->withTrashed();
+            Route::delete('{software}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
+        });
 
 
 });

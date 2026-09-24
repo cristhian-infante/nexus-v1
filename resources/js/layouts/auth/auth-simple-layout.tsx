@@ -6,32 +6,32 @@ const logosCompanies = [
     {
         id: 1,
         name: "Oceano Seafood",
-        path: "/storage/images/logos/osf.svg",
+        path: "/images/logos/osf.svg",
     },
     {
         id: 2,
         name: "Pesquera Altair",
-        path: "/storage/images/logos/pesquera_altair.png",
+        path: "/images/logos/pesquera_altair.png",
     },
     {
         id: 3,
         name: "Colinas del Chipe",
-        path: "/storage/images/logos/colinas_del_chipe.png",
+        path: "/images/logos/colinas_del_chipe.png",
     },
     {
         id: 4,
         name: "Oceano Fishing",
-        path: "/storage/images/logos/oceanofishing.png",
+        path: "/images/logos/oceanofishing.png",
     },
     {
         id: 5,
         name: "Port Logistics",
-        path: "/storage/images/logos/plx.png",
+        path: "/images/logos/plx.png",
     },
     {
         id: 6,
         name: "Bluefish Peru",
-        path: "/storage/images/logos/BLUEFISH-logo.png",
+        path: "/images/logos/BLUEFISH-logo.png",
     }
 ];
 
@@ -50,7 +50,7 @@ export default function AuthSimpleLayout({
                 >
                     <div className="flex items-center gap-2">
                         <img
-                            src="/storage/images/logos/oceanocorp.png"
+                            src="/images/logos/oceanocorp.png"
                             alt="Oceano Corp"
                             className="h-10 w-auto object-contain brightness-0 invert"
                         />

@@ -4,14 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\TipoActivo;
 use App\Models\Fabricante;
 use App\Models\Modelo;
-use App\Models\SistemaOperativo;
-use App\Models\Antivirus;
+use App\Models\Software;
+use App\Enums\TipoSoftware;
+use Illuminate\Support\Collection;
 use App\Models\Empresa;
 use App\Models\Sede;
 use App\Models\Asignacion;
@@ -35,12 +37,12 @@ class Equipo extends Model
     }
     
     protected $fillable = [
-        'etiqueta', 'estado',
+        'etiqueta', 'estado', 'modalidad_adquisicion','precio_compra','precio_alquiler','archivo_adquisicion',
         'tipo_activo_id', 'fabricante_id', 'modelo_id', 'empresa_id', 'sede_id',
         'numero_serie', 'color', 'ip', 'mac_wifi', 'mac_ethernet',
-        'nombre_pc', 'nombre_usuario_pc', 'dominio', 'os_licenciado', 'antivirus_id',
+        'nombre_pc', 'nombre_usuario_pc', 'dominio', 'os_licenciado',
         'vpn', 'tipo_acceso_remoto', 'codigo_acceso_remoto',
-        'sistema_operativo_id', 'ultimo_mantenimiento', 'notas_condicion',
+        'ultimo_mantenimiento', 'notas_condicion',
         'motivo_baja',
         'creado_por', 'actualizado_por', 'eliminado_por',
     ];
@@ -65,8 +67,30 @@ class Equipo extends Model
     public function tipoActivo(): BelongsTo { return $this->belongsTo(TipoActivo::class); }
     public function fabricante(): BelongsTo {  return $this->belongsTo(Fabricante::class); }
     public function modelo(): BelongsTo {  return $this->belongsTo(Modelo::class); }
-    public function sistemaOperativo(): BelongsTo { return $this->belongsTo(SistemaOperativo::class); }
-    public function antivirus(): BelongsTo {  return $this->belongsTo(Antivirus::class); }
+
+    // SOFTWARE INSTALADO (tabla equipo_software): 1 sistema operativo, 0-1 antivirus, N aplicaciones
+    public function software(): BelongsToMany
+    {
+        return $this->belongsToMany(Software::class, 'equipo_software')
+            ->withPivot('id', 'licencia_id', 'fecha_instalacion')
+            ->wherePivotNull('deleted_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * Accesores calculados sobre la relación software. Para enviarlos al front:
+     *   $equipo->load('software')->append(Equipo::SOFTWARE_APPENDS)
+     */
+    public const SOFTWARE_APPENDS = ['sistema_operativo', 'antivirus', 'aplicaciones'];
+
+    protected function softwareDeTipo(TipoSoftware $tipo): Collection
+    {
+        return $this->software->filter(fn (Software $s) => $s->tipo === $tipo)->values();
+    }
+
+    public function getSistemaOperativoAttribute(): ?Software { return $this->softwareDeTipo(TipoSoftware::SistemaOperativo)->first(); }
+    public function getAntivirusAttribute(): ?Software { return $this->softwareDeTipo(TipoSoftware::Antivirus)->first(); }
+    public function getAplicacionesAttribute(): Collection { return $this->softwareDeTipo(TipoSoftware::Aplicacion); }
 
     //RELACIONES EXISTENTES
     public function empresa(): BelongsTo  {  return $this->belongsTo(Empresa::class)->withTrashed(); }
@@ -107,7 +131,7 @@ class Equipo extends Model
             'ram_gb' => $this->ram_gb,
             'disco_duro_gb' => $this->disco_duro_gb,
             'ssd_gb' => $this->ssd_gb,
-            'sistema_operativo' => $this->sistemaOperativo?->nombre_completo,
+            'sistema_operativo' => $this->sistema_operativo?->nombre_completo,
             'antivirus' => $this->antivirus?->nombre_completo,
         ];
     }

@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 
 class StoreEquipoRequest extends FormRequest
 {
+    use ReglasSoftwareEquipo;
+
     public function authorize(): bool
     {
         return true; // Los permisos se validan por middleware
@@ -32,13 +34,17 @@ class StoreEquipoRequest extends FormRequest
             'nombre_usuario_pc'     => 'nullable|string|max:255',
             'dominio'               => 'required|string|max:255',
             'os_licenciado'         => 'boolean',
-            'antivirus_id'          => 'nullable|exists:antivirus,id',
             'vpn'                   => 'nullable|string|in:Wireguard,Otro',
             'tipo_acceso_remoto'    => 'nullable|string|in:Anydesk,Rustdesk,Teamviewer,Otro',
             'codigo_acceso_remoto'  => 'nullable|string|max:255',
-            'sistema_operativo_id'  => 'required|exists:sistemas_operativos,id',
             'ultimo_mantenimiento'  => 'nullable|date',
             'notas_condicion'       => 'nullable|string',
+            ...$this->reglasSoftware(),
         ];
+    }
+
+    public function messages(): array
+    {
+        return $this->mensajesSoftware();
     }
 }

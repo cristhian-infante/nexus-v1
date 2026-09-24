@@ -11,12 +11,12 @@ export default function ComprasCreate({
 }: CompraCreateProps) {
   return (
     <>
-      <Head title="Registrar compra" />
+      <Head title="Registrar compra o alquiler" />
       <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <div>
-          <h1 className="text-2xl font-bold">Registrar compra</h1>
+          <h1 className="text-2xl font-bold">Registrar compra o alquiler</h1>
           <p className="text-muted-foreground">
-            Completa los datos de la compra y vincula los equipos.
+            Completa los datos de la compra o alquiler y vincula los equipos.
           </p>
         </div>
 

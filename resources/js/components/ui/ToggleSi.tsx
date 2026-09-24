@@ -10,11 +10,9 @@ export default function ToggleSi({ value, disabled = true }: ToggleSiProps) {
 
     return (
         <div className="flex items-center gap-2">
-            {/* Texto "Sí" en azul con negrita */}
-            <span
-                className={`text-[13px] font-bold ${isActive ? 'text-[#5c6bc0]' : 'text-gray-400'}`}
-            >
-                Sí
+            {/* Antes decía siempre "Sí" (en gris cuando era falso) y se leía como afirmativo */}
+            <span className={`w-5 text-[13px] font-bold ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
+                {isActive ? 'Sí' : 'No'}
             </span>
 
             {/* El Switch con los colores exactos de la imagen */}

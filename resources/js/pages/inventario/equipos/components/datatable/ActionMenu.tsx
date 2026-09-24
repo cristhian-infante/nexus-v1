@@ -3,7 +3,6 @@ import {
     Eye,
     MoreHorizontal,
     Pencil,
-    Trash2,
     UserPlus,
     CalendarPlus,
     ArrowLeftToLine,
@@ -12,10 +11,10 @@ import {
     RotateCcw,
     XCircle,
     CheckCircle2,
-    Loader2,
     Hammer,
     CircleSlash,
     Power,
+    Printer,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -35,6 +34,7 @@ import { cn } from "@/lib/utils";
 import AsignarEquipoDialog from "@/pages/inventario/asignaciones/components/dialogs/AsignarEquipoDialog";
 import DevolverEquipoDialog from "@/pages/inventario/asignaciones/components/dialogs/DevolverEquipoDialog";
 import { EstadoChangeDialog } from "../dialogs/EstadoChangeDialog";
+import { ImprimirEtiquetasDialog } from "../etiquetas/ImprimirEtiquetasDialog";
 import { Equipo } from "../../types";
 
 interface ActionMenuProps {
@@ -56,8 +56,9 @@ const ESTADOS = {
     BAJA: "BAJA",
 } as const;
 
+
 // Estados con motivo obligatorio
-const ESTADOS_CON_MOTIVO = ["RESERVADO", "INOPERATIVO", "INACTIVO", "BAJA"];
+const ESTADOS_CON_MOTIVO = ["RESERVADO", "INOPERATIVO", "INACTIVO", "BAJA", "EN_REPARACION"];
 
 export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -69,6 +70,7 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
     const [dialogOpenAsignar, setDialogOpenAsignar] = useState(false);
     const [dialogOpenDevolver, setDialogOpenDevolver] = useState(false);
     const [selectedEquipo, setSelectedEquipo] = useState<Equipo | null>(null);
+    const [etiquetaOpen, setEtiquetaOpen] = useState(false);
 
     const estado = equipo.estado;
     const isDisponible = estado === ESTADOS.DISPONIBLE;
@@ -95,6 +97,11 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
     const handleShow = () => {
         setMenuOpen(false);
         router.visit(inventario.equipos.show(equipo.etiqueta));
+    };
+
+    const handleImprimirEtiqueta = () => {
+        setMenuOpen(false);
+        setEtiquetaOpen(true);
     };
 
     const handleEdit = () => {
@@ -153,6 +160,10 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                         <DropdownMenuItem onSelect={handleEdit} disabled={!can("inventario.equipos.editar")}>
                             <Pencil className="mr-2 h-4 w-4" />
                             Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={handleImprimirEtiqueta} disabled={!can("inventario.equipos.ver-detalle")}>
+                            <Printer className="mr-2 h-4 w-4" />
+                            Imprimir etiqueta
                         </DropdownMenuItem>
                     </DropdownMenuGroup>
 
@@ -255,16 +266,22 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                             </>
                         )}
 
-                        {/* ============ INOPERATIVO ============ */}
+                        {/* ============ INOPERATIVO (nuevo flujo) ============ */}
                         {isInoperativo && (
                             <>
-                                <DropdownMenuItem onSelect={() => abrirCambioEstado(ESTADOS.DISPONIBLE)} className="text-green-600">
-                                    <RotateCcw className="mr-2 h-4 w-4" />
-                                    Reactivar → Disponible
+                                <DropdownMenuItem
+                                    onSelect={() => abrirCambioEstado(ESTADOS.EN_REPARACION)}
+                                    disabled={!can("inventario.equipos.reparacion")}
+                                >
+                                    <Hammer className="mr-2 h-4 w-4" />
+                                    Enviar a reparación
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => abrirCambioEstado(ESTADOS.BAJA)} className="text-red-600">
-                                    <Archive className="mr-2 h-4 w-4" />
-                                    Dar de baja
+                                <DropdownMenuItem
+                                    onSelect={() => abrirCambioEstado(ESTADOS.INACTIVO)}
+                                    className="text-amber-600"
+                                >
+                                    <CircleSlash className="mr-2 h-4 w-4" />
+                                    Marcar inactivo
                                 </DropdownMenuItem>
                             </>
                         )}
@@ -324,6 +341,15 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                         setDialogOpenAsignar(false);
                         setSelectedEquipo(null);
                     }}
+                />
+            )}
+
+            {/* Dialog: imprimir etiqueta (se monta solo al abrir para no pedir datos por cada fila) */}
+            {etiquetaOpen && (
+                <ImprimirEtiquetasDialog
+                    open={etiquetaOpen}
+                    onOpenChange={setEtiquetaOpen}
+                    query={{ equipos: equipo.etiqueta }}
                 />
             )}
 

@@ -266,11 +266,22 @@ class AsignacionService
                 'DEVOLUCION'
             );
 
-            // Liberar equipo
+            // =========================================================
+            //  Determinar el nuevo estado del equipo según el motivo
+            // =========================================================
+            $motivo = $datos['motivo_devolucion'] ?? 'OTRO';
+
+            // Avería → el equipo queda INOPERATIVO (roto, requiere revisión)
+            $nuevoEstado = $motivo === 'AVERIA'
+                ? 'INOPERATIVO'
+                : 'DISPONIBLE';
+
+            // Liberar equipo con el nuevo estado
             $asignacion->equipo->update([
-                'estado'          => 'DISPONIBLE',
+                'estado'          => $nuevoEstado,
                 'actualizado_por' => auth()->id(),
             ]);
+
         });
     }
 

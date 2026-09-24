@@ -51,81 +51,6 @@ export function CondicionesComercialesSection({ data, errors, setData }: Props) 
             </SelectContent>
           </Select>
         </FormField>
-
-        <FormField
-          label="Estado de compra"
-          htmlFor="estado_compra"
-          error={errors.estado_compra}
-          required
-        >
-          <Select
-            value={data.estado_compra}
-            onValueChange={(value) =>
-              setData('estado_compra', value as CompraFormData['estado_compra'])
-            }
-          >
-            <SelectTrigger id="estado_compra" className="h-9 w-full">
-              <SelectValue placeholder="Seleccione..." />
-            </SelectTrigger>
-            <SelectContent>
-              {ESTADO_COMPRA_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
-
-        <FormField label="Forma de pago" htmlFor="forma_pago" error={errors.forma_pago}>
-          <Input
-            id="forma_pago"
-            className="h-9"
-            value={data.forma_pago}
-            onChange={(e) => setData('forma_pago', e.target.value)}
-            placeholder="Ej: Transferencia, contado, crédito 30 días"
-          />
-        </FormField>
-
-        <FormField
-          label="Fecha entrega estimada"
-          htmlFor="fecha_entrega_estimada"
-          error={errors.fecha_entrega_estimada}
-        >
-          <Input
-            id="fecha_entrega_estimada"
-            className="h-9"
-            type="date"
-            value={data.fecha_entrega_estimada}
-            onChange={(e) => setData('fecha_entrega_estimada', e.target.value)}
-          />
-        </FormField>
-
-        <FormField
-          label="Fecha entrega real"
-          htmlFor="fecha_entrega_real"
-          error={errors.fecha_entrega_real}
-        >
-          <Input
-            id="fecha_entrega_real"
-            className="h-9"
-            type="date"
-            value={data.fecha_entrega_real}
-            onChange={(e) => setData('fecha_entrega_real', e.target.value)}
-          />
-        </FormField>
-
-        <FormField label="Días de crédito" htmlFor="dias_credito" error={errors.dias_credito}>
-          <Input
-            id="dias_credito"
-            className="h-9"
-            type="number"
-            min={0}
-            value={data.dias_credito}
-            onChange={(e) => setData('dias_credito', e.target.value)}
-          />
-        </FormField>
-
         <FormField
           label="Condiciones de garantía"
           htmlFor="condiciones_garantia"
@@ -136,20 +61,6 @@ export function CondicionesComercialesSection({ data, errors, setData }: Props) 
             id="condiciones_garantia"
             value={data.condiciones_garantia}
             onChange={(e) => setData('condiciones_garantia', e.target.value)}
-            rows={3}
-          />
-        </FormField>
-
-        <FormField
-          label="Observaciones"
-          htmlFor="observaciones"
-          error={errors.observaciones}
-          className="md:col-span-3"
-        >
-          <Textarea
-            id="observaciones"
-            value={data.observaciones}
-            onChange={(e) => setData('observaciones', e.target.value)}
             rows={3}
           />
         </FormField>

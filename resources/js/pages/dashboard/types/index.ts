@@ -51,11 +51,9 @@ export interface Equipo {
     nombre_usuario_pc: string | null;
     dominio: string | null;
     os_licenciado: boolean;
-    antivirus_id: number | null;
     vpn: string | null;
     tipo_acceso_remoto: string | null;
     codigo_acceso_remoto: string | null;
-    sistema_operativo_id: number | null;
     ultimo_mantenimiento: string | null;
     notas_condicion: string | null;
     created_at: string;

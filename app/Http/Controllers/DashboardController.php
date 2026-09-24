@@ -42,8 +42,7 @@ class DashboardController extends Controller
             'tipoActivo',
             'fabricante',
             'modelo',
-            'sistemaOperativo',
-            'antivirus',
+            'software',
             'empresa',
             'sede',
             'evidencias',
@@ -52,6 +51,7 @@ class DashboardController extends Controller
         ])
             ->where('etiqueta', $etiqueta)
             ->firstOrFail();
+        $equipo->append(Equipo::SOFTWARE_APPENDS);
 
         // 🔒 Verificación de acceso para empleados
         if (!$puedeVerGlobal) {

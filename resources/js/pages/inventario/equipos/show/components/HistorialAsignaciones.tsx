@@ -142,13 +142,19 @@ export default function HistorialAsignaciones({ equipo }: HistorialAsignacionesP
 
                                                 {asignacion.motivo_asignacion && (
                                                     <p className="text-[11px] text-muted-foreground/70 mt-0.5 italic truncate">
-                                                        {asignacion.motivo_asignacion || 'Sin motivo especificado'}
+                                                        Motivo: {asignacion.motivo_asignacion}
+                                                    </p>
+                                                )}
+
+                                                {asignacion.motivo_devolucion && (
+                                                    <p className="text-[11px] text-muted-foreground/70 mt-0.5 italic truncate">
+                                                        Devolución: {asignacion.motivo_devolucion}
                                                     </p>
                                                 )}
 
                                                 {asignacion.observaciones && (
                                                     <p className="text-[11px] text-muted-foreground/70 mt-0.5 italic truncate">
-                                                        {asignacion.observaciones || 'Sin observaciones'}
+                                                        {asignacion.observaciones}
                                                     </p>
                                                 )}
                                             </div>

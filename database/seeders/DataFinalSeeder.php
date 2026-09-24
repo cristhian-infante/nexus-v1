@@ -40,8 +40,6 @@ class DataFinalSeeder extends Seeder
     DB::table('asignaciones')->truncate();
     DB::table('equipos')->truncate();
     //DB::table('proveedores')->truncate();
-    DB::table('antivirus')->truncate();
-    DB::table('sistemas_operativos')->truncate();
     DB::table('modelos')->truncate();
     DB::table('fabricante_tipo_activo')->truncate();
     DB::table('fabricantes')->truncate();
@@ -52,6 +50,8 @@ class DataFinalSeeder extends Seeder
     DB::table('empresa_sede')->truncate();
     DB::table('sedes')->truncate();
     DB::table('empresas')->truncate();
+    DB::table('software')->truncate();
+    DB::table('equipo_software')->truncate();
     
     DB::statement('SET CONSTRAINTS ALL IMMEDIATE;');
     $this->command->info('✅ Tablas limpiadas correctamente.');
@@ -78,11 +78,11 @@ class DataFinalSeeder extends Seeder
         $this->importFabricantes($spreadsheet->getSheetByName('fabricantes'));
         $this->importFabricanteTipoActivo($spreadsheet->getSheetByName('fabricante_tipo_activo'));
         $this->importModelos($spreadsheet->getSheetByName('modelos'));
-        $this->importSistemasOperativos($spreadsheet->getSheetByName('sistemas_operativos'));
-        $this->importAntivirus($spreadsheet->getSheetByName('antivirus'));
         // $this->importProveedores($spreadsheet->getSheetByName('proveedores'));
         $this->importEquipos($spreadsheet->getSheetByName('equipos'));
         $this->importAsignaciones($spreadsheet->getSheetByName('asignaciones'));
+        $this->importarSoftware($spreadsheet->getSheetByName('software'));
+        $this->importarEquipoSoftware($spreadsheet->getSheetByName('equipo_software'));
     });
 
     $this->command->info('🎉 Importación de DATA_FINAL.xlsx completada.');
@@ -393,42 +393,6 @@ class DataFinalSeeder extends Seeder
         DB::table('modelos')->insert($filas);
     }
 
-    protected function importSistemasOperativos(?Worksheet $sheet): void
-    {
-        if (! $sheet) return;
-        $filas = [];
-        foreach ($this->filas($sheet) as $r) {
-            $filas[] = [
-                'id' => $this->i($r[0]),
-                'nombre_mostrar' => $this->n($r[1]),
-                'nombre' => $this->n($r[2]),
-                'version' => $this->n($r[3]),
-                'descripcion' => $this->n($r[4]),
-                'estado' => $this->b($r[5], true),
-                'created_at' => $this->fecha($r[6]) ?? now(),
-                'updated_at' => $this->fecha($r[7]) ?? now(),
-            ];
-        }
-        DB::table('sistemas_operativos')->insert($filas);
-    }
-
-    protected function importAntivirus(?Worksheet $sheet): void
-    {
-        if (! $sheet) return;
-        $filas = [];
-        foreach ($this->filas($sheet) as $r) {
-            $filas[] = [
-                'id' => $this->i($r[0]),
-                'nombre' => $this->n($r[1]),
-                'version' => $this->n($r[2]),
-                'estado' => $this->b($r[3], true),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-        DB::table('antivirus')->insert($filas);
-    }
-
     // protected function importProveedores(?Worksheet $sheet): void
     // {
     //     if (! $sheet) return;
@@ -491,11 +455,11 @@ class DataFinalSeeder extends Seeder
                 'nombre_usuario_pc' => $this->n($r[14]),
                 'dominio' => $this->n($r[15]),
                 'os_licenciado' => $this->b($r[16], true),
-                'antivirus_id' => $this->i($r[17]),
+                // $r[17] (antivirus_id) y $r[21] (sistema_operativo_id) ya no se usan:
+                // el software del equipo se importa desde la hoja equipo_software
                 'vpn' => $this->n($r[18]),
                 'tipo_acceso_remoto' => $this->n($r[19]),
                 'codigo_acceso_remoto' => $this->n($r[20]),
-                'sistema_operativo_id' => $this->i($r[21]),
                 'ultimo_mantenimiento' => $this->fecha($r[22]),
                 'notas_condicion' => $this->n($r[23]),
                 'created_at' => now(),
@@ -575,5 +539,70 @@ class DataFinalSeeder extends Seeder
             $this->command->warn("IDs de personas no encontradas: " . implode(', ', array_slice($personasFaltantes, 0, 20)) . (count($personasFaltantes) > 20 ? ' ...' : ''));
         }
         $this->command->info("✅ " . count($filas) . " asignaciones insertadas.");
+    }
+
+    protected function importarSoftware(?Worksheet $sheet): void
+    {
+        if (! $sheet) return;
+        $filas = [];
+        $claves = [];
+        foreach($this->filas($sheet) as $r) {
+            // id,tipo,nombre,nombre_mostrar,version,fabricante,arquitectura,descripcion,requiere_licencia,estado
+            $version = trim((string) ($this->n($r[4]) ?? ''));
+            $fila = [
+                'id' => $this->i($r[0]),
+                'tipo' => $this->n($r[1]),
+                'nombre' => $this->n($r[2]),
+                'nombre_mostrar' => $this->n($r[3]),
+                // La columna no admite NULL: "sin versión" se guarda como '' (N/A también)
+                'version' => in_array(strtoupper($version), ['N/A', 'NA', '-'], true) ? '' : $version,
+                'fabricante' => $this->n($r[5]),
+                'arquitectura' => $this->n($r[6]),
+                'descripcion' => $this->n($r[7]),
+                'requiere_licencia' => $this->b($r[8]),
+                'estado' => $this->b($r[9], true),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            // Índice único (tipo, nombre, version, arquitectura) con NULLS NOT DISTINCT:
+            // se valida aquí para dar un mensaje claro en vez de un error SQL a mitad de la carga
+            $clave = implode('|', [$fila['tipo'], $fila['nombre'], $fila['version'], $fila['arquitectura'] ?? '∅']);
+            if (isset($claves[$clave])) {
+                throw new \RuntimeException(sprintf(
+                    'Hoja software: las filas con id %d y %d tienen el mismo tipo, nombre, versión y arquitectura (%s). '
+                    .'Corrige la columna "nombre" (ej. CentOS, Fedora) o la versión en el Excel.',
+                    $claves[$clave], $fila['id'], $clave
+                ));
+            }
+            $claves[$clave] = $fila['id'];
+            $filas[] = $fila;
+        }
+        foreach(array_chunk($filas, 200) as $chunk){
+            DB::table('software')->insert($chunk);
+        }
+        $this->command->info("✅ " . count($filas) . " softwares insertados.");
+    }
+
+    protected function importarEquipoSoftware(?Worksheet $sheet): void
+    {
+        if (! $sheet) return;
+        $filas = [];
+        foreach($this->filas($sheet) as $r) {
+            //id,equipo_id,software_id,created_at,updated_at,deleted_at,creado_por,actualizado_por,eliminado_por,fecha_instalacion,fecha_caducidad,version
+            $filas[] = [
+                'id' => $this->i($r[0]),
+                'equipo_id' => $this->i($r[1]),
+                'software_id' => $this->i($r[2]),
+                'licencia_id' => $this->i($r[3]),
+                'fecha_instalacion' => $this->fecha($r[4]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        foreach(array_chunk($filas, 200) as $chunk){
+            DB::table('equipo_software')->insert($chunk);
+        }
+        $this->command->info("✅ " . count($filas) . " equipo_software insertados.");
     }
 }

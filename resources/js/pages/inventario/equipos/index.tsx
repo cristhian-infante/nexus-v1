@@ -12,7 +12,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { toast } from 'sonner';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Printer, Trash2 } from 'lucide-react';
 import { ScannerModal } from '@/components/ui/scanner-modal';
 // Interfaces
 import type { Equipo, Fabricante, TipoActivo, Modelo, Sede, Empresa, Proveedor } from './types';
@@ -21,6 +21,7 @@ import type { Equipo, Fabricante, TipoActivo, Modelo, Sede, Empresa, Proveedor }
 import { renderEquipoCard, mobileExpandContent } from './components/info/EquipoCard';
 import { MobileFab } from './components/MobileFab';
 import { getFilterFields } from './components/info/FilterFields';
+import { ImprimirEtiquetasDialog } from './components/etiquetas/ImprimirEtiquetasDialog';
 
 interface Props {
     equipos: PaginatedResponse<Equipo>;
@@ -52,15 +53,6 @@ export default function EquiposIndex({
     const [scannerOpen, setScannerOpen] = useState(false);
     const isMobile = useIsMobile();
 
-    // const handleScan = (result: string) => {
-    //     const equipo = equipos.data.find(e => e.etiqueta === result);
-    //     if (equipo) {
-    //         router.visit(inventario.equipos.show(equipo.etiqueta));
-    //     } else {
-    //         toast.error(`No se encontró el equipo con etiqueta: ${result}`);
-    //     }
-    // };
-
     const handleScan = (result: string) => {
         const cleanEtiqueta = result.trim();
         if (!cleanEtiqueta) return;
@@ -73,9 +65,26 @@ export default function EquiposIndex({
         tipoActivos, fabricantes, modelos, empresas, proveedores, sedes
     });
 
+    // Imprime las etiquetas de todo el listado filtrado (no solo la página actual).
+    // Los filtros activos ya están en la URL (use-server-table), así que se reenvían tal cual.
+    const [etiquetasQuery, setEtiquetasQuery] = useState<Record<string, string> | null>(null);
+    const imprimirEtiquetasFiltradas = () => {
+        const query: Record<string, string> = { filtrados: '1' };
+        new URLSearchParams(window.location.search).forEach((valor, clave) => {
+            if (clave !== 'page') query[clave] = valor;
+        });
+        setEtiquetasQuery(query);
+    };
+
     const renderDesktopActions = () => {
         return (
             <div className="hidden md:flex items-center gap-2">
+                {can('inventario.equipos.ver-detalle') && equipos.total > 0 && (
+                    <Button variant="outline" onClick={imprimirEtiquetasFiltradas}>
+                        <Printer className="mr-2 h-4 w-4" />
+                        Imprimir etiquetas ({equipos.total})
+                    </Button>
+                )}
                 {can('inventario.equipos.ver-papelera') && countDeleted > 0 && (
                     <Link href={inventario.equipos.trashed()}>
                         <Button variant="outline">
@@ -129,6 +138,14 @@ export default function EquiposIndex({
                     mobileExpandContent={mobileExpandContent}
                 />
             </div>
+
+            {etiquetasQuery && (
+                <ImprimirEtiquetasDialog
+                    open
+                    onOpenChange={(abierto) => !abierto && setEtiquetasQuery(null)}
+                    query={etiquetasQuery}
+                />
+            )}
 
             {/* Componente de FAB aislado */}
             {isMobile && (

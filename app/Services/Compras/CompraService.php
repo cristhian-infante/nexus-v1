@@ -7,9 +7,7 @@ use App\Models\CompraItem;
 use App\Models\Empresa;
 use App\Models\Equipo;
 use App\Models\TipoCambio;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class CompraService
@@ -20,12 +18,14 @@ class CompraService
 
     /**
      * Todo lo que necesita el formulario de Create/Edit.
+     * Pasa $compra en modo edición para no excluir sus propios equipos
+     * de la lista de "equipos disponibles".
      */
-    public function datosParaFormulario(): array
+    public function datosParaFormulario(?Compra $compra = null): array
     {
         return [
             'tiposCambio'        => $this->tiposCambio(),
-            'equiposDisponibles' => $this->equiposDisponibles(),
+            'equiposDisponibles' => $this->equiposDisponibles($compra),
             'empresas'           => $this->empresas(),
         ];
     }
@@ -44,34 +44,43 @@ class CompraService
 
     private function equiposDisponibles(?Compra $compra = null)
     {
-        // IDs de equipos que ya están en compras activas (excepto la que estamos editando)
         $equiposOcupados = CompraItem::query()
-            ->whereHas('compra', function ($q) use ($compra) {
-                $q->whereIn('estado_compra', Compra::ESTADOS_ACTIVOS);
-
-                if ($compra) {
-                    $q->where('id', '!=', $compra->id);
-                }
+            ->when($compra, function ($query) use ($compra) {
+                $query->where('compra_id', '!=', $compra->id);
             })
             ->pluck('equipo_id')
             ->unique();
 
         return Equipo::query()
-            ->with(['modelo:id,nombre,fabricante_id', 'modelo.fabricante:id,nombre'])
-            ->select('id', 'etiqueta', 'numero_serie', 'modelo_id', 'empresa_id')
+            ->with([
+                'modelo:id,nombre,fabricante_id',
+                'modelo.fabricante:id,nombre',
+            ])
+            ->select(
+                'id',
+                'etiqueta',
+                'numero_serie',
+                'modelo_id',
+                'empresa_id'
+            )
             ->whereNotIn('id', $equiposOcupados)
             ->orderBy('etiqueta')
             ->get()
             ->map(fn ($e) => [
-                'id'         => $e->id,
-                'label'      => $e->etiqueta,
-                'sublabel'   => trim(implode(' · ', array_filter([
-                    $e->modelo?->fabricante?->nombre,
-                    $e->modelo?->nombre,
-                ]))),
-                'serie'      => $e->numero_serie,
+                'id' => $e->id,
+                'label' => $e->etiqueta,
+                'sublabel' => trim(
+                    implode(
+                        ' · ',
+                        array_filter([
+                            $e->modelo?->fabricante?->nombre,
+                            $e->modelo?->nombre,
+                        ])
+                    )
+                ),
+                'serie' => $e->numero_serie,
                 'empresa_id' => $e->empresa_id,
-                'modelo_id'  => $e->modelo_id,
+                'modelo_id' => $e->modelo_id,
             ]);
     }
 
@@ -91,16 +100,16 @@ class CompraService
     // =========================================================
 
     /**
-     * Crea una compra con sus items y documento.
+     * Crea una compra con sus items y sus URLs de documentos.
      */
-    public function crear(array $datos, ?UploadedFile $documento, int $usuarioId): Compra
+    public function crear(array $datos, int $usuarioId): Compra
     {
         $this->validarItems($datos);
 
-        return DB::transaction(function () use ($datos, $documento, $usuarioId) {
+        return DB::transaction(function () use ($datos, $usuarioId) {
             $items = $datos['items'];
 
-            // ✅ Inyectar creado_por en cada item
+            // Inyectar creado_por en cada item
             $items = array_map(
                 fn ($item) => [...$item, 'creado_por' => $usuarioId],
                 $items
@@ -108,32 +117,30 @@ class CompraService
 
             $compra = Compra::create([
                 ...$this->atributosCompra($datos),
-                'documento_path'            => $documento?->store('compras/documentos', 'uploads'),
-                'documento_nombre_original' => $documento?->getClientOriginalName(),
-                'creado_por'                => $usuarioId,
+                'creado_por' => $usuarioId,
             ]);
 
             $compra->items()->createMany($items);
+
+            $this->sincronizarDocumentos($compra, $datos['documentos'] ?? []);
 
             return $compra;
         });
     }
 
     /**
-     * Actualiza una compra: reemplaza items y opcionalmente el documento.
+     * Actualiza una compra: reemplaza items y URLs de documentos.
      */
     public function actualizar(
         Compra $compra,
         array $datos,
-        ?UploadedFile $documento,
         int $usuarioId
     ): void {
         $this->validarItems($datos);
 
-        DB::transaction(function () use ($compra, $datos, $documento, $usuarioId) {
+        DB::transaction(function () use ($compra, $datos, $usuarioId) {
             $items = $datos['items'];
 
-            // ✅ Inyectar creado_por / actualizado_por
             $items = array_map(
                 fn ($item) => [
                     ...$item,
@@ -145,20 +152,15 @@ class CompraService
 
             $compra->update([
                 ...$this->atributosCompra($datos),
-                'documento_path'            => $documento?->store('compras/documentos', 'uploads')
-                                                ?? $compra->documento_path,
-                'documento_nombre_original' => $documento?->getClientOriginalName()
-                                                ?? $compra->documento_nombre_original,
-                'actualizado_por'           => $usuarioId,
+                'actualizado_por' => $usuarioId,
             ]);
 
             // Borrar items anteriores y crear los nuevos
             $compra->items()->delete();
             $compra->items()->createMany($items);
+
+            $this->sincronizarDocumentos($compra, $datos['documentos'] ?? []);
         });
-        // \Log::info('Items que llegan del request', [
-        //     'items' => $datos['items'] ?? [],
-        // ]);
     }
 
     // =========================================================
@@ -170,31 +172,22 @@ class CompraService
      */
     public function eliminar(Compra $compra, int $usuarioId): void
     {
-        if (! $compra->esEliminable()) {
-            abort(403, 'Solo se pueden eliminar compras canceladas.');
-        }
-
         $compra->update(['eliminado_por' => $usuarioId]);
         $compra->delete();
     }
 
     /**
-     * Elimina definitivamente una compra y sus archivos.
+     * Elimina definitivamente una compra. Los documentos son URLs
+     * externas (no archivos en storage local), así que solo se borran
+     * los registros.
      */
     public function eliminarDefinitivo(Compra $compra): void
     {
-        if ($compra->documento_path) {
-            Storage::disk('uploads')->delete($compra->documento_path);
-        }
-
-        $compra->items()->each(function ($item) {
-            if ($item->foto_path) {
-                Storage::disk('uploads')->delete($item->foto_path);
-            }
-            $item->delete();
+        DB::transaction(function () use ($compra) {
+            $compra->items()->delete();
+            $compra->documentos()->delete();
+            $compra->forceDelete();
         });
-
-        $compra->forceDelete();
     }
 
     /**
@@ -211,12 +204,12 @@ class CompraService
     // =========================================================
 
     /**
-     * Extrae los atributos de la compra (sin items ni documento).
+     * Extrae los atributos de la compra (sin items ni documentos).
      * Calcula automáticamente el total = subtotal + igv.
      */
     private function atributosCompra(array $datos): array
     {
-        unset($datos['items'], $datos['documento']);
+        unset($datos['items'], $datos['documentos']);
 
         $subtotal = (float) ($datos['subtotal'] ?? 0);
         $igv      = (float) ($datos['igv'] ?? 0);
@@ -224,6 +217,23 @@ class CompraService
         $datos['total'] = $subtotal + $igv;
 
         return $datos;
+    }
+
+    /**
+     * Reemplaza las URLs de documentos de la compra.
+     * Ignora URLs vacías y duplicadas.
+     */
+    private function sincronizarDocumentos(Compra $compra, array $urls): void
+    {
+        $compra->documentos()->delete();
+
+        $urls = array_values(array_unique(array_filter(array_map('trim', $urls))));
+
+        if ($urls) {
+            $compra->documentos()->createMany(
+                array_map(fn ($url) => ['url' => $url], $urls)
+            );
+        }
     }
 
     /**
@@ -235,11 +245,11 @@ class CompraService
      */
     private function validarItems(array $datos): void
     {
-        $items      = $datos['items'] ?? [];
-        $moneda     = $datos['moneda'] ?? 'PEN';
-        $tipoCompra = $datos['tipo_compra'] ?? 'DIRECTA';
-        $subtotal   = (float) ($datos['subtotal'] ?? 0);
-        $igv        = (float) ($datos['igv'] ?? 0);
+        $items       = $datos['items'] ?? [];
+        $moneda      = $datos['moneda'] ?? 'PEN';
+        $tipoCompra  = $datos['tipo_compra'] ?? 'COMPRA';
+        $subtotal    = (float) ($datos['subtotal'] ?? 0);
+        $igv         = (float) ($datos['igv'] ?? 0);
         $totalCompra = $subtotal + $igv;
 
         $esAlquiler = $tipoCompra === 'ALQUILER';

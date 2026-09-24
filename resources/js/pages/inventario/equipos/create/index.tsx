@@ -2,6 +2,7 @@
 import { dashboard } from "@/routes";
 import inventario from "@/routes/inventario";
 import { EquipoForm } from "../components/EquipoForm";
+import type { OpcionSoftware } from "../types";
 
 interface CreateEquipoProps {
     tipoActivos: any[];
@@ -10,8 +11,9 @@ interface CreateEquipoProps {
     proveedores: any[];
     empresas: any[];
     sedes: any[];
-    antivirus: any[];
-    sistemasOperativos: any[];
+    antivirus: OpcionSoftware[];
+    sistemasOperativos: OpcionSoftware[];
+    aplicaciones: OpcionSoftware[];
 }
 
 export default function CreateEquipo({
@@ -22,7 +24,8 @@ export default function CreateEquipo({
     empresas,
     sedes,
     antivirus,
-    sistemasOperativos
+    sistemasOperativos,
+    aplicaciones
 }: CreateEquipoProps) {
     return (
         <EquipoForm
@@ -34,6 +37,7 @@ export default function CreateEquipo({
             sedes={sedes}
             antivirus={antivirus}
             sistemasOperativos={sistemasOperativos}
+            aplicaciones={aplicaciones}
             isEdit={false}
         />
     );

@@ -14,7 +14,11 @@ class DevolverAsignacionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'motivo_devolucion'       => ['nullable', 'string', 'max:255'],
+            'motivo_devolucion' => [
+                'nullable',
+                'string',
+                'in:AVERIA,CESE,ACTUALIZACION,PRESTAMO,OTRO',
+            ],
             'notas'                   => ['nullable', 'string'],
             'fecha_devolucion'        => ['nullable', 'date'],
             'estado_fisico'           => ['nullable', 'in:BUENO,REGULAR,DAÑADO'],
@@ -25,6 +29,13 @@ class DevolverAsignacionRequest extends FormRequest
             'evidencias_categorias.*' => ['string', 'in:FRONTAL,TRASERA,LATERAL,TECLADO,PANTALLA,NUMERO_SERIE,DEFECTO,OTRO'],
             'evidencias_notas'        => ['nullable', 'array', 'max:16'],
             'evidencias_notas.*'      => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'motivo_devolucion.in' => 'El motivo de devolución no es válido.',
         ];
     }
 }

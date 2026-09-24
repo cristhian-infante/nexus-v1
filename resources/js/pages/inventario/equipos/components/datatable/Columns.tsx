@@ -1,97 +1,98 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { Badge } from '@/components/ui/badge';
-import DataTableColumnHeader from '@/components/ui/DataTable/DataTableColumnHeader';
 import ActionMenu from './ActionMenu';
 import { Equipo } from '../../types';
+import { Link } from '@inertiajs/react';
+import { ESTADO_EQUIPO_VARIANT, labelEstadoEquipo } from '../constants/estado-equipo';
 
-const ESTADO_VARIANT: Record<string, string> = {
-    DISPONIBLE: 'bg-emerald-100 text-emerald-700',
-    ASIGNADO: 'bg-blue-100 text-blue-700',
-    RESERVADO: 'bg-amber-100 text-amber-700',
-    INOPERATIVO: 'bg-red-100 text-red-700',
-    MANTENIMIENTO: 'bg-purple-100 text-purple-700',
-    INACTIVO: 'bg-gray-100 text-gray-600',
-    BAJA: 'bg-gray-200 text-gray-500',
-};
+/**
+ * Tabla de equipos: 6 columnas de dos líneas con lo que se consulta al revisar el inventario
+ * (qué equipo es, quién lo tiene, dónde está y en qué estado). La auditoría (creado/actualizado)
+ * se ve en el detalle del equipo.
+ *
+ * Sin orden por columna: la tabla está paginada en el servidor y ordenar en el cliente solo
+ * reordenaba los 10 registros de la página. El orden fijo lo define EquipoService (por etiqueta).
+ */
+
+const Secundario = ({ children }: { children: React.ReactNode }) => (
+    <div className="truncate text-xs text-muted-foreground">{children}</div>
+);
 
 export const columns: ColumnDef<Equipo>[] = [
     {
-        accessorKey: 'etiqueta',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Etiqueta" />,
-        cell: ({ row }) => <span className="font-medium">{row.original.etiqueta}</span>,
+        id: 'equipo',
+        header: 'Equipo',
+        cell: ({ row }) => (
+            <div className="min-w-[8rem]">
+                <Link href={`/inventario/equipos/${row.original.etiqueta}`} className="font-medium hover:underline">
+                    {row.original.etiqueta}
+                </Link>
+                <Secundario>{row.original.numero_serie ? `SN: ${row.original.numero_serie}` : 'Sin serie'}</Secundario>
+            </div>
+        ),
     },
     {
-        id: 'tipo',
-        accessorFn: (row) => row.tipo_activo?.nombre ?? '-',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Tipo" />,
-    },
-    {
-        id: 'fabricante',
-        accessorFn: (row) => row.fabricante?.nombre ?? '-',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Fabricante" />,
-    },
-    {
-        id: 'modelo',
-        accessorFn: (row) => row.modelo?.nombre ?? '-',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Modelo" />,
-    },
-    {
-        accessorKey: 'numero_serie',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Serie" />,
-        cell: ({ row }) => row.original.numero_serie ?? '-',
-        meta: { hideOnMobile: true },
-    },
-    {
-        accessorKey: 'usuario_asignado',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Usuario Asignado" />,
+        id: 'descripcion',
+        header: 'Descripción',
         cell: ({ row }) => {
-            const persona = row.original.asignacion_actual?.persona;
-            return persona ? `${persona.nombres} ${persona.apellidos}` : '-';
+            const { fabricante, modelo, tipo_activo } = row.original;
+            const nombre = [fabricante?.nombre, modelo?.nombre].filter(Boolean).join(' ') || '-';
+            return (
+                <div className="max-w-[16rem]">
+                    <div className="truncate font-medium" title={nombre}>{nombre}</div>
+                    <Secundario>{tipo_activo?.nombre ?? 'Sin tipo'}</Secundario>
+                </div>
+            );
         },
     },
     {
-        accessorKey: 'estado',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Estado" />,
+        id: 'asignado',
+        header: 'Asignado a',
+        cell: ({ row }) => {
+            const asignacion = row.original.asignacion_actual;
+            const persona = asignacion?.persona;
+            if (!persona) {
+                return <span className="text-xs text-muted-foreground">Sin asignar</span>;
+            }
+            const nombre = `${persona.nombres} ${persona.apellidos}`;
+            return (
+                <div className="max-w-[14rem]">
+                    <div className="truncate font-medium" title={nombre}>{nombre}</div>
+                    {asignacion.fecha_asignacion && (
+                        <Secundario>desde {new Date(asignacion.fecha_asignacion).toLocaleDateString('es-PE')}</Secundario>
+                    )}
+                </div>
+            );
+        },
+    },
+    {
+        id: 'ubicacion',
+        header: 'Ubicación',
+        meta: { hideOnMobile: true },
+        cell: ({ row }) => {
+            const { sede, empresa } = row.original;
+            return (
+                <div className="max-w-[14rem]">
+                    <div className="truncate font-medium">{sede?.nombre ?? 'Sin sede'}</div>
+                    <div className="truncate text-xs text-muted-foreground" title={empresa?.razon_social}>
+                        {empresa?.razon_social ?? 'Sin empresa'}
+                    </div>
+                </div>
+            );
+        },
+    },
+    {
+        id: 'estado',
+        header: 'Estado',
         cell: ({ row }) => (
-            <Badge className={ESTADO_VARIANT[row.original.estado] ?? 'bg-gray-100 text-gray-600'} variant="outline">
-                {row.original.estado}
+            <Badge className={ESTADO_EQUIPO_VARIANT[row.original.estado] ?? 'bg-gray-100 text-gray-600'} variant="outline">
+                {labelEstadoEquipo(row.original.estado)}
             </Badge>
         ),
     },
     {
-        id: 'sede',
-        accessorFn: (row) => row.sede?.nombre ?? '-',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Sede" />,
-    },
-    {
-        accessorKey: 'created_at',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Creado" />,
-        cell: ({ row }) => (
-            <div className="text-xs text-muted-foreground">
-                <div>@{row.original.creador?.name ?? 'Sistema'}</div>
-                <div>{new Date(row.original.created_at).toLocaleString('es-PE')}</div>
-            </div>
-        ),
-        meta: { hideOnMobile: true },
-    },
-    {
-        accessorKey: 'updated_at',
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Actualizado" />,
-        cell: ({ row }) => (
-            <div className="text-xs text-muted-foreground">
-                <div>@{row.original.actualizador?.name ?? 'Sistema'}</div>
-                <div>{new Date(row.original.updated_at).toLocaleString('es-PE')}</div>
-            </div>
-        ),
-        meta: { hideOnMobile: true },
-    },
-    {
         id: 'actions',
         header: '',
-        cell: ({ row }) => (
-            <ActionMenu
-                equipo={row.original}
-            />
-        ),
+        cell: ({ row }) => <ActionMenu equipo={row.original} />,
     },
 ];

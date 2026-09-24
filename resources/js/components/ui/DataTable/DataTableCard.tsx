@@ -110,6 +110,6 @@ function getNestedValue(obj: any, path: string) {
 function formatValue(value: any) {
     if (value === null || value === undefined) return '-';
     if (typeof value === 'boolean') return value ? 'Sí' : 'No';
-    if (value instanceof Date) return value.toLocaleDateString();
+    if (value instanceof Date) return value.toLocaleDateString('es-PE');
     return String(value);
 }

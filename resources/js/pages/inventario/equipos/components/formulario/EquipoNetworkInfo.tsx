@@ -4,22 +4,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
+import { MultiSelect } from '@/components/ui/multi-select';
+import type { OpcionSoftware } from '../../types';
 
 interface EquipoNetworkInfoProps {
     formData: any;
     setFormData: (data: any) => void;
     errors?: any;
-    sistemasOperativos: any[];
-    antivirus: any[];
+    sistemasOperativos: OpcionSoftware[];
+    antivirus: OpcionSoftware[];
+    aplicaciones: OpcionSoftware[];
     isEditMode?: boolean;
 }
+
+const nombreSoftware = (option: OpcionSoftware) => option.nombre_completo || option.nombre || '';
 
 export function EquipoNetworkInfo({
     formData,
     setFormData,
     errors,
     sistemasOperativos,
-    antivirus
+    antivirus,
+    aplicaciones,
 }: EquipoNetworkInfoProps) {
 
     // Determinar si los campos deben estar deshabilitados
@@ -147,7 +153,7 @@ export function EquipoNetworkInfo({
                             options={sistemasOperativos}
                             error={errors?.sistema_operativo_id}  // ← Esto YA muestra el error
                             placeholder="Seleccionar sistema operativo..."
-                            getDisplayName={(option) => option.nombre_mostrar || option.nombre || ''}
+                            getDisplayName={nombreSoftware}
                             disabled={formData.estado === 'INOPERATIVO' || formData.estado === 'BAJA'}
                         />
                     </div>
@@ -160,9 +166,24 @@ export function EquipoNetworkInfo({
                             options={antivirus}
                             error={errors?.antivirus_id}
                             placeholder="Seleccionar antivirus..."
+                            getDisplayName={nombreSoftware}
                             disabled={formData.estado === 'INOPERATIVO' || formData.estado === 'BAJA'}
                         />
                     </div>
+                </div>
+
+                <div>
+                    <Label>Aplicaciones instaladas</Label>
+                    <MultiSelect
+                        options={aplicaciones.map((a) => ({ value: String(a.id), label: nombreSoftware(a) }))}
+                        value={formData.aplicaciones || []}
+                        onChange={(value) => setFormData({ ...formData, aplicaciones: value })}
+                        placeholder="Seleccionar aplicaciones..."
+                        className="mt-2"
+                    />
+                    {(errors?.aplicaciones || errors?.['aplicaciones.0']) && (
+                        <p className="text-sm text-red-500 mt-1">{errors.aplicaciones || errors['aplicaciones.0']}</p>
+                    )}
                 </div>
 
                 <div className="flex items-center space-x-2">

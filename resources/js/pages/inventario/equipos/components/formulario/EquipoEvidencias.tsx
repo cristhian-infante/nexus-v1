@@ -203,7 +203,7 @@ export const EquipoEvidencias = forwardRef<any, EquipoEvidenciasProps>(({
                     esPendiente: false,
                     categoria: f.categoria,
                     evento: f.evento,
-                    fecha: f.created_at ? new Date(f.created_at).toLocaleDateString() : undefined,
+                    fecha: f.created_at ? new Date(f.created_at).toLocaleDateString('es-PE') : undefined,
                     estado: 'Guardada',
                 });
             });
@@ -217,7 +217,7 @@ export const EquipoEvidencias = forwardRef<any, EquipoEvidenciasProps>(({
                 esPendiente: true,
                 categoria: f.categoria,
                 evento: f.evento,
-                fecha: new Date().toLocaleDateString(),
+                fecha: new Date().toLocaleDateString('es-PE'),
                 estado: 'Pendiente',
             });
         });

@@ -1,9 +1,8 @@
-// resources/js/pages/inventario/equipos/show.tsx
+// resources/js/pages/inventario/equipos/show/index.tsx
 import { Head } from '@inertiajs/react';
 import { dashboard } from '@/routes';
 import inventario from '@/routes/inventario';
-import AppLayout from '@/layouts/app-layout';
-import { Equipo, Usuario } from '../types';
+import { Equipo } from '../types';
 import ShowHeader from './components/ShowHeader';
 import InformacionGeneral from './components/InformacionGeneral';
 import EspecificacionesTecnicas from './components/EspecificacionesTecnicas';
@@ -15,28 +14,25 @@ import { EstadoHistorial } from './components/EstadoHistorial';
 
 interface Props {
     equipo: Equipo;
-    usuarios: Usuario;
 }
 
-function ShowEquipo({ equipo, usuarios }: Props) {
+export default function ShowEquipo({ equipo }: Props) {
     return (
         <>
             <Head title={`Equipo - ${equipo.etiqueta}`} />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 <ShowHeader equipo={equipo} />
-                {/* Fila 1: Info + Especificaciones */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+
+                <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
                     <InformacionGeneral equipo={equipo} />
                     <EspecificacionesTecnicas equipo={equipo} />
                 </div>
 
-                {/* Fila 2: Compras + Configuraciones */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+                <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
                     <ComprasMantenimiento equipo={equipo} />
-                    <Configuraciones equipo={equipo} usuarios={usuarios} />
+                    <Configuraciones equipo={equipo} />
                 </div>
 
-                {/* NUEVO: Evidencias - Ocupa todo el ancho */}
                 <Evidencias equipo={equipo} />
                 <EstadoHistorial historial={equipo.estado_historial ?? []} />
                 <HistorialAsignaciones equipo={equipo} />
@@ -45,17 +41,11 @@ function ShowEquipo({ equipo, usuarios }: Props) {
     );
 }
 
-ShowEquipo.layout = (page: React.ReactNode) => {
-    const pageProps = (page as any).props as Props;
-    const equipo = pageProps?.equipo;
-    const breadcrumbs = [
+ShowEquipo.layout = (props: Props) => ({
+    breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Inventario', href: '#' },
         { title: 'Equipos', href: inventario.equipos.index() },
-        { title: equipo?.etiqueta || 'Detalle', href: '#' },
-    ];
-
-    return <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
-};
-
-export default ShowEquipo;
+        { title: props.equipo?.etiqueta || 'Detalle', href: '#' },
+    ],
+});

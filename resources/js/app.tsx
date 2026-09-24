@@ -54,7 +54,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         navigator.serviceWorker
             .register('/sw.js', { scope: '/' })
             .then((registration) => {
-                console.log('✅ Service Worker registrado:', registration.scope);
+                console.log('Service Worker registrado:', registration.scope);
 
                 // Buscar actualizaciones cada hora
                 setInterval(() => {
@@ -62,7 +62,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
                 }, 60 * 60 * 1000);
             })
             .catch((error) => {
-                console.error('❌ Error al registrar SW:', error);
+                console.error('Error al registrar SW:', error);
             });
     });
 }
