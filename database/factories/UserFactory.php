@@ -30,6 +30,10 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // Usuario habilitado: EnsureUserIsActive expulsa a los inactivos y
+            // EnsurePasswordChanged fuerza el cambio de contraseña si must_change_password es true
+            'estado' => true,
+            'must_change_password' => false,
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,

@@ -62,20 +62,18 @@ return new class extends Migration
             }
         });
 
+        // nullsNotDistinct() solo lo aplica PostgreSQL; otros motores (SQLite en los tests) lo ignoran
         Schema::table('software', function (Blueprint $table) {
             $table->dropUnique(['tipo', 'nombre', 'version', 'arquitectura']);
+            $table->unique(['tipo', 'nombre', 'version', 'arquitectura'])->nullsNotDistinct();
         });
-
-        DB::statement('CREATE UNIQUE INDEX software_tipo_nombre_version_arquitectura_unique
-            ON software (tipo, nombre, version, arquitectura) NULLS NOT DISTINCT');
     }
 
     public function down(): void
     {
         // Los registros unidos no se pueden separar de nuevo; solo se restaura el índice original
-        DB::statement('DROP INDEX IF EXISTS software_tipo_nombre_version_arquitectura_unique');
-
         Schema::table('software', function (Blueprint $table) {
+            $table->dropUnique(['tipo', 'nombre', 'version', 'arquitectura']);
             $table->unique(['tipo', 'nombre', 'version', 'arquitectura']);
         });
     }
