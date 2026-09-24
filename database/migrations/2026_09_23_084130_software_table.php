@@ -29,7 +29,7 @@ return new class extends Migration
             $table->foreignId('actualizado_por')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('eliminado_por')->nullable()->constrained('users')->nullOnDelete();
 
-            $table->unique(['tipo', 'nombre', 'version', 'arquitectura']);
+            $table->unique(['tipo', 'nombre', 'version', 'arquitectura'])->nullsNotDistinct(); // NULL = NULL (solo PostgreSQL)
             $table->index(['tipo', 'estado']);                // el front casi siempre filtrará por tipo
         });
     }

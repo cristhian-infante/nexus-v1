@@ -545,22 +545,38 @@ class DataFinalSeeder extends Seeder
     {
         if (! $sheet) return;
         $filas = [];
+        $claves = [];
         foreach($this->filas($sheet) as $r) {
-            //id,nombre,version,tipo,fabricante,estado,created_at,updated_at,deleted_at,es_licencia,creado_por,actualizado_por,eliminado_por,Columna1
-            $filas[] = [
+            // id,tipo,nombre,nombre_mostrar,version,fabricante,arquitectura,descripcion,requiere_licencia,estado
+            $version = trim((string) ($this->n($r[4]) ?? ''));
+            $fila = [
                 'id' => $this->i($r[0]),
                 'tipo' => $this->n($r[1]),
                 'nombre' => $this->n($r[2]),
                 'nombre_mostrar' => $this->n($r[3]),
-                'version' => $this->n($r[4]),
+                // La columna no admite NULL: "sin versión" se guarda como '' (N/A también)
+                'version' => in_array(strtoupper($version), ['N/A', 'NA', '-'], true) ? '' : $version,
                 'fabricante' => $this->n($r[5]),
                 'arquitectura' => $this->n($r[6]),
                 'descripcion' => $this->n($r[7]),
-                'requiere_licencia' => $this->n($r[8]),
-                'estado' => $this->n($r[9]),
+                'requiere_licencia' => $this->b($r[8]),
+                'estado' => $this->b($r[9], true),
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
+
+            // Índice único (tipo, nombre, version, arquitectura) con NULLS NOT DISTINCT:
+            // se valida aquí para dar un mensaje claro en vez de un error SQL a mitad de la carga
+            $clave = implode('|', [$fila['tipo'], $fila['nombre'], $fila['version'], $fila['arquitectura'] ?? '∅']);
+            if (isset($claves[$clave])) {
+                throw new \RuntimeException(sprintf(
+                    'Hoja software: las filas con id %d y %d tienen el mismo tipo, nombre, versión y arquitectura (%s). '
+                    .'Corrige la columna "nombre" (ej. CentOS, Fedora) o la versión en el Excel.',
+                    $claves[$clave], $fila['id'], $clave
+                ));
+            }
+            $claves[$clave] = $fila['id'];
+            $filas[] = $fila;
         }
         foreach(array_chunk($filas, 200) as $chunk){
             DB::table('software')->insert($chunk);

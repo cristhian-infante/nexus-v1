@@ -28,11 +28,10 @@ return new class extends Migration
             $table->string('nombre_usuario_pc')->nullable();
             $table->string('dominio')->nullable();            
             $table->boolean('os_licenciado')->default(false);
-            $table->foreignId('antivirus_id')->nullable()->constrained('antivirus')->nullOnDelete();
+            // Sistema operativo, antivirus y aplicaciones: tabla equipo_software
             $table->enum('vpn',['Wireguard','Otro'])->nullable();
             $table->enum('tipo_acceso_remoto', ['Anydesk','Rustdesk','Teamviewer','Otro'])->nullable();// el proveedor del servicio de acceso remoto
             $table->string('codigo_acceso_remoto')->nullable();// para ingresar el codigo del any o rustdesk       
-            $table->foreignId('sistema_operativo_id')->nullable()->constrained('sistemas_operativos')->nullOnDelete();     
             $table->date('ultimo_mantenimiento')->nullable();
             $table->text('notas_condicion')->nullable();
             $table->string('motivo_baja')->nullable();
