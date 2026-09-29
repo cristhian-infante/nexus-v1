@@ -3,7 +3,8 @@ import { Link } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { MessageSquare } from 'lucide-react';
 import tickets from '@/routes/soporte/tickets';
-import type { TicketResumen } from '../types';
+import type { Tecnico, TicketResumen } from '../types';
+import { AsignarMenu } from './AsignarMenu';
 import {
     AvatarPersona,
     EstadoBadge,
@@ -13,7 +14,11 @@ import {
 } from './badges';
 
 /** Sin orden por columna: el servidor ordena (activos primero, luego por prioridad y fecha). */
-export const getColumns = (esTi: boolean): ColumnDef<TicketResumen>[] => [
+/** Con `tecnicos`, quien reparte asigna desde la columna Responsable. */
+export const getColumns = (
+    esTi: boolean,
+    tecnicos: Tecnico[] | null = null,
+): ColumnDef<TicketResumen>[] => [
     {
         id: 'ticket',
         header: 'Ticket',
@@ -102,23 +107,35 @@ export const getColumns = (esTi: boolean): ColumnDef<TicketResumen>[] => [
     {
         id: 'asignado',
         header: 'Responsable',
-        cell: ({ row }) =>
-            row.original.asignado ? (
+        cell: ({ row }) => {
+            const t = row.original;
+            if (tecnicos && t.estado !== 'cerrado') {
+                return (
+                    <AsignarMenu
+                        ticketId={t.id}
+                        asignadoId={t.asignado_id}
+                        asignado={t.asignado}
+                        tecnicos={tecnicos}
+                        variante="celda"
+                    />
+                );
+            }
+
+            return t.asignado ? (
                 <div className="flex max-w-[12rem] items-center gap-2">
                     <AvatarPersona
-                        nombre={row.original.asignado}
+                        nombre={t.asignado}
                         tono="ti"
                         className="size-7"
                     />
-                    <span className="truncate text-sm">
-                        {row.original.asignado}
-                    </span>
+                    <span className="truncate text-sm">{t.asignado}</span>
                 </div>
             ) : (
                 <span className="inline-flex items-center rounded-md border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
                     Sin asignar
                 </span>
-            ),
+            );
+        },
     },
     {
         id: 'actualizado',

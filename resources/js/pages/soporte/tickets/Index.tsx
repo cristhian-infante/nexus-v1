@@ -47,9 +47,14 @@ export default function TicketsIndex({
     estados,
     prioridades,
     grupos,
+    puedeRepartir,
+    tecnicos,
 }: TicketsIndexProps) {
     const { can } = usePermissions();
-    const columns = useMemo(() => getColumns(esTi), [esTi]);
+    const columns = useMemo(
+        () => getColumns(esTi, puedeRepartir ? tecnicos : null),
+        [esTi, puedeRepartir, tecnicos],
+    );
     const enVivo = useBandejaEnVivo(esTi);
 
     // La bandeja (vista) la eligen las tarjetas; el panel de filtros afina dentro de ella

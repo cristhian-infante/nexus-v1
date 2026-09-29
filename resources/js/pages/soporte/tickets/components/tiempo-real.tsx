@@ -13,6 +13,7 @@ export type AvisoTicket = {
         | 'creado'
         | 'gestionado'
         | 'tomado'
+        | 'asignado'
         | 'comentado'
         | 'nota_interna'
         | 'confirmado'
@@ -32,6 +33,8 @@ const describir = (aviso: AvisoTicket): string => {
             return `${quien} respondió en ${aviso.codigo}`;
         case 'nota_interna':
             return `${quien} agregó una nota interna en ${aviso.codigo}`;
+        case 'asignado':
+            return `${quien} cambió el responsable de ${aviso.codigo}`;
         case 'tomado':
             return `${quien} tomó el ticket ${aviso.codigo}`;
         case 'confirmado':

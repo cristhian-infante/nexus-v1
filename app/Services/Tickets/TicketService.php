@@ -53,6 +53,7 @@ class TicketService
         $filtros = $this->aplicarFiltros($query, $request, $user);
 
         $esTi = $user->can('soporte.tickets.ver-todos');
+        $puedeRepartir = $user->can('soporte.tickets.repartir');
 
         return [
             'tickets' => $query
@@ -66,6 +67,8 @@ class TicketService
             'search' => $filtros['search'],
             'filters' => array_diff_key($filtros, ['search' => true]),
             'esTi' => $esTi,
+            'puedeRepartir' => $puedeRepartir,
+            'tecnicos' => $puedeRepartir ? $this->tecnicos() : [],
             'resumen' => $this->contadores($user),
             'estados' => EstadoTicket::opciones(),
             'prioridades' => PrioridadTicket::opciones(),
@@ -341,6 +344,19 @@ class TicketService
             $ticket->save();
 
             TicketActualizado::avisar($ticket, 'gestionado', $user);
+
+            return $ticket;
+        });
+    }
+
+    /** Quien reparte asigna (o quita) el responsable. */
+    public function asignarA(Ticket $ticket, ?int $tecnicoId, User $user): Ticket
+    {
+        return DB::transaction(function () use ($ticket, $tecnicoId, $user) {
+            $this->asignar($ticket, $tecnicoId, $user);
+            $ticket->save();
+
+            TicketActualizado::avisar($ticket, 'asignado', $user);
 
             return $ticket;
         });
@@ -646,7 +662,7 @@ class TicketService
      *
      * @return list<array{id: int, name: string}>
      */
-    private function tecnicos(): array
+    public function tecnicos(): array
     {
         return User::permission('soporte.tickets.atender')
             ->where('estado', true)

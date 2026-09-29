@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tickets;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tickets\AsignarTicketRequest;
 use App\Http\Requests\Tickets\GestionarTicketRequest;
 use App\Http\Requests\Tickets\ReabrirTicketRequest;
 use App\Http\Requests\Tickets\StoreTicketComentarioRequest;
@@ -115,6 +116,16 @@ class TicketController extends Controller
         $this->service->gestionar($ticket, $request->validated(), $request->user());
 
         return $this->toast('Ticket actualizado.');
+    }
+
+    public function asignar(AsignarTicketRequest $request, Ticket $ticket): RedirectResponse
+    {
+        Gate::authorize('asignar', $ticket);
+
+        $tecnicoId = $request->validated('asignado_id');
+        $this->service->asignarA($ticket, $tecnicoId ? (int) $tecnicoId : null, $request->user());
+
+        return $this->toast($ticket->asignado ? "{$ticket->codigo} asignado a {$ticket->asignado->name}." : "Se quitó el responsable de {$ticket->codigo}.");
     }
 
     public function tomar(Request $request, Ticket $ticket): RedirectResponse

@@ -40,6 +40,7 @@ import {
     PrioridadBadge,
     ProgresoTicket,
 } from './components/badges';
+import { AsignarMenu } from './components/AsignarMenu';
 import { Conversacion } from './components/Conversacion';
 import { EquipoBuscador } from './components/EquipoBuscador';
 import { ListaAdjuntos } from './components/ListaAdjuntos';
@@ -225,27 +226,38 @@ export default function TicketsShow({
                                     />
                                 </p>
                             </div>
-                            {puede.tomar && (
-                                <Form
-                                    {...tickets.tomar.form(ticket.id)}
-                                    options={{ preserveScroll: true }}
-                                    className="shrink-0"
-                                >
-                                    {({ processing }) => (
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="w-full shadow-sm md:w-auto"
-                                        >
-                                            {processing ? (
-                                                <Spinner />
-                                            ) : (
-                                                <Hand className="mr-1.5 h-4 w-4" />
-                                            )}
-                                            Tomar ticket
-                                        </Button>
-                                    )}
-                                </Form>
+                            {puede.asignar ? (
+                                <div className="shrink-0">
+                                    <AsignarMenu
+                                        ticketId={ticket.id}
+                                        asignadoId={ticket.asignado_id}
+                                        asignado={ticket.asignado}
+                                        tecnicos={tecnicos}
+                                    />
+                                </div>
+                            ) : (
+                                puede.tomar && (
+                                    <Form
+                                        {...tickets.tomar.form(ticket.id)}
+                                        options={{ preserveScroll: true }}
+                                        className="shrink-0"
+                                    >
+                                        {({ processing }) => (
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="w-full shadow-sm md:w-auto"
+                                            >
+                                                {processing ? (
+                                                    <Spinner />
+                                                ) : (
+                                                    <Hand className="mr-1.5 h-4 w-4" />
+                                                )}
+                                                Tomar ticket
+                                            </Button>
+                                        )}
+                                    </Form>
+                                )
                             )}
                         </div>
                     </CardContent>
@@ -417,41 +429,6 @@ export default function TicketsShow({
                                                     opciones={prioridades}
                                                 />
                                             </div>
-                                            {puede.asignar && (
-                                                <div className="grid gap-1.5">
-                                                    <Label
-                                                        htmlFor="asignado_id"
-                                                        className="text-xs"
-                                                    >
-                                                        Responsable
-                                                    </Label>
-                                                    <SelectCampo
-                                                        name="asignado_id"
-                                                        placeholder="Sin asignar"
-                                                        vacio="Sin asignar"
-                                                        valorInicial={
-                                                            ticket.asignado_id
-                                                                ? String(
-                                                                      ticket.asignado_id,
-                                                                  )
-                                                                : null
-                                                        }
-                                                        opciones={tecnicos.map(
-                                                            (t) => ({
-                                                                value: String(
-                                                                    t.id,
-                                                                ),
-                                                                label: t.name,
-                                                            }),
-                                                        )}
-                                                    />
-                                                    <InputError
-                                                        message={
-                                                            errors.asignado_id
-                                                        }
-                                                    />
-                                                </div>
-                                            )}
                                             <div className="grid gap-1.5">
                                                 <Label className="text-xs">
                                                     Equipo relacionado

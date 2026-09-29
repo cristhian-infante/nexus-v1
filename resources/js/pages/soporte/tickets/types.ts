@@ -4,6 +4,8 @@ import type { FilterValues } from '@/types/filters';
 
 export type Opcion = { value: string; label: string };
 
+export type Tecnico = { id: number; name: string };
+
 export type EstadoTicket =
     'nuevo' | 'en_progreso' | 'esperando_usuario' | 'resuelto' | 'cerrado';
 export type PrioridadTicket = 'baja' | 'media' | 'alta' | 'critica';
@@ -87,6 +89,8 @@ export type TicketsIndexProps = {
     search: string;
     filters: FilterValues;
     esTi: boolean;
+    puedeRepartir: boolean;
+    tecnicos: Tecnico[];
     resumen: {
         activos: number;
         resueltos_por_confirmar: number;
@@ -134,7 +138,7 @@ export type TicketsShowProps = {
         confirmar: boolean;
         reabrir: boolean;
     };
-    tecnicos: { id: number; name: string }[];
+    tecnicos: Tecnico[];
     estados: Opcion[];
     prioridades: Opcion[];
     limitesAdjuntos: LimitesAdjuntos;

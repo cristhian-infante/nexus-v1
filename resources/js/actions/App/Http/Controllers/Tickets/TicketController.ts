@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::index
- * @see app/Http/Controllers/Tickets/TicketController.php:36
+ * @see app/Http/Controllers/Tickets/TicketController.php:37
  * @route '/soporte/tickets'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::index
- * @see app/Http/Controllers/Tickets/TicketController.php:36
+ * @see app/Http/Controllers/Tickets/TicketController.php:37
  * @route '/soporte/tickets'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::index
- * @see app/Http/Controllers/Tickets/TicketController.php:36
+ * @see app/Http/Controllers/Tickets/TicketController.php:37
  * @route '/soporte/tickets'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::index
- * @see app/Http/Controllers/Tickets/TicketController.php:36
+ * @see app/Http/Controllers/Tickets/TicketController.php:37
  * @route '/soporte/tickets'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::index
- * @see app/Http/Controllers/Tickets/TicketController.php:36
+ * @see app/Http/Controllers/Tickets/TicketController.php:37
  * @route '/soporte/tickets'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::index
- * @see app/Http/Controllers/Tickets/TicketController.php:36
+ * @see app/Http/Controllers/Tickets/TicketController.php:37
  * @route '/soporte/tickets'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::index
- * @see app/Http/Controllers/Tickets/TicketController.php:36
+ * @see app/Http/Controllers/Tickets/TicketController.php:37
  * @route '/soporte/tickets'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::create
- * @see app/Http/Controllers/Tickets/TicketController.php:43
+ * @see app/Http/Controllers/Tickets/TicketController.php:44
  * @route '/soporte/tickets/nuevo'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::create
- * @see app/Http/Controllers/Tickets/TicketController.php:43
+ * @see app/Http/Controllers/Tickets/TicketController.php:44
  * @route '/soporte/tickets/nuevo'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::create
- * @see app/Http/Controllers/Tickets/TicketController.php:43
+ * @see app/Http/Controllers/Tickets/TicketController.php:44
  * @route '/soporte/tickets/nuevo'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::create
- * @see app/Http/Controllers/Tickets/TicketController.php:43
+ * @see app/Http/Controllers/Tickets/TicketController.php:44
  * @route '/soporte/tickets/nuevo'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::create
- * @see app/Http/Controllers/Tickets/TicketController.php:43
+ * @see app/Http/Controllers/Tickets/TicketController.php:44
  * @route '/soporte/tickets/nuevo'
  */
     const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::create
- * @see app/Http/Controllers/Tickets/TicketController.php:43
+ * @see app/Http/Controllers/Tickets/TicketController.php:44
  * @route '/soporte/tickets/nuevo'
  */
         createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::create
- * @see app/Http/Controllers/Tickets/TicketController.php:43
+ * @see app/Http/Controllers/Tickets/TicketController.php:44
  * @route '/soporte/tickets/nuevo'
  */
         createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     create.form = createForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::buscarEquipos
- * @see app/Http/Controllers/Tickets/TicketController.php:60
+ * @see app/Http/Controllers/Tickets/TicketController.php:61
  * @route '/soporte/tickets/equipos'
  */
 export const buscarEquipos = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +172,7 @@ buscarEquipos.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::buscarEquipos
- * @see app/Http/Controllers/Tickets/TicketController.php:60
+ * @see app/Http/Controllers/Tickets/TicketController.php:61
  * @route '/soporte/tickets/equipos'
  */
 buscarEquipos.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ buscarEquipos.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::buscarEquipos
- * @see app/Http/Controllers/Tickets/TicketController.php:60
+ * @see app/Http/Controllers/Tickets/TicketController.php:61
  * @route '/soporte/tickets/equipos'
  */
 buscarEquipos.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -190,7 +190,7 @@ buscarEquipos.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::buscarEquipos
- * @see app/Http/Controllers/Tickets/TicketController.php:60
+ * @see app/Http/Controllers/Tickets/TicketController.php:61
  * @route '/soporte/tickets/equipos'
  */
 buscarEquipos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -200,7 +200,7 @@ buscarEquipos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::buscarEquipos
- * @see app/Http/Controllers/Tickets/TicketController.php:60
+ * @see app/Http/Controllers/Tickets/TicketController.php:61
  * @route '/soporte/tickets/equipos'
  */
     const buscarEquiposForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -210,7 +210,7 @@ buscarEquipos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::buscarEquipos
- * @see app/Http/Controllers/Tickets/TicketController.php:60
+ * @see app/Http/Controllers/Tickets/TicketController.php:61
  * @route '/soporte/tickets/equipos'
  */
         buscarEquiposForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -219,7 +219,7 @@ buscarEquipos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
         })
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::buscarEquipos
- * @see app/Http/Controllers/Tickets/TicketController.php:60
+ * @see app/Http/Controllers/Tickets/TicketController.php:61
  * @route '/soporte/tickets/equipos'
  */
         buscarEquiposForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -235,7 +235,7 @@ buscarEquipos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
     buscarEquipos.form = buscarEquiposForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::store
- * @see app/Http/Controllers/Tickets/TicketController.php:96
+ * @see app/Http/Controllers/Tickets/TicketController.php:97
  * @route '/soporte/tickets'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -250,7 +250,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::store
- * @see app/Http/Controllers/Tickets/TicketController.php:96
+ * @see app/Http/Controllers/Tickets/TicketController.php:97
  * @route '/soporte/tickets'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -259,7 +259,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::store
- * @see app/Http/Controllers/Tickets/TicketController.php:96
+ * @see app/Http/Controllers/Tickets/TicketController.php:97
  * @route '/soporte/tickets'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -269,7 +269,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::store
- * @see app/Http/Controllers/Tickets/TicketController.php:96
+ * @see app/Http/Controllers/Tickets/TicketController.php:97
  * @route '/soporte/tickets'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -279,7 +279,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::store
- * @see app/Http/Controllers/Tickets/TicketController.php:96
+ * @see app/Http/Controllers/Tickets/TicketController.php:97
  * @route '/soporte/tickets'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -290,7 +290,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::show
- * @see app/Http/Controllers/Tickets/TicketController.php:50
+ * @see app/Http/Controllers/Tickets/TicketController.php:51
  * @route '/soporte/tickets/{ticket}'
  */
 export const show = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -305,7 +305,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::show
- * @see app/Http/Controllers/Tickets/TicketController.php:50
+ * @see app/Http/Controllers/Tickets/TicketController.php:51
  * @route '/soporte/tickets/{ticket}'
  */
 show.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -338,7 +338,7 @@ show.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: 
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::show
- * @see app/Http/Controllers/Tickets/TicketController.php:50
+ * @see app/Http/Controllers/Tickets/TicketController.php:51
  * @route '/soporte/tickets/{ticket}'
  */
 show.get = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -347,7 +347,7 @@ show.get = (args: { ticket: number | { id: number } } | [ticket: number | { id: 
 })
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::show
- * @see app/Http/Controllers/Tickets/TicketController.php:50
+ * @see app/Http/Controllers/Tickets/TicketController.php:51
  * @route '/soporte/tickets/{ticket}'
  */
 show.head = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -357,7 +357,7 @@ show.head = (args: { ticket: number | { id: number } } | [ticket: number | { id:
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::show
- * @see app/Http/Controllers/Tickets/TicketController.php:50
+ * @see app/Http/Controllers/Tickets/TicketController.php:51
  * @route '/soporte/tickets/{ticket}'
  */
     const showForm = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -367,7 +367,7 @@ show.head = (args: { ticket: number | { id: number } } | [ticket: number | { id:
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::show
- * @see app/Http/Controllers/Tickets/TicketController.php:50
+ * @see app/Http/Controllers/Tickets/TicketController.php:51
  * @route '/soporte/tickets/{ticket}'
  */
         showForm.get = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -376,7 +376,7 @@ show.head = (args: { ticket: number | { id: number } } | [ticket: number | { id:
         })
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::show
- * @see app/Http/Controllers/Tickets/TicketController.php:50
+ * @see app/Http/Controllers/Tickets/TicketController.php:51
  * @route '/soporte/tickets/{ticket}'
  */
         showForm.head = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -392,7 +392,7 @@ show.head = (args: { ticket: number | { id: number } } | [ticket: number | { id:
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::update
- * @see app/Http/Controllers/Tickets/TicketController.php:111
+ * @see app/Http/Controllers/Tickets/TicketController.php:112
  * @route '/soporte/tickets/{ticket}'
  */
 export const update = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -407,7 +407,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::update
- * @see app/Http/Controllers/Tickets/TicketController.php:111
+ * @see app/Http/Controllers/Tickets/TicketController.php:112
  * @route '/soporte/tickets/{ticket}'
  */
 update.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -440,7 +440,7 @@ update.url = (args: { ticket: number | { id: number } } | [ticket: number | { id
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::update
- * @see app/Http/Controllers/Tickets/TicketController.php:111
+ * @see app/Http/Controllers/Tickets/TicketController.php:112
  * @route '/soporte/tickets/{ticket}'
  */
 update.patch = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -450,7 +450,7 @@ update.patch = (args: { ticket: number | { id: number } } | [ticket: number | { 
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::update
- * @see app/Http/Controllers/Tickets/TicketController.php:111
+ * @see app/Http/Controllers/Tickets/TicketController.php:112
  * @route '/soporte/tickets/{ticket}'
  */
     const updateForm = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -465,7 +465,7 @@ update.patch = (args: { ticket: number | { id: number } } | [ticket: number | { 
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::update
- * @see app/Http/Controllers/Tickets/TicketController.php:111
+ * @see app/Http/Controllers/Tickets/TicketController.php:112
  * @route '/soporte/tickets/{ticket}'
  */
         updateForm.patch = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -481,7 +481,7 @@ update.patch = (args: { ticket: number | { id: number } } | [ticket: number | { 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::tomar
- * @see app/Http/Controllers/Tickets/TicketController.php:120
+ * @see app/Http/Controllers/Tickets/TicketController.php:131
  * @route '/soporte/tickets/{ticket}/tomar'
  */
 export const tomar = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -496,7 +496,7 @@ tomar.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::tomar
- * @see app/Http/Controllers/Tickets/TicketController.php:120
+ * @see app/Http/Controllers/Tickets/TicketController.php:131
  * @route '/soporte/tickets/{ticket}/tomar'
  */
 tomar.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -529,7 +529,7 @@ tomar.url = (args: { ticket: number | { id: number } } | [ticket: number | { id:
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::tomar
- * @see app/Http/Controllers/Tickets/TicketController.php:120
+ * @see app/Http/Controllers/Tickets/TicketController.php:131
  * @route '/soporte/tickets/{ticket}/tomar'
  */
 tomar.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -539,7 +539,7 @@ tomar.post = (args: { ticket: number | { id: number } } | [ticket: number | { id
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::tomar
- * @see app/Http/Controllers/Tickets/TicketController.php:120
+ * @see app/Http/Controllers/Tickets/TicketController.php:131
  * @route '/soporte/tickets/{ticket}/tomar'
  */
     const tomarForm = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -549,7 +549,7 @@ tomar.post = (args: { ticket: number | { id: number } } | [ticket: number | { id
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::tomar
- * @see app/Http/Controllers/Tickets/TicketController.php:120
+ * @see app/Http/Controllers/Tickets/TicketController.php:131
  * @route '/soporte/tickets/{ticket}/tomar'
  */
         tomarForm.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -559,8 +559,87 @@ tomar.post = (args: { ticket: number | { id: number } } | [ticket: number | { id
     
     tomar.form = tomarForm
 /**
+* @see \App\Http\Controllers\Tickets\TicketController::asignar
+ * @see app/Http/Controllers/Tickets/TicketController.php:121
+ * @route '/soporte/tickets/{ticket}/asignar'
+ */
+export const asignar = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: asignar.url(args, options),
+    method: 'post',
+})
+
+asignar.definition = {
+    methods: ["post"],
+    url: '/soporte/tickets/{ticket}/asignar',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Tickets\TicketController::asignar
+ * @see app/Http/Controllers/Tickets/TicketController.php:121
+ * @route '/soporte/tickets/{ticket}/asignar'
+ */
+asignar.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { ticket: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { ticket: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    ticket: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        ticket: typeof args.ticket === 'object'
+                ? args.ticket.id
+                : args.ticket,
+                }
+
+    return asignar.definition.url
+            .replace('{ticket}', parsedArgs.ticket.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Tickets\TicketController::asignar
+ * @see app/Http/Controllers/Tickets/TicketController.php:121
+ * @route '/soporte/tickets/{ticket}/asignar'
+ */
+asignar.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: asignar.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Tickets\TicketController::asignar
+ * @see app/Http/Controllers/Tickets/TicketController.php:121
+ * @route '/soporte/tickets/{ticket}/asignar'
+ */
+    const asignarForm = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: asignar.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Tickets\TicketController::asignar
+ * @see app/Http/Controllers/Tickets/TicketController.php:121
+ * @route '/soporte/tickets/{ticket}/asignar'
+ */
+        asignarForm.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: asignar.url(args, options),
+            method: 'post',
+        })
+    
+    asignar.form = asignarForm
+/**
 * @see \App\Http\Controllers\Tickets\TicketController::comentar
- * @see app/Http/Controllers/Tickets/TicketController.php:129
+ * @see app/Http/Controllers/Tickets/TicketController.php:140
  * @route '/soporte/tickets/{ticket}/comentarios'
  */
 export const comentar = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -575,7 +654,7 @@ comentar.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::comentar
- * @see app/Http/Controllers/Tickets/TicketController.php:129
+ * @see app/Http/Controllers/Tickets/TicketController.php:140
  * @route '/soporte/tickets/{ticket}/comentarios'
  */
 comentar.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -608,7 +687,7 @@ comentar.url = (args: { ticket: number | { id: number } } | [ticket: number | { 
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::comentar
- * @see app/Http/Controllers/Tickets/TicketController.php:129
+ * @see app/Http/Controllers/Tickets/TicketController.php:140
  * @route '/soporte/tickets/{ticket}/comentarios'
  */
 comentar.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -618,7 +697,7 @@ comentar.post = (args: { ticket: number | { id: number } } | [ticket: number | {
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::comentar
- * @see app/Http/Controllers/Tickets/TicketController.php:129
+ * @see app/Http/Controllers/Tickets/TicketController.php:140
  * @route '/soporte/tickets/{ticket}/comentarios'
  */
     const comentarForm = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -628,7 +707,7 @@ comentar.post = (args: { ticket: number | { id: number } } | [ticket: number | {
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::comentar
- * @see app/Http/Controllers/Tickets/TicketController.php:129
+ * @see app/Http/Controllers/Tickets/TicketController.php:140
  * @route '/soporte/tickets/{ticket}/comentarios'
  */
         comentarForm.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -639,7 +718,7 @@ comentar.post = (args: { ticket: number | { id: number } } | [ticket: number | {
     comentar.form = comentarForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::confirmar
- * @see app/Http/Controllers/Tickets/TicketController.php:143
+ * @see app/Http/Controllers/Tickets/TicketController.php:154
  * @route '/soporte/tickets/{ticket}/confirmar'
  */
 export const confirmar = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -654,7 +733,7 @@ confirmar.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::confirmar
- * @see app/Http/Controllers/Tickets/TicketController.php:143
+ * @see app/Http/Controllers/Tickets/TicketController.php:154
  * @route '/soporte/tickets/{ticket}/confirmar'
  */
 confirmar.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -687,7 +766,7 @@ confirmar.url = (args: { ticket: number | { id: number } } | [ticket: number | {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::confirmar
- * @see app/Http/Controllers/Tickets/TicketController.php:143
+ * @see app/Http/Controllers/Tickets/TicketController.php:154
  * @route '/soporte/tickets/{ticket}/confirmar'
  */
 confirmar.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -697,7 +776,7 @@ confirmar.post = (args: { ticket: number | { id: number } } | [ticket: number | 
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::confirmar
- * @see app/Http/Controllers/Tickets/TicketController.php:143
+ * @see app/Http/Controllers/Tickets/TicketController.php:154
  * @route '/soporte/tickets/{ticket}/confirmar'
  */
     const confirmarForm = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -707,7 +786,7 @@ confirmar.post = (args: { ticket: number | { id: number } } | [ticket: number | 
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::confirmar
- * @see app/Http/Controllers/Tickets/TicketController.php:143
+ * @see app/Http/Controllers/Tickets/TicketController.php:154
  * @route '/soporte/tickets/{ticket}/confirmar'
  */
         confirmarForm.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -718,7 +797,7 @@ confirmar.post = (args: { ticket: number | { id: number } } | [ticket: number | 
     confirmar.form = confirmarForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::reabrir
- * @see app/Http/Controllers/Tickets/TicketController.php:152
+ * @see app/Http/Controllers/Tickets/TicketController.php:163
  * @route '/soporte/tickets/{ticket}/reabrir'
  */
 export const reabrir = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -733,7 +812,7 @@ reabrir.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::reabrir
- * @see app/Http/Controllers/Tickets/TicketController.php:152
+ * @see app/Http/Controllers/Tickets/TicketController.php:163
  * @route '/soporte/tickets/{ticket}/reabrir'
  */
 reabrir.url = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -766,7 +845,7 @@ reabrir.url = (args: { ticket: number | { id: number } } | [ticket: number | { i
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::reabrir
- * @see app/Http/Controllers/Tickets/TicketController.php:152
+ * @see app/Http/Controllers/Tickets/TicketController.php:163
  * @route '/soporte/tickets/{ticket}/reabrir'
  */
 reabrir.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -776,7 +855,7 @@ reabrir.post = (args: { ticket: number | { id: number } } | [ticket: number | { 
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::reabrir
- * @see app/Http/Controllers/Tickets/TicketController.php:152
+ * @see app/Http/Controllers/Tickets/TicketController.php:163
  * @route '/soporte/tickets/{ticket}/reabrir'
  */
     const reabrirForm = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -786,7 +865,7 @@ reabrir.post = (args: { ticket: number | { id: number } } | [ticket: number | { 
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::reabrir
- * @see app/Http/Controllers/Tickets/TicketController.php:152
+ * @see app/Http/Controllers/Tickets/TicketController.php:163
  * @route '/soporte/tickets/{ticket}/reabrir'
  */
         reabrirForm.post = (args: { ticket: number | { id: number } } | [ticket: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -797,7 +876,7 @@ reabrir.post = (args: { ticket: number | { id: number } } | [ticket: number | { 
     reabrir.form = reabrirForm
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::descargarAdjunto
- * @see app/Http/Controllers/Tickets/TicketController.php:71
+ * @see app/Http/Controllers/Tickets/TicketController.php:72
  * @route '/soporte/tickets/{ticket}/adjuntos/{adjunto}'
  */
 export const descargarAdjunto = (args: { ticket: number | { id: number }, adjunto: number | { id: number } } | [ticket: number | { id: number }, adjunto: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -812,7 +891,7 @@ descargarAdjunto.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::descargarAdjunto
- * @see app/Http/Controllers/Tickets/TicketController.php:71
+ * @see app/Http/Controllers/Tickets/TicketController.php:72
  * @route '/soporte/tickets/{ticket}/adjuntos/{adjunto}'
  */
 descargarAdjunto.url = (args: { ticket: number | { id: number }, adjunto: number | { id: number } } | [ticket: number | { id: number }, adjunto: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -842,7 +921,7 @@ descargarAdjunto.url = (args: { ticket: number | { id: number }, adjunto: number
 
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::descargarAdjunto
- * @see app/Http/Controllers/Tickets/TicketController.php:71
+ * @see app/Http/Controllers/Tickets/TicketController.php:72
  * @route '/soporte/tickets/{ticket}/adjuntos/{adjunto}'
  */
 descargarAdjunto.get = (args: { ticket: number | { id: number }, adjunto: number | { id: number } } | [ticket: number | { id: number }, adjunto: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -851,7 +930,7 @@ descargarAdjunto.get = (args: { ticket: number | { id: number }, adjunto: number
 })
 /**
 * @see \App\Http\Controllers\Tickets\TicketController::descargarAdjunto
- * @see app/Http/Controllers/Tickets/TicketController.php:71
+ * @see app/Http/Controllers/Tickets/TicketController.php:72
  * @route '/soporte/tickets/{ticket}/adjuntos/{adjunto}'
  */
 descargarAdjunto.head = (args: { ticket: number | { id: number }, adjunto: number | { id: number } } | [ticket: number | { id: number }, adjunto: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -861,7 +940,7 @@ descargarAdjunto.head = (args: { ticket: number | { id: number }, adjunto: numbe
 
     /**
 * @see \App\Http\Controllers\Tickets\TicketController::descargarAdjunto
- * @see app/Http/Controllers/Tickets/TicketController.php:71
+ * @see app/Http/Controllers/Tickets/TicketController.php:72
  * @route '/soporte/tickets/{ticket}/adjuntos/{adjunto}'
  */
     const descargarAdjuntoForm = (args: { ticket: number | { id: number }, adjunto: number | { id: number } } | [ticket: number | { id: number }, adjunto: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -871,7 +950,7 @@ descargarAdjunto.head = (args: { ticket: number | { id: number }, adjunto: numbe
 
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::descargarAdjunto
- * @see app/Http/Controllers/Tickets/TicketController.php:71
+ * @see app/Http/Controllers/Tickets/TicketController.php:72
  * @route '/soporte/tickets/{ticket}/adjuntos/{adjunto}'
  */
         descargarAdjuntoForm.get = (args: { ticket: number | { id: number }, adjunto: number | { id: number } } | [ticket: number | { id: number }, adjunto: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -880,7 +959,7 @@ descargarAdjunto.head = (args: { ticket: number | { id: number }, adjunto: numbe
         })
             /**
 * @see \App\Http\Controllers\Tickets\TicketController::descargarAdjunto
- * @see app/Http/Controllers/Tickets/TicketController.php:71
+ * @see app/Http/Controllers/Tickets/TicketController.php:72
  * @route '/soporte/tickets/{ticket}/adjuntos/{adjunto}'
  */
         descargarAdjuntoForm.head = (args: { ticket: number | { id: number }, adjunto: number | { id: number } } | [ticket: number | { id: number }, adjunto: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -894,6 +973,6 @@ descargarAdjunto.head = (args: { ticket: number | { id: number }, adjunto: numbe
         })
     
     descargarAdjunto.form = descargarAdjuntoForm
-const TicketController = { index, create, buscarEquipos, store, show, update, tomar, comentar, confirmar, reabrir, descargarAdjunto }
+const TicketController = { index, create, buscarEquipos, store, show, update, tomar, asignar, comentar, confirmar, reabrir, descargarAdjunto }
 
 export default TicketController

@@ -274,6 +274,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::get('{ticket}', 'show')->name('show');
             Route::patch('{ticket}', 'update')->name('update');
             Route::post('{ticket}/tomar', 'tomar')->name('tomar');
+            Route::post('{ticket}/asignar', 'asignar')->name('asignar');
             Route::post('{ticket}/comentarios', 'comentar')->name('comentar');
             Route::post('{ticket}/confirmar', 'confirmar')->name('confirmar');
             Route::post('{ticket}/reabrir', 'reabrir')->name('reabrir');

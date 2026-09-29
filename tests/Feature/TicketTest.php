@@ -500,3 +500,43 @@ test('quien gestiona vincula y desvincula el equipo, y queda en el historial', f
 
     $this->actingAs($this->tecnico)->patch(route('soporte.tickets.update', $ticket), ['equipo_id' => 999])->assertSessionHasErrors('equipo_id');
 });
+
+// =========================================================
+//  ASIGNAR (quien reparte)
+// =========================================================
+
+test('quien reparte asigna, reasigna y quita el responsable desde la cabecera o la bandeja', function () {
+    Event::fake([TicketActualizado::class]);
+    $ticket = Ticket::factory()->create();
+
+    $this->actingAs($this->jefe)->post(route('soporte.tickets.asignar', $ticket), ['asignado_id' => $this->tecnico->id])
+        ->assertSessionHasNoErrors()
+        ->assertInertiaFlash('toast.message', "{$ticket->codigo} asignado a Tomás Técnico.");
+    expect($ticket->fresh()->asignado_id)->toBe($this->tecnico->id)
+        ->and($ticket->historial()->where('campo', 'asignado')->value('valor_nuevo'))->toBe('Tomás Técnico');
+
+    $this->actingAs($this->jefe)->post(route('soporte.tickets.asignar', $ticket), ['asignado_id' => null]);
+    expect($ticket->fresh()->asignado_id)->toBeNull();
+
+    Event::assertDispatched(TicketActualizado::class, fn ($e) => $e->accion === 'asignado');
+});
+
+test('solo se asigna a técnicos, y solo lo hace quien reparte', function () {
+    $ticket = Ticket::factory()->create();
+
+    $this->actingAs($this->jefe)->post(route('soporte.tickets.asignar', $ticket), ['asignado_id' => $this->empleado->id])
+        ->assertSessionHasErrors(['asignado_id' => 'Solo se puede asignar a un técnico activo de TI.']);
+
+    // El técnico no reparte: puede tomar el ticket, pero no asignarlo a otro
+    $this->actingAs($this->tecnico)->post(route('soporte.tickets.asignar', $ticket), ['asignado_id' => $this->jefe->id])->assertForbidden();
+});
+
+test('la bandeja entrega la lista de técnicos solo a quien reparte', function () {
+    Ticket::factory()->create();
+
+    $this->actingAs($this->jefe)->get(route('soporte.tickets.index'))
+        ->assertInertia(fn ($page) => $page->where('puedeRepartir', true)->has('tecnicos', 2));
+
+    $this->actingAs($this->tecnico)->get(route('soporte.tickets.index'))
+        ->assertInertia(fn ($page) => $page->where('puedeRepartir', false)->has('tecnicos', 0));
+});
