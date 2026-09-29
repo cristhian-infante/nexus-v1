@@ -6,20 +6,21 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\FirmaUsuario;
 
 /**
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $entra_object_id Cuenta de Microsoft Entra vinculada (inmutable)
+ * @property Carbon|null $entra_ultimo_login_at
  * @property Carbon|null $email_verified_at
- * @property string $password
+ * @property string|null $password Null en las cuentas que entran con Microsoft
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -35,11 +36,11 @@ use App\Models\FirmaUsuario;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password', 'persona_id', 'estado', 'must_change_password', 'password_changed_at'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'entra_object_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasRoles,SoftDeletes;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes,TwoFactorAuthenticatable;
 
     protected $fillable = [
         'name',
@@ -68,7 +69,8 @@ class User extends Authenticatable
             'estado' => 'boolean',
             'must_change_password' => 'boolean',
             'password_changed_at' => 'datetime',
-            'deleted_at' => 'datetime'
+            'entra_ultimo_login_at' => 'datetime',
+            'deleted_at' => 'datetime',
         ];
     }
 

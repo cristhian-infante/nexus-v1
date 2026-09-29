@@ -9,23 +9,58 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 //import { register } from '@/routes';
 import { store } from '@/routes/login';
+import { redirect as microsoftRedirect } from '@/routes/auth/microsoft';
 //import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    microsoftHabilitado: boolean;
+    /** Formulario de contraseña: siempre si Microsoft está apagado; si no, solo en /login?local=1 */
+    mostrarLoginLocal: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+function LogoMicrosoft() {
+    return (
+        <svg viewBox="0 0 21 21" className="size-4" aria-hidden="true">
+            <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+            <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+            <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+            <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+        </svg>
+    );
+}
+
+export default function Login({ status, canResetPassword, microsoftHabilitado, mostrarLoginLocal }: Props) {
     return (
         <>
             <Head title="Iniciar Sesión" />
 
+            {microsoftHabilitado && (
+                <div className="flex w-full flex-col gap-4">
+                    {/* Enlace normal (no visita de Inertia): el navegador debe ir a Microsoft */}
+                    <a
+                        href={microsoftRedirect.url()}
+                        className="flex h-11 w-full items-center justify-center gap-3 rounded-md bg-white text-sm font-semibold text-[#1f1f1f] shadow-lg transition hover:bg-white/90"
+                        data-test="login-microsoft"
+                    >
+                        <LogoMicrosoft />
+                        Iniciar sesión con Microsoft
+                    </a>
+                    <p className="text-center text-xs text-white/50">Usa tu cuenta corporativa del holding</p>
+
+                    {status && !mostrarLoginLocal && (
+                        <div className="text-center text-sm font-medium text-amber-300">{status}</div>
+                    )}
+                </div>
+            )}
+
+            {mostrarLoginLocal && (
             <Form
                 action={store.url()}
                 method="post"
                 resetOnSuccess={['password']}
-                className="flex flex-col gap-5 w-full"
+                className={`flex w-full flex-col gap-5 ${microsoftHabilitado ? 'mt-6 border-t border-white/10 pt-6' : ''}`}
             >
                 {({ processing, errors }) => (
                     <>
@@ -133,6 +168,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     </>
                 )}
             </Form>
+            )}
         </>
     );
 }

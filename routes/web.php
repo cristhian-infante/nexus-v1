@@ -1,30 +1,40 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Enums\TipoSoftware;
+use App\Http\Controllers\Actas\ActaController;
+use App\Http\Controllers\Auth\ForcePasswordController;
+use App\Http\Controllers\Auth\MicrosoftLoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Inventario\AsignacionController;
+use App\Http\Controllers\Inventario\EquipoController;
+use App\Http\Controllers\Inventario\EvidenciaController;
 use App\Http\Controllers\Inventario\FabricanteController;
+use App\Http\Controllers\Inventario\FirmaUsuarioController;
 use App\Http\Controllers\Inventario\ModeloController;
 use App\Http\Controllers\Inventario\TipoActivoController;
-use App\Http\Controllers\Inventario\EquipoController;
-use App\Http\Controllers\Inventario\AsignacionController;
-use App\Http\Controllers\Inventario\EvidenciaController;
-use App\Http\Controllers\Seguridad\UsuariosController;
-use App\Http\Controllers\Organizacion\PersonaController;
-use App\Http\Controllers\UploadController;
-use App\Http\Controllers\Operaciones\SolicitudController;
-use App\Http\Controllers\Operaciones\VacacionesController;
 use App\Http\Controllers\Operaciones\CompraController;
-use App\Http\Controllers\Seguridad\RoleController; 
-use App\Http\Controllers\Actas\ActaController;
+use App\Http\Controllers\Operaciones\SolicitudController;
 use App\Http\Controllers\Operaciones\TipoCambioController;
-use App\Http\Controllers\Auth\ForcePasswordController;
-use App\Http\Controllers\Inventario\FirmaUsuarioController;
-use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\Operaciones\VacacionesController;
+use App\Http\Controllers\Organizacion\PersonaController;
+use App\Http\Controllers\Seguridad\RoleController;
+use App\Http\Controllers\Seguridad\UsuariosController;
 use App\Http\Controllers\Software\LicenciaController;
-use App\Enums\TipoSoftware;
+use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\UploadController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/uploads/{path}', [UploadController::class, 'show'])->where('path', '.*');
 Route::inertia('/', 'welcome')->name('home');
+
+// ============================================================
+// LOGIN CON MICROSOFT (Entra ID)
+// La URL de callback debe registrarse igual en Entra: MICROSOFT_REDIRECT_URI
+// ============================================================
+Route::middleware('guest')->prefix('auth/microsoft')->name('auth.microsoft.')->group(function () {
+    Route::get('redirect', [MicrosoftLoginController::class, 'redirect'])->name('redirect');
+    Route::get('callback', [MicrosoftLoginController::class, 'callback'])->name('callback');
+});
 
 // ============================================================
 // GRUPO 1: Rutas accesibles CON must_change_password = true
@@ -40,15 +50,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('dashboard/equipos/{equipo}', [DashboardController::class, 'showEquipo'])->name('dashboard.equipos.show');
-   
+
     Route::prefix('seguridad')->name('seguridad.')->group(function () {
         // ============================================
         // USUARIOS
         // ============================================
-        
+
         // 1. Rutas estáticas personalizadas PRIMERO
         Route::get('usuarios/papelera', [UsuariosController::class, 'trashed'])->name('usuarios.trashed');
-        
 
         // 2. Rutas personalizadas con parámetros específicos ANTES del resource (o bien ordenadas)
         Route::patch('usuarios/{usuario}/cambiar-estado', [UsuariosController::class, 'toggleStatus'])->name('usuarios.cambiar-estado');
@@ -72,7 +81,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
 
         Route::put('usuarios/{usuario}/roles', [UsuariosController::class, 'asignarRoles'])
-        ->name('usuarios.asignarRoles');
+            ->name('usuarios.asignarRoles');
     });
 
     Route::prefix('inventario')->name('inventario.')->group(function () {
@@ -119,11 +128,9 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::delete('equipos/{equipo}/eliminar-definitivo', [EquipoController::class, 'forceDelete'])->name('equipos.eliminar-definitivo');
 
         Route::post('equipos/{equipo}/configuraciones', [EquipoController::class, 'StoreChecklistSeguridad'])->name('equipos.configuraciones.store');
-        Route::put('equipos/{equipo}/configuraciones', [EquipoController::class, 'updateChecklistSeguridad'])->name('equipos.configuraciones.update');  
+        Route::put('equipos/{equipo}/configuraciones', [EquipoController::class, 'updateChecklistSeguridad'])->name('equipos.configuraciones.update');
         Route::resource('equipos', EquipoController::class)->names('equipos');
 
-        
-        
         // ============================================
         // ASIGNACIONES
         // ============================================
@@ -136,11 +143,11 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
 
         Route::patch('asignaciones/{asignacion}/cambiar-estado', [AsignacionController::class, 'toggleStatus'])->name('asignaciones.cambiar-estado');
 
-        Route::resource('asignaciones', AsignacionController::class)->names('asignaciones')->parameters(['asignaciones' => 'asignacion']);;
+        Route::resource('asignaciones', AsignacionController::class)->names('asignaciones')->parameters(['asignaciones' => 'asignacion']);
         Route::get('asignaciones/verificar-activa/{personaId}', [AsignacionController::class, 'verificarAsignacionActiva'])->name('asignaciones.verificar-activa');
         Route::patch('asignaciones/{asignacion}/restaurar', [AsignacionController::class, 'restore'])->name('asignaciones.restaurar');
         Route::delete('asignaciones/{asignacion}/eliminar-definitivo', [AsignacionController::class, 'forceDelete'])->name('asignaciones.eliminar-definitivo');
-            
+
         // ============================================
         // EVIDENCIAS
         // ============================================
@@ -180,9 +187,9 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::get('firmas-usuarios/buscar-usuarios', [FirmaUsuarioController::class, 'buscarUsuarios'])->name('firmas-usuarios.buscar-usuarios');
         Route::get('firmas-usuarios/papelera', [FirmaUsuarioController::class, 'trashed'])->name('firmas-usuarios.trashed');
         Route::patch('firmas-usuarios/{firmaUsuario}/cambiar-estado', [FirmaUsuarioController::class, 'cambiarEstado'])->name('firmas-usuarios.cambiar-estado');
-        Route::patch('firmas-usuarios/{id}/restaurar', [FirmaUsuarioController::class, 'restore'])->name('firmas-usuarios.restaurar');        
+        Route::patch('firmas-usuarios/{id}/restaurar', [FirmaUsuarioController::class, 'restore'])->name('firmas-usuarios.restaurar');
         Route::resource('firmas-usuarios', FirmaUsuarioController::class)->names('firmas-usuarios')->parameters(['firmas-usuarios' => 'firmaUsuario']);
-        
+
     });
 
     Route::prefix('operaciones')->name('operaciones.')->group(function () {
@@ -192,7 +199,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::resource('solicitudes', SolicitudController::class)->names('solicitudes');
         // ============================================
         // VACACIONES
-        // ============================================ 
+        // ============================================
         Route::resource('vacaciones', VacacionesController::class)->names('vacaciones');
         // ============================================
         // TIPO DE CAMBIO
@@ -203,7 +210,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         // COMPRAS
         // ============================================
         Route::get('compras/papelera', [CompraController::class, 'trashed'])->name('compras.trashed');
-        //Route::get('compras-equipos-disponibles', [CompraController::class, 'equiposDisponibles'])->name('compras.equipos-disponibles');
+        // Route::get('compras-equipos-disponibles', [CompraController::class, 'equiposDisponibles'])->name('compras.equipos-disponibles');
         Route::post('compras/{compra}/restore', [CompraController::class, 'restore'])->name('compras.restore')->withTrashed();
         Route::delete('compras/{compra}/force-delete', [CompraController::class, 'forceDelete'])->name('compras.force-delete')->withTrashed();
         Route::resource('compras', CompraController::class);
@@ -249,10 +256,6 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::delete('{software}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
         });
 
-
 });
-
-
-
 
 require __DIR__.'/settings.php';
