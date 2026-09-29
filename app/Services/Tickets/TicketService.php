@@ -10,6 +10,7 @@ use App\Enums\PrioridadTicket;
 use App\Events\TicketActualizado;
 use App\Models\AplicacionInterna;
 use App\Models\Asignacion;
+use App\Models\Equipo;
 use App\Models\ModuloSiga;
 use App\Models\Sede;
 use App\Models\Ticket;
@@ -123,6 +124,7 @@ class TicketService
                 'actualizacion_siga' => $ticket->actualizacion_siga?->etiqueta(),
                 'aplicacion' => $ticket->aplicacionInterna?->nombre,
                 'equipo' => $ticket->equipo ? [
+                    'id' => $ticket->equipo->id,
                     'etiqueta' => $ticket->equipo->etiqueta,
                     'tipo' => $ticket->equipo->tipoActivo?->nombre,
                     'modelo' => $ticket->equipo->modelo?->nombre_completo,
@@ -158,6 +160,35 @@ class TicketService
             'prioridades' => PrioridadTicket::opciones(),
             'limitesAdjuntos' => $this->limitesAdjuntos(),
         ];
+    }
+
+    /**
+     * Equipos que coinciden con la búsqueda (etiqueta, serie o modelo), para vincularlos a un ticket.
+     *
+     * @return list<array{id: int, etiqueta: string, descripcion: string}>
+     */
+    public function buscarEquipos(string $termino): array
+    {
+        $termino = trim($termino);
+        if (mb_strlen($termino) < 2) {
+            return [];
+        }
+
+        return Equipo::query()
+            ->with(['tipoActivo:id,nombre', 'modelo:id,nombre,fabricante_id', 'modelo.fabricante:id,nombre'])
+            ->where(fn (Builder $q) => $q
+                ->whereLike('etiqueta', "%{$termino}%")
+                ->orWhereLike('numero_serie', "%{$termino}%")
+                ->orWhereHas('modelo', fn (Builder $m) => $m->whereLike('nombre', "%{$termino}%")))
+            ->orderBy('etiqueta')
+            ->limit(15)
+            ->get(['id', 'etiqueta', 'numero_serie', 'tipo_activo_id', 'modelo_id'])
+            ->map(fn (Equipo $e) => [
+                'id' => $e->id,
+                'etiqueta' => $e->etiqueta,
+                'descripcion' => trim(implode(' · ', array_filter([$e->tipoActivo?->nombre, $e->modelo?->nombre_completo, $e->numero_serie ? "S/N {$e->numero_serie}" : null]))),
+            ])
+            ->all();
     }
 
     /**
@@ -291,6 +322,10 @@ class TicketService
 
             if (array_key_exists('asignado_id', $datos) && $user->can('asignar', $ticket)) {
                 $this->asignar($ticket, $datos['asignado_id'] ? (int) $datos['asignado_id'] : null, $user);
+            }
+
+            if (array_key_exists('equipo_id', $datos)) {
+                $this->vincularEquipo($ticket, $datos['equipo_id'] ? (int) $datos['equipo_id'] : null, $user);
             }
 
             if (isset($datos['prioridad'])) {
@@ -431,6 +466,19 @@ class TicketService
         $ticket->unsetRelation('asignado');
 
         $this->registrar($ticket, $user, 'asignado', $anterior, $tecnicoId ? User::find($tecnicoId)?->name : null);
+    }
+
+    private function vincularEquipo(Ticket $ticket, ?int $equipoId, User $user): void
+    {
+        if ($ticket->equipo_id === $equipoId) {
+            return;
+        }
+
+        $anterior = $ticket->equipo?->etiqueta;
+        $ticket->equipo_id = $equipoId;
+        $ticket->unsetRelation('equipo');
+
+        $this->registrar($ticket, $user, 'equipo', $anterior, $equipoId ? Equipo::find($equipoId)?->etiqueta : null);
     }
 
     private function registrar(Ticket $ticket, ?User $user, string $campo, ?string $anterior, ?string $nuevo): void

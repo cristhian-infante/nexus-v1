@@ -4,8 +4,16 @@ import {
     Check,
     Database,
     Ellipsis,
+    Globe,
+    HardDrive,
+    KeyRound,
     Laptop,
     type LucideIcon,
+    Mail,
+    Monitor,
+    Phone,
+    Printer,
+    Shield,
     Smartphone,
     Tag,
     Wifi,
@@ -253,13 +261,22 @@ export function AvatarPersona({
 }
 
 /** Íconos de categoría: el nombre se guarda en ticket_categorias.icono. */
-const ICONOS: Record<string, LucideIcon> = {
+export const ICONOS: Record<string, LucideIcon> = {
     laptop: Laptop,
-    wifi: Wifi,
-    'app-window': AppWindow,
-    ellipsis: Ellipsis,
-    database: Database,
+    monitor: Monitor,
+    printer: Printer,
     smartphone: Smartphone,
+    phone: Phone,
+    wifi: Wifi,
+    globe: Globe,
+    mail: Mail,
+    'app-window': AppWindow,
+    database: Database,
+    'hard-drive': HardDrive,
+    'key-round': KeyRound,
+    shield: Shield,
+    tag: Tag,
+    ellipsis: Ellipsis,
 };
 
 export function IconoCategoria({

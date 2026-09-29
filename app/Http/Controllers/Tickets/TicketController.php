@@ -10,6 +10,7 @@ use App\Http\Requests\Tickets\StoreTicketRequest;
 use App\Models\Ticket;
 use App\Models\TicketAdjunto;
 use App\Services\Tickets\TicketService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -51,6 +52,16 @@ class TicketController extends Controller
         Gate::authorize('view', $ticket);
 
         return Inertia::render('soporte/tickets/Show', $this->service->detalle($ticket, $request->user()));
+    }
+
+    /**
+     * Buscador de equipos para vincular al ticket desde la gestión (solo TI).
+     */
+    public function buscarEquipos(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->can('soporte.tickets.ver-todos'), 403);
+
+        return response()->json($this->service->buscarEquipos((string) $request->input('q', '')));
     }
 
     /**

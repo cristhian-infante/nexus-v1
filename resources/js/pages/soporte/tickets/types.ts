@@ -45,6 +45,7 @@ export type TicketDetalle = TicketResumen & {
     actualizacion_siga: string | null;
     aplicacion: string | null;
     equipo: {
+        id: number;
         etiqueta: string;
         tipo: string | null;
         modelo: string | null;

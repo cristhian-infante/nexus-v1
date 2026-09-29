@@ -41,6 +41,7 @@ import {
     ProgresoTicket,
 } from './components/badges';
 import { Conversacion } from './components/Conversacion';
+import { EquipoBuscador } from './components/EquipoBuscador';
 import { ListaAdjuntos } from './components/ListaAdjuntos';
 import { SelectCampo } from './components/SelectCampo';
 import { IndicadorEnVivo, useTicketEnVivo } from './components/tiempo-real';
@@ -375,7 +376,7 @@ export default function TicketsShow({
                             <Panel titulo="Gestión" icono={PencilLine}>
                                 <Form
                                     // Si otra persona cambia el ticket, se remonta con los valores nuevos
-                                    key={`${ticket.estado}-${ticket.prioridad}-${ticket.asignado_id ?? ''}`}
+                                    key={`${ticket.estado}-${ticket.prioridad}-${ticket.asignado_id ?? ''}-${ticket.equipo?.id ?? ''}`}
                                     {...tickets.update.form(ticket.id)}
                                     options={{ preserveScroll: true }}
                                     className="space-y-3 py-1"
@@ -451,6 +452,40 @@ export default function TicketsShow({
                                                     />
                                                 </div>
                                             )}
+                                            <div className="grid gap-1.5">
+                                                <Label className="text-xs">
+                                                    Equipo relacionado
+                                                </Label>
+                                                <EquipoBuscador
+                                                    actual={
+                                                        ticket.equipo
+                                                            ? {
+                                                                  id: ticket
+                                                                      .equipo
+                                                                      .id,
+                                                                  etiqueta:
+                                                                      ticket
+                                                                          .equipo
+                                                                          .etiqueta,
+                                                                  descripcion: [
+                                                                      ticket
+                                                                          .equipo
+                                                                          .tipo,
+                                                                      ticket
+                                                                          .equipo
+                                                                          .modelo,
+                                                                  ]
+                                                                      .filter(
+                                                                          Boolean,
+                                                                      )
+                                                                      .join(
+                                                                          ' · ',
+                                                                      ),
+                                                              }
+                                                            : null
+                                                    }
+                                                />
+                                            </div>
                                             {pideSolucion && (
                                                 <div className="grid gap-1.5">
                                                     <Label

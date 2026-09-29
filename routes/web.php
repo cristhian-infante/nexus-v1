@@ -21,6 +21,7 @@ use App\Http\Controllers\Seguridad\RoleController;
 use App\Http\Controllers\Seguridad\UsuariosController;
 use App\Http\Controllers\Software\LicenciaController;
 use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\Tickets\CatalogoController;
 use App\Http\Controllers\Tickets\TicketController;
 use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
@@ -268,6 +269,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('nuevo', 'create')->name('create');
+            Route::get('equipos', 'buscarEquipos')->name('equipos');
             Route::post('/', 'store')->name('store');
             Route::get('{ticket}', 'show')->name('show');
             Route::patch('{ticket}', 'update')->name('update');
@@ -276,6 +278,30 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::post('{ticket}/confirmar', 'confirmar')->name('confirmar');
             Route::post('{ticket}/reabrir', 'reabrir')->name('reabrir');
             Route::get('{ticket}/adjuntos/{adjunto}', 'descargarAdjunto')->name('adjuntos.show');
+        });
+
+    // Catálogos de la mesa de ayuda (permiso soporte.catalogos.gestionar en el controlador)
+    Route::prefix('soporte/catalogos')
+        ->name('soporte.catalogos.')
+        ->where(['categoria' => '[0-9]+', 'modulo' => '[0-9]+', 'aplicacion' => '[0-9]+'])
+        ->controller(CatalogoController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::post('categorias', 'storeCategoria')->name('categorias.store');
+            Route::put('categorias/{categoria}', 'updateCategoria')->name('categorias.update');
+            Route::patch('categorias/{categoria}/cambiar-estado', 'toggleCategoria')->name('categorias.cambiar-estado');
+            Route::delete('categorias/{categoria}', 'destroyCategoria')->name('categorias.destroy');
+
+            Route::post('modulos-siga', 'storeModulo')->name('modulos.store');
+            Route::put('modulos-siga/{modulo}', 'updateModulo')->name('modulos.update');
+            Route::patch('modulos-siga/{modulo}/cambiar-estado', 'toggleModulo')->name('modulos.cambiar-estado');
+            Route::delete('modulos-siga/{modulo}', 'destroyModulo')->name('modulos.destroy');
+
+            Route::post('aplicaciones', 'storeAplicacion')->name('aplicaciones.store');
+            Route::put('aplicaciones/{aplicacion}', 'updateAplicacion')->name('aplicaciones.update');
+            Route::patch('aplicaciones/{aplicacion}/cambiar-estado', 'toggleAplicacion')->name('aplicaciones.cambiar-estado');
+            Route::delete('aplicaciones/{aplicacion}', 'destroyAplicacion')->name('aplicaciones.destroy');
         });
 
 });

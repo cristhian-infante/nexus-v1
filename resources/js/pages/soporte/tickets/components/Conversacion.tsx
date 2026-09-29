@@ -10,6 +10,7 @@ import {
     Lock,
     type LucideIcon,
     MessageSquare,
+    Monitor,
     Send,
     Signal,
     UserPlus,
@@ -87,6 +88,7 @@ const EVENTOS: Record<string, LucideIcon> = {
     prioridad: Signal,
     asignado: UserPlus,
     solucion: CircleCheckBig,
+    equipo: Monitor,
 };
 
 function textoEvento(h: Historial): string {
@@ -99,6 +101,10 @@ function textoEvento(h: Historial): string {
             return h.valor_nuevo
                 ? `asignó el ticket a ${h.valor_nuevo}`
                 : 'quitó la asignación';
+        case 'equipo':
+            return h.valor_nuevo
+                ? `vinculó el equipo ${h.valor_nuevo}`
+                : 'desvinculó el equipo';
         case 'solucion':
             return h.valor_nuevo === 'Registrada'
                 ? 'registró la solución'

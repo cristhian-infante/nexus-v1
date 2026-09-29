@@ -26,6 +26,12 @@ class TicketCategoria extends Model
     /** @use HasFactory<TicketCategoriaFactory> */
     use HasFactory;
 
+    /** Íconos disponibles (nombres de lucide; el front los traduce en components/badges.tsx). */
+    public const ICONOS = [
+        'laptop', 'monitor', 'printer', 'smartphone', 'phone', 'wifi', 'globe', 'mail',
+        'app-window', 'database', 'hard-drive', 'key-round', 'shield', 'tag', 'ellipsis',
+    ];
+
     protected $table = 'ticket_categorias';
 
     protected $fillable = [

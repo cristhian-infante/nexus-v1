@@ -6,6 +6,7 @@ use App\Enums\PreguntaCategoria;
 use App\Enums\PrioridadTicket;
 use App\Events\TicketActualizado;
 use App\Models\AplicacionInterna;
+use App\Models\Equipo;
 use App\Models\ModuloSiga;
 use App\Models\Persona;
 use App\Models\Sede;
@@ -467,4 +468,35 @@ test('si Reverb no responde, comentar funciona igual y el error solo queda en el
         ->assertSessionHasNoErrors();
 
     expect($ticket->comentarios()->count())->toBe(1);
+});
+
+// =========================================================
+//  EQUIPO VINCULADO
+// =========================================================
+
+test('TI busca equipos por etiqueta o serie; el empleado no puede usar el buscador', function () {
+    Equipo::create(['etiqueta' => 'OSF-LAP-0012', 'numero_serie' => 'PF3XYZ']);
+    Equipo::create(['etiqueta' => 'OSF-IMP-0003', 'numero_serie' => 'IMP999']);
+
+    $this->actingAs($this->tecnico)->getJson(route('soporte.tickets.equipos', ['q' => 'lap']))
+        ->assertOk()->assertJsonCount(1)->assertJsonPath('0.etiqueta', 'OSF-LAP-0012');
+    $this->actingAs($this->tecnico)->getJson(route('soporte.tickets.equipos', ['q' => 'IMP999']))
+        ->assertJsonPath('0.etiqueta', 'OSF-IMP-0003');
+    $this->actingAs($this->tecnico)->getJson(route('soporte.tickets.equipos', ['q' => 'o']))->assertExactJson([]);
+
+    $this->actingAs($this->empleado)->getJson(route('soporte.tickets.equipos', ['q' => 'lap']))->assertForbidden();
+});
+
+test('quien gestiona vincula y desvincula el equipo, y queda en el historial', function () {
+    $equipo = Equipo::create(['etiqueta' => 'OSF-LAP-0012']);
+    $ticket = Ticket::factory()->asignadoA($this->tecnico)->create();
+
+    $this->actingAs($this->tecnico)->patch(route('soporte.tickets.update', $ticket), ['equipo_id' => $equipo->id])->assertSessionHasNoErrors();
+    expect($ticket->fresh()->equipo_id)->toBe($equipo->id)
+        ->and($ticket->historial()->where('campo', 'equipo')->value('valor_nuevo'))->toBe('OSF-LAP-0012');
+
+    $this->actingAs($this->tecnico)->patch(route('soporte.tickets.update', $ticket), ['equipo_id' => '']);
+    expect($ticket->fresh()->equipo_id)->toBeNull();
+
+    $this->actingAs($this->tecnico)->patch(route('soporte.tickets.update', $ticket), ['equipo_id' => 999])->assertSessionHasErrors('equipo_id');
 });

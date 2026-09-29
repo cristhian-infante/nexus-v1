@@ -6,6 +6,7 @@ import {
     Database,
     FileCheck,
     Headset,
+    Settings2,
     LayoutGrid,
     Package,
     PenTool,
@@ -36,6 +37,7 @@ import operaciones from '@/routes/operaciones';
 import software from '@/routes/software';
 import licencias from '@/routes/licencias';
 import tickets from '@/routes/soporte/tickets';
+import soporteCatalogos from '@/routes/soporte/catalogos';
 
 const mainNavGroup: NavGroup[] = [
     {
@@ -57,6 +59,12 @@ const mainNavGroup: NavGroup[] = [
                 href: tickets.index(),
                 icon: Headset,
                 permission: 'soporte.tickets.crear',
+            },
+            {
+                title: 'Catálogos de soporte',
+                href: soporteCatalogos.index(),
+                icon: Settings2,
+                permission: 'soporte.catalogos.gestionar',
             },
         ],
     },

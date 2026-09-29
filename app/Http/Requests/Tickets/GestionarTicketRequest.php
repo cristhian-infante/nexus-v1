@@ -24,6 +24,7 @@ class GestionarTicketRequest extends FormRequest
             'prioridad' => ['sometimes', Rule::enum(PrioridadTicket::class)],
             'solucion' => ['nullable', 'string', 'max:10000'],
             'asignado_id' => ['sometimes', 'nullable', 'integer', $this->esTecnico()],
+            'equipo_id' => ['sometimes', 'nullable', 'integer', Rule::exists('equipos', 'id')->whereNull('deleted_at')],
         ];
     }
 
