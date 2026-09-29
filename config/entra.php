@@ -24,14 +24,15 @@ return [
     ))),
 
     /*
-    | Roles desde grupos de Entra. Apagado por defecto: si TI no activa el envío de grupos en
-    | el token, llegaría una lista vacía y todos quedarían como Empleado (incluidos los admins).
-    | Encender solo cuando TI confirme "Token configuration → groups claim".
+    | Roles desde Entra: roles de aplicación de gestion-ti (claim "roles", lo que se usa) o
+    | grupos (claim "groups"). Apagado por defecto: si en Entra aún no se asignaron los roles,
+    | llegaría una lista vacía y todos quedarían como Empleado (incluidos los de TI).
+    | Encender solo cuando TI haya asignado los roles a todo el equipo.
     */
     'sincronizar_roles' => (bool) env('ENTRA_SINCRONIZAR_ROLES', false),
 
-    // Grupo de Entra (Object ID o nombre, según cómo lo emita el token) → rol de Nexus.
-    // En .env como JSON: ENTRA_GRUPOS_ROLES='{"Nexus-JefeTI":"Jefe TI","<object-id>":"Gerente TI"}'
+    // Valor del rol de aplicación (o Object ID / nombre de grupo) → rol de Nexus.
+    // En .env como JSON: ENTRA_GRUPOS_ROLES='{"Nexus.JefeTI":"Jefe TI","Nexus.GerenteTI":"Gerente TI"}'
     'grupos_roles' => json_decode((string) env('ENTRA_GRUPOS_ROLES', '{}'), true) ?: [],
 
     // Rol para quien no pertenece a ningún grupo mapeado

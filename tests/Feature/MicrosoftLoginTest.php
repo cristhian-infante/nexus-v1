@@ -210,6 +210,21 @@ test('con la sincronización de roles activa, los grupos de Entra reemplazan los
     expect($user->fresh()->getRoleNames()->all())->toBe(['Empleado']);
 });
 
+test('los roles de aplicación de Entra (claim roles) se traducen a roles de Nexus', function () {
+    config([
+        'entra.sincronizar_roles' => true,
+        'entra.grupos_roles' => ['Nexus.JefeTI' => 'Jefe TI', 'Nexus.Desarrollador' => 'Desarrollador'],
+    ]);
+
+    iniciarSesionConMicrosoft(['roles' => ['Nexus.JefeTI']]);
+    expect(User::sole()->getRoleNames()->all())->toBe(['Jefe TI']);
+
+    // Un rol de Entra cuyo rol de Nexus aún no existe no rompe el login: queda como Empleado
+    auth()->logout();
+    iniciarSesionConMicrosoft(['roles' => ['Nexus.Desarrollador']])->assertRedirect(route('dashboard'));
+    expect(User::sole()->getRoleNames()->all())->toBe(['Empleado']);
+});
+
 test('los roles de las cuentas de emergencia nunca se modifican', function () {
     config(['entra.sincronizar_roles' => true]);
     $admin = User::factory()->create(['email' => 'admin@osf.pe']);
