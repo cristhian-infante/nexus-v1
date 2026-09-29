@@ -129,6 +129,7 @@ export type TicketsShowProps = {
         cerrar: boolean;
         comentar: boolean;
         notaInterna: boolean;
+        verNotasInternas: boolean;
         confirmar: boolean;
         reabrir: boolean;
     };

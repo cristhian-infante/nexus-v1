@@ -8,8 +8,47 @@ import SettingsLayout from '@/layouts/settings/layout';
 import { configureEcho } from '@laravel/echo-react';
 import { ConfirmDialog } from './components/ConfirmDialog';
 
+/** Token CSRF vigente: se lee de la cookie en cada pedido porque cambia al iniciar sesión (SPA). */
+const tokenXsrf = () =>
+    decodeURIComponent(
+        document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
+    );
+
 configureEcho({
     broadcaster: 'reverb',
+    // Autoriza los canales privados con la cookie de sesión y el token CSRF actual
+    authorizer: (channel: { name: string }) => ({
+        authorize: (
+            socketId: string,
+            callback: (
+                error: Error | null,
+                data: { auth: string; channel_data?: string } | null,
+            ) => void,
+        ) => {
+            fetch('/broadcasting/auth', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': tokenXsrf(),
+                },
+                body: JSON.stringify({
+                    socket_id: socketId,
+                    channel_name: channel.name,
+                }),
+            })
+                .then((respuesta) =>
+                    respuesta.ok
+                        ? respuesta.json()
+                        : Promise.reject(new Error(`HTTP ${respuesta.status}`)),
+                )
+                .then((datos: { auth: string; channel_data?: string }) =>
+                    callback(null, datos),
+                )
+                .catch((error: Error) => callback(error, null));
+        },
+    }),
 });
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -57,9 +96,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
                 console.log('Service Worker registrado:', registration.scope);
 
                 // Buscar actualizaciones cada hora
-                setInterval(() => {
-                    registration.update();
-                }, 60 * 60 * 1000);
+                setInterval(
+                    () => {
+                        registration.update();
+                    },
+                    60 * 60 * 1000,
+                );
             })
             .catch((error) => {
                 console.error('Error al registrar SW:', error);

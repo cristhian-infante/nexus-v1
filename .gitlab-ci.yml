@@ -20,6 +20,10 @@ variables:
   # El frontend se compila dentro de la imagen; VITE_* son variables de build.
   VITE_APP_NAME: Nexus
   VITE_UPLOADS_URL: /uploads
+  # Tiempo real: VITE_REVERB_APP_KEY (= REVERB_APP_KEY del .env) y VITE_REVERB_HOST
+  # (dominio publico) se definen en Settings > CI/CD > Variables. Vacios = sin tiempo real.
+  VITE_REVERB_PORT: "443"
+  VITE_REVERB_SCHEME: https
   # Docker-in-Docker sin TLS: con el executor de Kubernetes el directorio
   # /certs no se comparte entre el contenedor del job y el servicio dind,
   # y el cliente falla con "open /certs/client/ca.pem: no such file".
@@ -71,6 +75,10 @@ build:
         --platform linux/amd64 \
         --build-arg VITE_APP_NAME="$VITE_APP_NAME" \
         --build-arg VITE_UPLOADS_URL="$VITE_UPLOADS_URL" \
+        --build-arg VITE_REVERB_APP_KEY="$VITE_REVERB_APP_KEY" \
+        --build-arg VITE_REVERB_HOST="$VITE_REVERB_HOST" \
+        --build-arg VITE_REVERB_PORT="$VITE_REVERB_PORT" \
+        --build-arg VITE_REVERB_SCHEME="$VITE_REVERB_SCHEME" \
         --cache-from "type=registry,ref=$IMAGE:buildcache" \
         --tag "$IMAGE:ci-$CI_COMMIT_SHORT_SHA" \
         --output type=cacheonly \
@@ -93,6 +101,10 @@ publish:main:
         --platform linux/amd64 \
         --build-arg VITE_APP_NAME="$VITE_APP_NAME" \
         --build-arg VITE_UPLOADS_URL="$VITE_UPLOADS_URL" \
+        --build-arg VITE_REVERB_APP_KEY="$VITE_REVERB_APP_KEY" \
+        --build-arg VITE_REVERB_HOST="$VITE_REVERB_HOST" \
+        --build-arg VITE_REVERB_PORT="$VITE_REVERB_PORT" \
+        --build-arg VITE_REVERB_SCHEME="$VITE_REVERB_SCHEME" \
         --cache-from "type=registry,ref=$IMAGE:buildcache" \
         --cache-to   "type=registry,ref=$IMAGE:buildcache,mode=max" \
         --tag "$IMAGE:latest" \
@@ -121,6 +133,10 @@ publish:tag:
         --platform linux/amd64 \
         --build-arg VITE_APP_NAME="$VITE_APP_NAME" \
         --build-arg VITE_UPLOADS_URL="$VITE_UPLOADS_URL" \
+        --build-arg VITE_REVERB_APP_KEY="$VITE_REVERB_APP_KEY" \
+        --build-arg VITE_REVERB_HOST="$VITE_REVERB_HOST" \
+        --build-arg VITE_REVERB_PORT="$VITE_REVERB_PORT" \
+        --build-arg VITE_REVERB_SCHEME="$VITE_REVERB_SCHEME" \
         --cache-from "type=registry,ref=$IMAGE:buildcache" \
         --cache-to   "type=registry,ref=$IMAGE:buildcache,mode=max" \
         --tag "$IMAGE:$VERSION" \

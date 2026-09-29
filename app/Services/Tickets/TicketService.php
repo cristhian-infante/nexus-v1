@@ -7,6 +7,7 @@ use App\Enums\EstadoTicket;
 use App\Enums\GrupoTicket;
 use App\Enums\PreguntaCategoria;
 use App\Enums\PrioridadTicket;
+use App\Events\TicketActualizado;
 use App\Models\AplicacionInterna;
 use App\Models\Asignacion;
 use App\Models\ModuloSiga;
@@ -148,6 +149,7 @@ class TicketService
                 'cerrar' => $user->can('cerrar', $ticket),
                 'comentar' => $user->can('comentar', $ticket),
                 'notaInterna' => $user->can('gestionar', $ticket),
+                'verNotasInternas' => $verNotas,
                 'confirmar' => $user->can('confirmar', $ticket),
                 'reabrir' => $user->can('reabrir', $ticket),
             ],
@@ -214,7 +216,7 @@ class TicketService
 
         for ($intento = 1; ; $intento++) {
             try {
-                return DB::transaction(function () use ($datos, $user, $archivos, $categoria, $esSiga, $aplicacion) {
+                $ticket = DB::transaction(function () use ($datos, $user, $archivos, $categoria, $esSiga, $aplicacion) {
                     $ticket = Ticket::create([
                         'grupo' => $categoria->grupo,
                         'numero' => $this->siguienteNumero($categoria->grupo),
@@ -242,6 +244,11 @@ class TicketService
 
                     return $ticket;
                 });
+
+                // Fuera de la transacción: un intento que se revirtió no debe avisar nada
+                TicketActualizado::avisar($ticket, 'creado', $user);
+
+                return $ticket;
             } catch (UniqueConstraintViolationException $e) {
                 // Otro ticket del mismo grupo se llevó el número: se recalcula
                 if ($intento >= self::REINTENTOS_NUMERO) {
@@ -298,6 +305,8 @@ class TicketService
 
             $ticket->save();
 
+            TicketActualizado::avisar($ticket, 'gestionado', $user);
+
             return $ticket;
         });
     }
@@ -311,6 +320,8 @@ class TicketService
                 $this->cambiarEstado($ticket, EstadoTicket::EnProgreso, $user);
             }
             $ticket->save();
+
+            TicketActualizado::avisar($ticket, 'tomado', $user);
 
             return $ticket;
         });
@@ -343,6 +354,8 @@ class TicketService
 
             $ticket->touch();
 
+            TicketActualizado::avisar($ticket, $esInterno ? 'nota_interna' : 'comentado', $user);
+
             return $comentario;
         });
     }
@@ -353,6 +366,8 @@ class TicketService
         return DB::transaction(function () use ($ticket, $user) {
             $this->cambiarEstado($ticket, EstadoTicket::Cerrado, $user);
             $ticket->save();
+
+            TicketActualizado::avisar($ticket, 'confirmado', $user);
 
             return $ticket;
         });
@@ -371,6 +386,8 @@ class TicketService
                 'cuerpo' => '[Ticket reabierto] '.trim($motivo),
                 'es_interno' => false,
             ]);
+
+            TicketActualizado::avisar($ticket, 'reabierto', $user);
 
             return $ticket;
         });

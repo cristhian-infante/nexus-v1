@@ -57,7 +57,7 @@ class TicketController extends Controller
      * Los adjuntos viven en el disco privado: se sirven solo a quien puede ver el ticket, y los
      * de una nota interna solo a TI.
      */
-    public function descargarAdjunto(Ticket $ticket, TicketAdjunto $adjunto): StreamedResponse
+    public function descargarAdjunto(Request $request, Ticket $ticket, TicketAdjunto $adjunto): StreamedResponse
     {
         abort_unless($adjunto->ticket_id === $ticket->id, 404);
         Gate::authorize('view', $ticket);
@@ -68,9 +68,9 @@ class TicketController extends Controller
 
         abort_unless(Storage::disk(TicketAdjunto::DISCO)->exists($adjunto->ruta), 404);
 
-        $disposicion = str_starts_with((string) $adjunto->mime, 'image/') || $adjunto->mime === 'application/pdf'
-            ? 'inline'
-            : 'attachment';
+        // Imágenes y PDF se muestran (visor del ticket); ?descargar=1 fuerza la descarga
+        $seMuestra = str_starts_with((string) $adjunto->mime, 'image/') || $adjunto->mime === 'application/pdf';
+        $disposicion = $seMuestra && ! $request->boolean('descargar') ? 'inline' : 'attachment';
 
         return Storage::disk(TicketAdjunto::DISCO)->response($adjunto->ruta, $adjunto->nombre_original, [
             'Content-Type' => $adjunto->mime ?? 'application/octet-stream',

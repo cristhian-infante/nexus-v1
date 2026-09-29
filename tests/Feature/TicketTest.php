@@ -4,6 +4,7 @@ use App\Enums\EstadoTicket;
 use App\Enums\GrupoTicket;
 use App\Enums\PreguntaCategoria;
 use App\Enums\PrioridadTicket;
+use App\Events\TicketActualizado;
 use App\Models\AplicacionInterna;
 use App\Models\ModuloSiga;
 use App\Models\Persona;
@@ -14,6 +15,8 @@ use App\Models\TicketCategoria;
 use App\Models\User;
 use Database\Seeders\TicketsSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -141,7 +144,9 @@ test('los adjuntos se guardan en el disco privado y solo los descarga quien pued
         ->and($adjunto->nombre_original)->toBe('pantalla.png');
 
     $url = route('soporte.tickets.adjuntos.show', [$adjunto->ticket_id, $adjunto->id]);
-    $this->actingAs($this->empleado)->get($url)->assertOk();
+    // Se muestra en el visor del ticket; con ?descargar=1 se descarga
+    expect($this->actingAs($this->empleado)->get($url)->assertOk()->headers->get('Content-Disposition'))->toStartWith('inline')
+        ->and($this->actingAs($this->empleado)->get($url.'?descargar=1')->headers->get('Content-Disposition'))->toStartWith('attachment');
     $this->actingAs($this->tecnico)->get($url)->assertOk();
     $this->actingAs(tap(User::factory()->create())->givePermissionTo('soporte.tickets.crear'))->get($url)->assertForbidden();
 });
@@ -381,4 +386,85 @@ test('el seeder crea el rol Desarrollador y suma permisos sin quitar los que ya 
         ->and(Role::findByName('Desarrollador')->hasPermissionTo('soporte.tickets.atender'))->toBeTrue()
         ->and(TicketCategoria::count())->toBe(6)
         ->and(ModuloSiga::count())->toBe(11);
+});
+
+// =========================================================
+//  TIEMPO REAL
+// =========================================================
+
+test('cada cambio avisa por los canales del ticket, de TI y de quien reportó, sin enviar el contenido', function () {
+    Event::fake([TicketActualizado::class]);
+    $ticket = Ticket::factory()->asignadoA($this->tecnico)->create(['creador_id' => $this->empleado->id]);
+
+    $this->actingAs($this->tecnico)->post(route('soporte.tickets.comentar', $ticket), ['cuerpo' => 'Dato confidencial']);
+
+    Event::assertDispatched(TicketActualizado::class, function (TicketActualizado $evento) use ($ticket) {
+        $canales = array_map(fn ($c) => $c->name, $evento->broadcastOn());
+
+        return $evento->accion === 'comentado'
+            && $evento->actorId === $this->tecnico->id
+            && $canales === ["private-tickets.{$ticket->id}", 'private-soporte.tickets', "private-App.Models.User.{$this->empleado->id}"]
+            && ! str_contains(json_encode($evento->broadcastWith()), 'Dato confidencial');
+    });
+});
+
+test('una nota interna solo avisa a TI', function () {
+    Event::fake([TicketActualizado::class]);
+    $ticket = Ticket::factory()->asignadoA($this->tecnico)->create(['creador_id' => $this->empleado->id]);
+
+    $this->actingAs($this->tecnico)->post(route('soporte.tickets.comentar', $ticket), ['cuerpo' => 'Revisar', 'es_interno' => true]);
+
+    Event::assertDispatched(TicketActualizado::class, fn (TicketActualizado $evento) => $evento->accion === 'nota_interna'
+        && array_map(fn ($c) => $c->name, $evento->broadcastOn()) === ["private-tickets.{$ticket->id}.ti", 'private-soporte.tickets']);
+});
+
+test('crear, gestionar, tomar, confirmar y reabrir también avisan', function () {
+    Event::fake([TicketActualizado::class]);
+
+    $this->actingAs($this->empleado)->post(route('soporte.tickets.store'), datosTicket());
+    $ticket = Ticket::sole();
+    $this->actingAs($this->tecnico)->post(route('soporte.tickets.tomar', $ticket));
+    $this->actingAs($this->tecnico)->patch(route('soporte.tickets.update', $ticket), ['estado' => 'resuelto', 'solucion' => 'Listo.']);
+    $this->actingAs($this->empleado)->post(route('soporte.tickets.reabrir', $ticket), ['motivo' => 'Sigue fallando.']);
+
+    $acciones = Event::dispatched(TicketActualizado::class)->map(fn ($e) => $e[0]->accion)->all();
+    expect($acciones)->toBe(['creado', 'tomado', 'gestionado', 'reabierto']);
+});
+
+test('los canales privados de tickets respetan los permisos', function () {
+    $ticket = Ticket::factory()->create(['creador_id' => $this->empleado->id]);
+    $otro = tap(User::factory()->create())->givePermissionTo('soporte.tickets.crear');
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+    $autoriza = function (User $user, string $canal, array $parametros = []): bool {
+        $callback = Broadcast::driver()->getChannels()->get($canal);
+
+        return (bool) $callback($user, ...$parametros);
+    };
+
+    expect($autoriza($this->empleado, 'tickets.{ticket}', [$ticket]))->toBeTrue()
+        ->and($autoriza($otro, 'tickets.{ticket}', [$ticket]))->toBeFalse()
+        ->and($autoriza($this->empleado, 'tickets.{ticket}.ti', [$ticket]))->toBeFalse()
+        ->and($autoriza($this->tecnico, 'tickets.{ticket}.ti', [$ticket]))->toBeTrue()
+        ->and($autoriza($this->empleado, 'soporte.tickets'))->toBeFalse()
+        ->and($autoriza($this->tecnico, 'soporte.tickets'))->toBeTrue();
+});
+
+test('si Reverb no responde, comentar funciona igual y el error solo queda en el log', function () {
+    config([
+        'broadcasting.default' => 'reverb',
+        'broadcasting.connections.reverb.key' => 'llave',
+        'broadcasting.connections.reverb.secret' => 'secreto',
+        'broadcasting.connections.reverb.app_id' => '1',
+        // Puerto sin servidor: la conexión se rechaza de inmediato
+        'broadcasting.connections.reverb.options' => ['host' => '127.0.0.1', 'port' => 1, 'scheme' => 'http', 'useTLS' => false],
+    ]);
+    $ticket = Ticket::factory()->create(['creador_id' => $this->empleado->id]);
+
+    $this->actingAs($this->empleado)
+        ->post(route('soporte.tickets.comentar', $ticket), ['cuerpo' => 'Sigue igual.'])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($ticket->comentarios()->count())->toBe(1);
 });

@@ -52,6 +52,8 @@ services:
 
     # Servidor WebSocket (opcional). Actívalo si usas broadcasting en tiempo real:
     # en el .env pon BROADCAST_CONNECTION=reverb y define REVERB_APP_*.
+    # Lo usa la mesa de ayuda (tickets en vivo). El navegador entra por nginx (/app), asi que
+    # en el .env: REVERB_HOST=reverb, REVERB_PORT=8080, REVERB_SCHEME=http.
     reverb:
         image: nexus-erp:latest
         container_name: nexus-reverb

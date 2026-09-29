@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import type { TicketResumen, TicketsIndexProps } from './types';
 import { getColumns } from './components/Columns';
 import { TicketMobileCard } from './components/TicketMobileCard';
+import { IndicadorEnVivo, useBandejaEnVivo } from './components/tiempo-real';
 
 const renderCard = (t: TicketResumen) => <TicketMobileCard ticket={t} />;
 
@@ -49,6 +50,7 @@ export default function TicketsIndex({
 }: TicketsIndexProps) {
     const { can } = usePermissions();
     const columns = useMemo(() => getColumns(esTi), [esTi]);
+    const enVivo = useBandejaEnVivo(esTi);
 
     // La bandeja (vista) la eligen las tarjetas; el panel de filtros afina dentro de ella
     const filterFields: FilterConfig[] = [
@@ -149,6 +151,7 @@ export default function TicketsIndex({
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
+                        <IndicadorEnVivo conectado={enVivo} className="mr-2" />
                         {hayBandeja && (
                             <Button variant="ghost" size="sm" asChild>
                                 <Link href={tickets.index()}>Ver todos</Link>

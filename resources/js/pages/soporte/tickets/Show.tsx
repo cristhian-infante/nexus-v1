@@ -4,16 +4,10 @@ import { useState } from 'react';
 import {
     ArrowLeft,
     CircleCheckBig,
-    CircleDot,
-    FileText,
     Hand,
-    Lock,
     type LucideIcon,
-    MessageSquare,
     PencilLine,
     RotateCcw,
-    Send,
-    Signal,
     Sparkles,
     UserPlus,
 } from 'lucide-react';
@@ -36,8 +30,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { usePermissions } from '@/hooks/use-permissions';
 import { cn } from '@/lib/utils';
-import type { Adjunto, Comentario, Historial, TicketsShowProps } from './types';
-import { AdjuntosInput } from './components/AdjuntosInput';
+import type { TicketsShowProps } from './types';
 import {
     AvatarPersona,
     EstadoBadge,
@@ -46,209 +39,15 @@ import {
     IconoCategoria,
     PrioridadBadge,
     ProgresoTicket,
-    tamanoLegible,
 } from './components/badges';
+import { Conversacion } from './components/Conversacion';
+import { ListaAdjuntos } from './components/ListaAdjuntos';
 import { SelectCampo } from './components/SelectCampo';
+import { IndicadorEnVivo, useTicketEnVivo } from './components/tiempo-real';
 
 // =========================================================
 //  Piezas
 // =========================================================
-
-function ListaAdjuntos({
-    ticketId,
-    adjuntos,
-}: {
-    ticketId: number;
-    adjuntos: Adjunto[];
-}) {
-    if (adjuntos.length === 0) return null;
-
-    const imagenes = adjuntos.filter((a) => a.es_imagen);
-    const archivos = adjuntos.filter((a) => !a.es_imagen);
-    const url = (a: Adjunto) =>
-        tickets.adjuntos.show({ ticket: ticketId, adjunto: a.id }).url;
-
-    return (
-        <div className="mt-3 space-y-2">
-            {imagenes.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                    {imagenes.map((a) => (
-                        <a
-                            key={a.id}
-                            href={url(a)}
-                            target="_blank"
-                            rel="noreferrer"
-                            title={a.nombre}
-                            className="block overflow-hidden rounded-lg border bg-muted transition hover:ring-2 hover:ring-primary/30"
-                        >
-                            <img
-                                src={url(a)}
-                                alt={a.nombre}
-                                className="h-28 w-40 object-cover"
-                                loading="lazy"
-                            />
-                        </a>
-                    ))}
-                </div>
-            )}
-            {archivos.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                    {archivos.map((a) => (
-                        <a
-                            key={a.id}
-                            href={url(a)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex max-w-[18rem] items-center gap-2.5 rounded-lg border bg-background px-3 py-2 text-sm transition hover:border-primary/40 hover:bg-muted/40"
-                        >
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                                <FileText className="size-4" />
-                            </span>
-                            <span className="min-w-0">
-                                <span className="block truncate font-medium">
-                                    {a.nombre}
-                                </span>
-                                <span className="block text-xs text-muted-foreground">
-                                    {tamanoLegible(a.tamano)}
-                                </span>
-                            </span>
-                        </a>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-}
-
-/** Mensaje del hilo: el reporte original o un comentario. */
-function Mensaje({
-    autor,
-    subtitulo,
-    fecha,
-    cuerpo,
-    adjuntos,
-    ticketId,
-    interno,
-    deTi,
-}: {
-    autor: string | null;
-    subtitulo: string;
-    fecha: string;
-    cuerpo: string | null;
-    adjuntos: Adjunto[];
-    ticketId: number;
-    interno?: boolean;
-    deTi?: boolean;
-}) {
-    return (
-        <li className="relative flex gap-3">
-            <AvatarPersona
-                nombre={autor}
-                tono={interno ? 'interno' : deTi ? 'ti' : 'neutro'}
-                className="relative z-10 size-9 ring-4 ring-background"
-            />
-            <div
-                className={cn(
-                    'min-w-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-xs',
-                    interno && 'border-amber-300 dark:border-amber-900',
-                )}
-            >
-                <div
-                    className={cn(
-                        'flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b px-4 py-2 text-xs',
-                        interno
-                            ? 'bg-amber-50 dark:bg-amber-950/30'
-                            : 'bg-muted/30',
-                    )}
-                >
-                    <span className="text-sm font-semibold">{autor}</span>
-                    {deTi && !interno && (
-                        <span className="rounded bg-primary/10 px-1.5 py-px text-[10px] font-semibold tracking-wide text-primary uppercase">
-                            TI
-                        </span>
-                    )}
-                    <span className="text-muted-foreground">{subtitulo}</span>
-                    <Fecha iso={fecha} className="text-muted-foreground" />
-                    {interno && (
-                        <span className="ml-auto inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
-                            <Lock className="size-3" /> Nota interna · solo TI
-                        </span>
-                    )}
-                </div>
-                <div className="px-4 py-3">
-                    {cuerpo && (
-                        <p className="text-sm leading-relaxed whitespace-pre-line">
-                            {cuerpo}
-                        </p>
-                    )}
-                    <ListaAdjuntos ticketId={ticketId} adjuntos={adjuntos} />
-                </div>
-            </div>
-        </li>
-    );
-}
-
-const EVENTOS: Record<string, { icono: LucideIcon; clase: string }> = {
-    estado: { icono: CircleDot, clase: 'text-indigo-600 bg-indigo-500/10' },
-    prioridad: { icono: Signal, clase: 'text-orange-600 bg-orange-500/10' },
-    asignado: { icono: UserPlus, clase: 'text-sky-600 bg-sky-500/10' },
-    solucion: {
-        icono: CircleCheckBig,
-        clase: 'text-emerald-600 bg-emerald-500/10',
-    },
-};
-
-function describirCambio(h: Historial): React.ReactNode {
-    const fuerte = (texto: string | null) => (
-        <span className="font-medium text-foreground">{texto}</span>
-    );
-    switch (h.campo) {
-        case 'estado':
-            return <>cambió el estado a {fuerte(h.valor_nuevo)}</>;
-        case 'prioridad':
-            return (
-                <>
-                    cambió la prioridad de {fuerte(h.valor_anterior)} a{' '}
-                    {fuerte(h.valor_nuevo)}
-                </>
-            );
-        case 'asignado':
-            return h.valor_nuevo ? (
-                <>asignó el ticket a {fuerte(h.valor_nuevo)}</>
-            ) : (
-                <>quitó la asignación</>
-            );
-        case 'solucion':
-            return h.valor_nuevo === 'Registrada'
-                ? 'registró la solución'
-                : 'actualizó la solución';
-        default:
-            return `cambió ${h.campo}`;
-    }
-}
-
-function Evento({ evento }: { evento: Historial }) {
-    const { icono: Icono, clase } = EVENTOS[evento.campo] ?? EVENTOS.estado;
-
-    return (
-        <li className="relative flex items-center gap-3 py-0.5 pl-1.5">
-            <span
-                className={cn(
-                    'relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full ring-4 ring-background',
-                    clase,
-                )}
-            >
-                <Icono className="size-3.5" />
-            </span>
-            <p className="text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">
-                    {evento.usuario}
-                </span>{' '}
-                {describirCambio(evento)} · <Fecha iso={evento.created_at} />
-            </p>
-        </li>
-    );
-}
 
 function Fila({
     etiqueta,
@@ -339,10 +138,6 @@ function Persona({
 //  Página
 // =========================================================
 
-type ItemHilo =
-    | { tipo: 'comentario'; fecha: string; comentario: Comentario }
-    | { tipo: 'evento'; fecha: string; evento: Historial };
-
 export default function TicketsShow({
     ticket,
     comentarios,
@@ -354,10 +149,9 @@ export default function TicketsShow({
     limitesAdjuntos,
 }: TicketsShowProps) {
     const { can } = usePermissions();
+    const enVivo = useTicketEnVivo(ticket.id, puede.verNotasInternas);
     const [reabrirOpen, setReabrirOpen] = useState(false);
     const [estadoElegido, setEstadoElegido] = useState<string>(ticket.estado);
-    // Se remonta el formulario de respuesta tras enviarlo para vaciar texto y adjuntos
-    const [claveComentario, setClaveComentario] = useState(0);
 
     // El técnico llega hasta "Resuelto"; cerrar es de quien reportó (o de quien reparte)
     const opcionesEstado = estados.filter(
@@ -370,22 +164,6 @@ export default function TicketsShow({
         estadoElegido === 'resuelto' ||
         estadoElegido === 'cerrado' ||
         !!ticket.solucion;
-
-    // Hilo único: comentarios y cambios, en orden. El "creado" ya lo cuenta el mensaje original.
-    const hilo: ItemHilo[] = [
-        ...comentarios.map((c) => ({
-            tipo: 'comentario' as const,
-            fecha: c.created_at,
-            comentario: c,
-        })),
-        ...historial
-            .filter((h) => h.campo !== 'creado')
-            .map((h) => ({
-                tipo: 'evento' as const,
-                fecha: h.created_at,
-                evento: h,
-            })),
-    ].sort((a, b) => a.fecha.localeCompare(b.fecha));
 
     return (
         <>
@@ -440,6 +218,10 @@ export default function TicketsShow({
                                     </span>{' '}
                                     · <Fecha iso={ticket.created_at} />
                                     {ticket.sede && <> · {ticket.sede}</>}
+                                    <IndicadorEnVivo
+                                        conectado={enVivo}
+                                        className="ml-3 align-middle"
+                                    />
                                 </p>
                             </div>
                             {puede.tomar && (
@@ -549,75 +331,42 @@ export default function TicketsShow({
                             </div>
                         )}
 
-                        <section>
-                            <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                                <MessageSquare className="size-4 text-primary" />
-                                Actividad
-                            </h2>
-
-                            {/* La línea vertical une avatares y eventos */}
-                            <ol className="relative space-y-4 before:absolute before:top-2 before:bottom-2 before:left-[17px] before:w-px before:bg-border">
-                                <Mensaje
-                                    autor={ticket.creador}
-                                    subtitulo="reportó el problema"
-                                    fecha={ticket.created_at}
-                                    cuerpo={ticket.descripcion}
-                                    adjuntos={ticket.adjuntos}
-                                    ticketId={ticket.id}
+                        {/* Reporte original */}
+                        <Card className="gap-0 overflow-hidden py-0 shadow-xs">
+                            <div className="flex items-center gap-3 border-b bg-muted/30 px-4 py-2.5">
+                                <AvatarPersona
+                                    nombre={ticket.creador}
+                                    className="size-7"
                                 />
-                                {hilo.map((item) =>
-                                    item.tipo === 'comentario' ? (
-                                        <Mensaje
-                                            key={`c-${item.comentario.id}`}
-                                            autor={item.comentario.autor}
-                                            subtitulo="comentó"
-                                            fecha={item.comentario.created_at}
-                                            cuerpo={item.comentario.cuerpo}
-                                            adjuntos={item.comentario.adjuntos}
-                                            ticketId={ticket.id}
-                                            interno={item.comentario.es_interno}
-                                            deTi={
-                                                !item.comentario
-                                                    .es_de_quien_reporto
-                                            }
-                                        />
-                                    ) : (
-                                        <Evento
-                                            key={`e-${item.evento.id}`}
-                                            evento={item.evento}
-                                        />
-                                    ),
-                                )}
-                            </ol>
-                        </section>
-
-                        {puede.comentar ? (
-                            <Form
-                                key={claveComentario}
-                                {...tickets.comentar.form(ticket.id)}
-                                options={{ preserveScroll: true }}
-                                onSuccess={() =>
-                                    setClaveComentario((k) => k + 1)
-                                }
-                            >
-                                {({ errors, processing }) => (
-                                    <Respuesta
-                                        errores={errors}
-                                        procesando={processing}
-                                        notaInterna={puede.notaInterna}
-                                        limites={limitesAdjuntos}
-                                    />
-                                )}
-                            </Form>
-                        ) : (
-                            ticket.estado !== 'cerrado' &&
-                            !puede.confirmar && (
-                                <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
-                                    Solo quien reportó y quien atiende el ticket
-                                    pueden responder.
+                                <p className="min-w-0 text-xs text-muted-foreground">
+                                    <span className="text-sm font-semibold text-foreground">
+                                        {ticket.creador}
+                                    </span>{' '}
+                                    describió el problema ·{' '}
+                                    <Fecha iso={ticket.created_at} />
                                 </p>
-                            )
-                        )}
+                            </div>
+                            <CardContent className="space-y-3 px-4 py-3">
+                                <p className="text-sm leading-relaxed whitespace-pre-line">
+                                    {ticket.descripcion}
+                                </p>
+                                <ListaAdjuntos
+                                    ticketId={ticket.id}
+                                    adjuntos={ticket.adjuntos}
+                                />
+                            </CardContent>
+                        </Card>
+
+                        <Conversacion
+                            ticketId={ticket.id}
+                            estado={ticket.estado}
+                            comentarios={comentarios}
+                            historial={historial}
+                            puedeComentar={puede.comentar}
+                            puedeNotaInterna={puede.notaInterna}
+                            esperaConfirmacion={puede.confirmar}
+                            limites={limitesAdjuntos}
+                        />
                     </div>
 
                     {/* Panel lateral */}
@@ -625,6 +374,8 @@ export default function TicketsShow({
                         {puede.gestionar && (
                             <Panel titulo="Gestión" icono={PencilLine}>
                                 <Form
+                                    // Si otra persona cambia el ticket, se remonta con los valores nuevos
+                                    key={`${ticket.estado}-${ticket.prioridad}-${ticket.asignado_id ?? ''}`}
                                     {...tickets.update.form(ticket.id)}
                                     options={{ preserveScroll: true }}
                                     className="space-y-3 py-1"
@@ -881,106 +632,6 @@ export default function TicketsShow({
                 </DialogContent>
             </Dialog>
         </>
-    );
-}
-
-/** Caja de respuesta, con pestaña de nota interna para quien atiende. */
-function Respuesta({
-    errores,
-    procesando,
-    notaInterna,
-    limites,
-}: {
-    errores: Record<string, string | undefined>;
-    procesando: boolean;
-    notaInterna: boolean;
-    limites: TicketsShowProps['limitesAdjuntos'];
-}) {
-    const [esInterno, setEsInterno] = useState(false);
-
-    const pestana = (interno: boolean, etiqueta: string, Icono: LucideIcon) => (
-        <button
-            type="button"
-            onClick={() => setEsInterno(interno)}
-            className={cn(
-                '-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition',
-                esInterno === interno
-                    ? interno
-                        ? 'border-amber-500 text-amber-700 dark:text-amber-400'
-                        : 'border-primary text-foreground'
-                    : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
-        >
-            <Icono className="size-3.5" />
-            {etiqueta}
-        </button>
-    );
-
-    return (
-        <div
-            className={cn(
-                'overflow-hidden rounded-xl border bg-card shadow-xs transition',
-                esInterno
-                    ? 'border-amber-300 dark:border-amber-900'
-                    : 'focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10',
-            )}
-        >
-            <input
-                type="hidden"
-                name="es_interno"
-                value={esInterno ? '1' : '0'}
-            />
-            <div
-                className={cn(
-                    'flex border-b px-2',
-                    esInterno
-                        ? 'bg-amber-50 dark:bg-amber-950/30'
-                        : 'bg-muted/30',
-                )}
-            >
-                {pestana(false, 'Responder', MessageSquare)}
-                {notaInterna && pestana(true, 'Nota interna', Lock)}
-            </div>
-            <Textarea
-                name="cuerpo"
-                rows={4}
-                maxLength={10000}
-                placeholder={
-                    esInterno
-                        ? 'Solo lo verá el equipo de TI, nunca quien reportó.'
-                        : 'Escribe tu respuesta…'
-                }
-                className="resize-y rounded-none border-0 px-4 py-3 shadow-none focus-visible:ring-0"
-            />
-            <div className="space-y-2 border-t bg-muted/20 px-3 py-2">
-                <InputError message={errores.cuerpo} />
-                <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                        <AdjuntosInput
-                            limites={limites}
-                            errores={errores}
-                            compacto
-                        />
-                    </div>
-                    <Button
-                        type="submit"
-                        size="sm"
-                        disabled={procesando}
-                        className={cn(
-                            esInterno &&
-                                'bg-amber-600 text-white hover:bg-amber-700',
-                        )}
-                    >
-                        {procesando ? (
-                            <Spinner />
-                        ) : (
-                            <Send className="mr-1.5 h-3.5 w-3.5" />
-                        )}
-                        {esInterno ? 'Guardar nota' : 'Enviar'}
-                    </Button>
-                </div>
-            </div>
-        </div>
     );
 }
 

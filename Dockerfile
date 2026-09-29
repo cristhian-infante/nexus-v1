@@ -62,6 +62,13 @@ RUN apk add --no-cache nodejs npm
 ARG VITE_APP_NAME=Nexus
 ARG VITE_UPLOADS_URL=/uploads
 ENV VITE_APP_NAME=${VITE_APP_NAME}     VITE_UPLOADS_URL=${VITE_UPLOADS_URL}
+# Tiempo real (Reverb) visto desde el navegador: dominio publico y 443. Sin la llave, las
+# pantallas no se conectan y se actualizan consultando cada 30 s.
+ARG VITE_REVERB_APP_KEY=
+ARG VITE_REVERB_HOST=
+ARG VITE_REVERB_PORT=443
+ARG VITE_REVERB_SCHEME=https
+ENV VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY}     VITE_REVERB_HOST=${VITE_REVERB_HOST}     VITE_REVERB_PORT=${VITE_REVERB_PORT}     VITE_REVERB_SCHEME=${VITE_REVERB_SCHEME}
 
 COPY --from=vendor /var/www/html/vendor ./vendor
 COPY . .
