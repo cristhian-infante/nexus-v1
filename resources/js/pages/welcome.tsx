@@ -9,7 +9,7 @@ const BODY_FONT = "'Source Sans 3', ui-sans-serif, system-ui, sans-serif";
 const CONTACT = {
     phone: '+511 716 6601',
     phoneHref: 'tel:+5117166601',
-    email: 'soporte@oceano.pe',
+    email: 'equipoti.infra@osf.pe',
 };
 
 const companies = [
