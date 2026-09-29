@@ -69,9 +69,15 @@ class EntraLoginService
         }
 
         if ($user) {
-            if ($user->entra_object_id === null) {
-                $user->forceFill(['entra_object_id' => $cuenta->objectId])->save();
+            $user->forceFill(['entra_object_id' => $cuenta->objectId]);
+
+            // Solo Microsoft: la contraseña local (p. ej. la genérica del Excel) deja de servir.
+            // Las cuentas de emergencia la conservan para cuando Microsoft no esté disponible.
+            if (! $this->esCuentaDeEmergencia($user)) {
+                $user->forceFill(['password' => null, 'must_change_password' => false]);
             }
+
+            $user->save();
 
             return $user;
         }
@@ -169,7 +175,7 @@ class EntraLoginService
      */
     private function aplicarRoles(User $user, CuentaEntra $cuenta): void
     {
-        if (in_array(strtolower($user->email), config('entra.cuentas_emergencia'), true)) {
+        if ($this->esCuentaDeEmergencia($user)) {
             return;
         }
 
@@ -183,6 +189,11 @@ class EntraLoginService
         if ($user->roles()->doesntExist() && Role::where('name', $porDefecto)->exists()) {
             $user->assignRole($porDefecto);
         }
+    }
+
+    private function esCuentaDeEmergencia(User $user): bool
+    {
+        return in_array(strtolower($user->email), config('entra.cuentas_emergencia'), true);
     }
 
     /**

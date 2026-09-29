@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::redirect
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:26
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:29
  * @route '/auth/microsoft/redirect'
  */
 export const redirect = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ redirect.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::redirect
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:26
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:29
  * @route '/auth/microsoft/redirect'
  */
 redirect.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ redirect.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::redirect
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:26
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:29
  * @route '/auth/microsoft/redirect'
  */
 redirect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ redirect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::redirect
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:26
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:29
  * @route '/auth/microsoft/redirect'
  */
 redirect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ redirect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::redirect
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:26
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:29
  * @route '/auth/microsoft/redirect'
  */
     const redirectForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ redirect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::redirect
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:26
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:29
  * @route '/auth/microsoft/redirect'
  */
         redirectForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ redirect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::redirect
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:26
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:29
  * @route '/auth/microsoft/redirect'
  */
         redirectForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ redirect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     redirect.form = redirectForm
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::callback
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:36
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:39
  * @route '/auth/microsoft/callback'
  */
 export const callback = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ callback.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::callback
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:36
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:39
  * @route '/auth/microsoft/callback'
  */
 callback.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ callback.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::callback
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:36
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:39
  * @route '/auth/microsoft/callback'
  */
 callback.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ callback.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::callback
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:36
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:39
  * @route '/auth/microsoft/callback'
  */
 callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::callback
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:36
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:39
  * @route '/auth/microsoft/callback'
  */
     const callbackForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::callback
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:36
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:39
  * @route '/auth/microsoft/callback'
  */
         callbackForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Auth\MicrosoftLoginController::callback
- * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:36
+ * @see app/Http/Controllers/Auth/MicrosoftLoginController.php:39
  * @route '/auth/microsoft/callback'
  */
         callbackForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

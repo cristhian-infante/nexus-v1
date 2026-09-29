@@ -94,6 +94,27 @@ test('un usuario existente se vincula por correo y conserva sus roles', function
         ->and($user->fresh()->getRoleNames()->all())->toBe(['Jefe TI']);
 });
 
+test('al vincular un usuario del Excel se elimina su contraseña local y no se le pide cambiarla', function () {
+    $user = User::factory()->create(['email' => 'cristhian.infante@osf.pe', 'must_change_password' => true]);
+
+    iniciarSesionConMicrosoft()->assertRedirect(route('dashboard'));
+
+    expect($user->fresh()->password)->toBeNull()
+        ->and($user->fresh()->must_change_password)->toBeFalse();
+    $this->get(route('dashboard'))->assertOk();
+});
+
+test('una cuenta de emergencia conserva su contraseña y no se le exige cambiarla si entra con Microsoft', function () {
+    $admin = User::factory()->create(['email' => 'admin@osf.pe', 'must_change_password' => true]);
+    $contrasena = $admin->password;
+
+    iniciarSesionConMicrosoft(['id' => 'oid-admin', 'mail' => 'admin@osf.pe', 'userPrincipalName' => 'admin@osf.pe']);
+
+    expect($admin->fresh()->password)->toBe($contrasena)
+        ->and($admin->fresh()->must_change_password)->toBeTrue();
+    $this->get(route('dashboard'))->assertOk();
+});
+
 test('los ingresos siguientes encuentran al usuario por Object ID aunque cambie el correo', function () {
     iniciarSesionConMicrosoft();
     auth()->logout();

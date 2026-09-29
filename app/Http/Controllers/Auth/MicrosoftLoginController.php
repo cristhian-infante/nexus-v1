@@ -16,6 +16,9 @@ use Throwable;
 
 class MicrosoftLoginController extends Controller
 {
+    /** Clave de sesión que indica que el usuario entró con Microsoft. */
+    public const SESION_MICROSOFT = 'autenticado_con_microsoft';
+
     public function __construct(
         private readonly EntraLoginService $entra,
     ) {}
@@ -48,7 +51,11 @@ class MicrosoftLoginController extends Controller
             $cuenta = CuentaEntra::desdeSocialite(Socialite::driver('microsoft')->user());
         } catch (Throwable $e) {
             // State inválido (sesión expirada), código ya usado o Microsoft no disponible
-            Log::warning('Login Microsoft: no se pudo obtener la cuenta', ['error' => $e->getMessage()]);
+            // InvalidStateException llega sin mensaje: se registra la clase para poder diagnosticar
+            Log::warning('Login Microsoft: no se pudo obtener la cuenta', [
+                'tipo' => $e::class,
+                'error' => $e->getMessage(),
+            ]);
 
             return $this->volverAlLogin('No se pudo validar tu cuenta de Microsoft. Inténtalo de nuevo.');
         }
@@ -61,6 +68,8 @@ class MicrosoftLoginController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        // EnsurePasswordChanged no exige cambiar la contraseña local en sesiones de Microsoft
+        $request->session()->put(self::SESION_MICROSOFT, true);
 
         return redirect()->intended(route('dashboard'));
     }
