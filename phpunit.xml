@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Los tests de login con Microsoft lo encienden por su cuenta; el resto usa contraseña -->
+        <env name="ENTRA_LOGIN_HABILITADO" value="false"/>
+        <env name="ENTRA_SINCRONIZAR_ROLES" value="false"/>
     </php>
 </phpunit>

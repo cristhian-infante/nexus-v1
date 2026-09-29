@@ -21,6 +21,7 @@ use App\Http\Controllers\Seguridad\RoleController;
 use App\Http\Controllers\Seguridad\UsuariosController;
 use App\Http\Controllers\Software\LicenciaController;
 use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\Tickets\TicketController;
 use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
 
@@ -254,6 +255,27 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::patch('{software}/cambiar-estado', 'toggleStatus')->name('cambiar-estado');
             Route::patch('{software}/restaurar', 'restore')->name('restaurar')->withTrashed();
             Route::delete('{software}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
+        });
+
+    // ============================================
+    // MESA DE AYUDA - TICKETS
+    // Los permisos dependen del ticket: se validan en TicketPolicy
+    // ============================================
+    Route::prefix('soporte/tickets')
+        ->name('soporte.tickets.')
+        ->where(['ticket' => '[0-9]+', 'adjunto' => '[0-9]+'])
+        ->controller(TicketController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('nuevo', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('{ticket}', 'show')->name('show');
+            Route::patch('{ticket}', 'update')->name('update');
+            Route::post('{ticket}/tomar', 'tomar')->name('tomar');
+            Route::post('{ticket}/comentarios', 'comentar')->name('comentar');
+            Route::post('{ticket}/confirmar', 'confirmar')->name('confirmar');
+            Route::post('{ticket}/reabrir', 'reabrir')->name('reabrir');
+            Route::get('{ticket}/adjuntos/{adjunto}', 'descargarAdjunto')->name('adjuntos.show');
         });
 
 });

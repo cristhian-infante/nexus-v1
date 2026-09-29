@@ -1,5 +1,21 @@
 import { Link } from '@inertiajs/react';
-import { AppWindowMac, Box, CheckCircle2, Database, FileCheck, LayoutGrid, Package, PenTool, Shield, ShieldCheck, ShoppingCart, Square, Tag, User } from 'lucide-react';
+import {
+    AppWindowMac,
+    Box,
+    CheckCircle2,
+    Database,
+    FileCheck,
+    Headset,
+    LayoutGrid,
+    Package,
+    PenTool,
+    Shield,
+    ShieldCheck,
+    ShoppingCart,
+    Square,
+    Tag,
+    User,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -19,6 +35,7 @@ import seguridad from '@/routes/seguridad';
 import operaciones from '@/routes/operaciones';
 import software from '@/routes/software';
 import licencias from '@/routes/licencias';
+import tickets from '@/routes/soporte/tickets';
 
 const mainNavGroup: NavGroup[] = [
     {
@@ -29,6 +46,17 @@ const mainNavGroup: NavGroup[] = [
                 href: dashboard(),
                 icon: LayoutGrid,
                 permission: '',
+            },
+        ],
+    },
+    {
+        title: 'Mesa de ayuda',
+        items: [
+            {
+                title: 'Tickets',
+                href: tickets.index(),
+                icon: Headset,
+                permission: 'soporte.tickets.crear',
             },
         ],
     },
@@ -66,7 +94,7 @@ const mainNavGroup: NavGroup[] = [
                         href: licencias.index(),
                         permission: 'inventario.licencias.ver',
                     },
-                ]
+                ],
             },
             {
                 title: 'Actas',
@@ -153,8 +181,6 @@ const mainNavGroup: NavGroup[] = [
         ],
     },
 ];
-
-
 
 export function AppSidebar() {
     return (
