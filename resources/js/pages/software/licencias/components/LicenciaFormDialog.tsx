@@ -26,6 +26,7 @@ const valoresIniciales = (l: Licencia | null) => ({
     cantidad_puestos: l?.cantidad_puestos ? String(l.cantidad_puestos) : '1',
     proveedor: l?.proveedor ?? '',
     numero_documento: l?.numero_documento ?? '',
+    documento_url: l?.documento_url ?? '',
     costo: l?.costo ?? '',
     moneda: l?.moneda ?? 'PEN',
     fecha_adquisicion: l?.fecha_adquisicion ?? '',
@@ -156,6 +157,22 @@ export default function LicenciaFormDialog({ open, onOpenChange, licencia = null
                             'N° factura / orden',
                             <Input id="numero_documento" value={data.numero_documento} onChange={(e) => setData('numero_documento', e.target.value)} />,
                         )}
+                        <div className="sm:col-span-2">
+                            {campo(
+                                'documento_url',
+                                'Enlace al archivo de la factura / orden',
+                                <Input
+                                    id="documento_url"
+                                    type="url"
+                                    inputMode="url"
+                                    value={data.documento_url}
+                                    onChange={(e) => setData('documento_url', e.target.value.trim())}
+                                    placeholder="https://oceanoseafood.sharepoint.com/..."
+                                />,
+                                false,
+                                'Pega el enlace de SharePoint, OneDrive, Drive o del PDF. Se previsualiza en “Ver detalles”.',
+                            )}
+                        </div>
 
                         {campo(
                             'costo',

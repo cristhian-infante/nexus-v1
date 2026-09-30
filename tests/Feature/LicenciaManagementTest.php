@@ -63,6 +63,37 @@ test('registrar una licencia guarda la clave cifrada', function () {
         ->and(DB::table('licencias')->value('clave'))->not->toContain('ABCDE-12345');
 });
 
+test('la licencia guarda el enlace al archivo de la factura y lo envía al listado', function () {
+    $enlace = 'https://oceanoseafood.sharepoint.com/:b:/s/TI/EQabc123?e=xyz';
+
+    $this->actingAs($this->admin)
+        ->post(route('licencias.store'), [
+            'software_id' => $this->software->id,
+            'tipo_licencia' => 'perpetua',
+            'cantidad_puestos' => 1,
+            'numero_documento' => 'F001-2345',
+            'documento_url' => $enlace,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(Licencia::sole()->documento_url)->toBe($enlace);
+
+    $this->actingAs($this->admin)
+        ->get(route('licencias.index'))
+        ->assertInertia(fn ($page) => $page->where('licencias.data.0.documento_url', $enlace));
+});
+
+test('el enlace al archivo debe ser una URL http o https', function (string $enlace) {
+    $this->actingAs($this->admin)
+        ->post(route('licencias.store'), [
+            'software_id' => $this->software->id,
+            'tipo_licencia' => 'perpetua',
+            'cantidad_puestos' => 1,
+            'documento_url' => $enlace,
+        ])
+        ->assertSessionHasErrors('documento_url');
+})->with(['javascript:alert(1)', 'factura.pdf', 'ftp://servidor/factura.pdf']);
+
 test('una suscripción sin fecha de vencimiento es rechazada', function () {
     $this->actingAs($this->admin)
         ->post(route('licencias.store'), [

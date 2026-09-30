@@ -12,6 +12,7 @@ export interface Licencia {
     cantidad_puestos: number;
     proveedor: string | null;
     numero_documento: string | null;
+    documento_url: string | null;
     costo: string | null;
     moneda: 'PEN' | 'USD' | null;
     fecha_adquisicion: string | null;

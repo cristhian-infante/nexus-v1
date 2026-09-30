@@ -1,12 +1,12 @@
 // resources/js/pages/software/licencias/components/Columns.tsx
 import type { ColumnDef } from '@tanstack/react-table';
 import { Badge } from '@/components/ui/badge';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, Paperclip } from 'lucide-react';
 import type { Licencia, Opcion } from '../types';
 import Actions from './Actions';
 import { formatFecha, PuestosUso, textoVencimiento, VigenciaBadge } from './vigencia';
 
-const formatCosto = (l: Licencia) =>
+export const formatCosto = (l: Licencia) =>
     l.costo ? new Intl.NumberFormat('es-PE', { style: 'currency', currency: l.moneda ?? 'PEN' }).format(Number(l.costo)) : null;
 
 export const nombreSoftware = (l: Licencia) => l.software?.nombre_mostrar || [l.software?.nombre, l.software?.version].filter(Boolean).join(' ') || '-';
@@ -57,8 +57,9 @@ export const getColumns = (tiposLicencia: Opcion[]): ColumnDef<Licencia>[] => {
             cell: ({ row }) => (
                 <div className="max-w-[12rem] text-xs">
                     <div className="truncate font-medium">{row.original.proveedor ?? 'Sin proveedor'}</div>
-                    <div className="truncate text-muted-foreground">
-                        {[row.original.numero_documento, formatCosto(row.original)].filter(Boolean).join(' · ') || '-'}
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                        {row.original.documento_url && <Paperclip className="size-3 shrink-0" aria-label="Tiene archivo adjunto" />}
+                        <span className="truncate">{[row.original.numero_documento, formatCosto(row.original)].filter(Boolean).join(' · ') || '-'}</span>
                     </div>
                 </div>
             ),
