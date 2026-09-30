@@ -7,6 +7,7 @@ import {
     FileCheck,
     Headset,
     ClipboardList,
+    ChartColumn,
     Settings2,
     LayoutGrid,
     Package,
@@ -40,6 +41,7 @@ import licencias from '@/routes/licencias';
 import tickets from '@/routes/soporte/tickets';
 import soporteCatalogos from '@/routes/soporte/catalogos';
 import solicitudesRutas from '@/routes/soporte/solicitudes';
+import reportesSoporte from '@/routes/soporte/reportes';
 
 const mainNavGroup: NavGroup[] = [
     {
@@ -67,6 +69,12 @@ const mainNavGroup: NavGroup[] = [
                 href: solicitudesRutas.index(),
                 icon: ClipboardList,
                 permission: 'soporte.solicitudes.crear',
+            },
+            {
+                title: 'Reportes',
+                href: reportesSoporte.index(),
+                icon: ChartColumn,
+                permission: 'soporte.reportes.ver',
             },
             {
                 title: 'Catálogos de soporte',

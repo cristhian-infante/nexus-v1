@@ -33,6 +33,7 @@ class TicketsSeeder extends Seeder
         'soporte.solicitudes.ver-todas',  // bandeja de TI de solicitudes
         'soporte.solicitudes.atender',    // tomar, atender y completar solicitudes aprobadas
         'soporte.solicitudes.configurar', // áreas y sus aprobadores (jefe y gerente)
+        'soporte.reportes.ver',           // reportes de la mesa de ayuda y exportación a Excel
     ];
 
     /** Lo que recibe todo el personal de TI que atiende. */
@@ -48,6 +49,7 @@ class TicketsSeeder extends Seeder
         'Gerente TI' => [
             'soporte.tickets.crear', 'soporte.tickets.ver-todos', 'soporte.tickets.repartir', 'soporte.catalogos.gestionar',
             'soporte.solicitudes.crear', 'soporte.solicitudes.ver-todas', 'soporte.solicitudes.configurar',
+            'soporte.reportes.ver',
         ],
         'Jefe TI' => self::PERMISOS,
         'Coordinador Infraestructura' => self::PERMISOS,

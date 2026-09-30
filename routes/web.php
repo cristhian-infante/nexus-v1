@@ -24,6 +24,7 @@ use App\Http\Controllers\Software\SoftwareController;
 use App\Http\Controllers\Solicitudes\AreaController;
 use App\Http\Controllers\Solicitudes\SolicitudController;
 use App\Http\Controllers\Tickets\CatalogoController;
+use App\Http\Controllers\Tickets\ReporteController;
 use App\Http\Controllers\Tickets\TicketController;
 use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
@@ -316,6 +317,10 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
                 Route::delete('{solicitud}/asignaciones/{asignacion}', 'desvincularAsignacion')->name('asignaciones.desvincular');
             });
         });
+
+    // Reportes de la mesa de ayuda (permiso soporte.reportes.ver en el controlador)
+    Route::get('soporte/reportes', [ReporteController::class, 'index'])->name('soporte.reportes.index');
+    Route::get('soporte/reportes/excel', [ReporteController::class, 'exportar'])->name('soporte.reportes.excel');
 
     // Catálogos de la mesa de ayuda (permiso soporte.catalogos.gestionar en el controlador)
     Route::prefix('soporte/catalogos')
