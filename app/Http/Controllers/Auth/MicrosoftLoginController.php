@@ -48,7 +48,8 @@ class MicrosoftLoginController extends Controller
         }
 
         try {
-            $cuenta = CuentaEntra::desdeSocialite(Socialite::driver('microsoft')->user());
+            $cuentaMicrosoft = Socialite::driver('microsoft')->user();
+            $cuenta = CuentaEntra::desdeSocialite($cuentaMicrosoft);
         } catch (Throwable $e) {
             // State inválido (sesión expirada), código ya usado o Microsoft no disponible
             // InvalidStateException llega sin mensaje: se registra la clase para poder diagnosticar
@@ -65,6 +66,9 @@ class MicrosoftLoginController extends Controller
         } catch (CuentaEntraRechazada $e) {
             return $this->volverAlLogin($e->getMessage());
         }
+
+        // Jefe inmediato del AD, para las solicitudes "para mí" (no bloquea el ingreso si falla)
+        $this->entra->sincronizarJefe($user, $cuentaMicrosoft->token ?? null);
 
         Auth::login($user);
         $request->session()->regenerate();

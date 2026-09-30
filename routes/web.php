@@ -12,8 +12,8 @@ use App\Http\Controllers\Inventario\FabricanteController;
 use App\Http\Controllers\Inventario\FirmaUsuarioController;
 use App\Http\Controllers\Inventario\ModeloController;
 use App\Http\Controllers\Inventario\TipoActivoController;
+use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\Operaciones\CompraController;
-use App\Http\Controllers\Operaciones\SolicitudController;
 use App\Http\Controllers\Operaciones\TipoCambioController;
 use App\Http\Controllers\Operaciones\VacacionesController;
 use App\Http\Controllers\Organizacion\PersonaController;
@@ -21,7 +21,10 @@ use App\Http\Controllers\Seguridad\RoleController;
 use App\Http\Controllers\Seguridad\UsuariosController;
 use App\Http\Controllers\Software\LicenciaController;
 use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\Solicitudes\AreaController;
+use App\Http\Controllers\Solicitudes\SolicitudController;
 use App\Http\Controllers\Tickets\CatalogoController;
+use App\Http\Controllers\Tickets\ReporteController;
 use App\Http\Controllers\Tickets\TicketController;
 use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +54,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ============================================================
 Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Campana de notificaciones (cabecera)
+    Route::prefix('notificaciones')->name('notificaciones.')->controller(NotificacionController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('leer-todas', 'marcarTodas')->name('leer-todas');
+        Route::post('{notificacion}/leer', 'marcarLeida')->name('leer')->whereUuid('notificacion');
+    });
     Route::get('dashboard/equipos/{equipo}', [DashboardController::class, 'showEquipo'])->name('dashboard.equipos.show');
 
     Route::prefix('seguridad')->name('seguridad.')->group(function () {
@@ -198,7 +208,6 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         // ============================================
         // SOLICITUDES
         // ============================================
-        Route::resource('solicitudes', SolicitudController::class)->names('solicitudes');
         // ============================================
         // VACACIONES
         // ============================================
@@ -234,6 +243,10 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::delete('{licencia}', 'destroy')->name('destroy');
             Route::patch('{licencia}/cambiar-estado', 'toggleStatus')->name('cambiar-estado');
             Route::get('{licencia}/clave', 'revelarClave')->name('clave');
+            Route::get('{licencia}/equipos', 'equipos')->name('equipos');
+            Route::get('{licencia}/equipos/candidatos', 'candidatos')->name('equipos.candidatos');
+            Route::post('{licencia}/equipos', 'asignarEquipos')->name('equipos.asignar');
+            Route::delete('{licencia}/equipos/{equipo}', 'liberarEquipo')->name('equipos.liberar');
             Route::patch('{licencia}/restaurar', 'restore')->name('restaurar')->withTrashed();
             Route::delete('{licencia}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
         });
@@ -281,10 +294,43 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::get('{ticket}/adjuntos/{adjunto}', 'descargarAdjunto')->name('adjuntos.show');
         });
 
+    // ============================================
+    // MESA DE AYUDA - SOLICITUDES DE ACCESOS Y EQUIPOS
+    // Los permisos dependen de la solicitud: se validan en SolicitudPolicy
+    // ============================================
+    Route::prefix('soporte/solicitudes')
+        ->name('soporte.solicitudes.')
+        ->where(['solicitud' => '[0-9]+', 'asignacion' => '[0-9]+', 'area' => '[0-9]+'])
+        ->group(function () {
+            Route::get('areas', [AreaController::class, 'index'])->name('areas.index');
+            Route::post('areas', [AreaController::class, 'store'])->name('areas.store');
+            Route::post('areas/sincronizar-ad', [AreaController::class, 'sincronizarAd'])->name('areas.sincronizar-ad');
+            Route::put('areas/{area}', [AreaController::class, 'update'])->name('areas.update');
+            Route::delete('areas/{area}', [AreaController::class, 'destroy'])->name('areas.destroy');
+
+            Route::controller(SolicitudController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('nueva', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{solicitud}', 'show')->name('show');
+                Route::post('{solicitud}/aprobar', 'aprobar')->name('aprobar');
+                Route::post('{solicitud}/rechazar', 'rechazar')->name('rechazar');
+                Route::post('{solicitud}/cancelar', 'cancelar')->name('cancelar');
+                Route::post('{solicitud}/tomar', 'tomar')->name('tomar');
+                Route::post('{solicitud}/completar', 'completar')->name('completar');
+                Route::post('{solicitud}/asignaciones/{asignacion}', 'vincularAsignacion')->name('asignaciones.vincular');
+                Route::delete('{solicitud}/asignaciones/{asignacion}', 'desvincularAsignacion')->name('asignaciones.desvincular');
+            });
+        });
+
+    // Reportes de la mesa de ayuda (permiso soporte.reportes.ver en el controlador)
+    Route::get('soporte/reportes', [ReporteController::class, 'index'])->name('soporte.reportes.index');
+    Route::get('soporte/reportes/excel', [ReporteController::class, 'exportar'])->name('soporte.reportes.excel');
+
     // Catálogos de la mesa de ayuda (permiso soporte.catalogos.gestionar en el controlador)
     Route::prefix('soporte/catalogos')
         ->name('soporte.catalogos.')
-        ->where(['categoria' => '[0-9]+', 'modulo' => '[0-9]+', 'aplicacion' => '[0-9]+'])
+        ->where(['categoria' => '[0-9]+', 'modulo' => '[0-9]+', 'aplicacion' => '[0-9]+', 'zona' => '[0-9]+', 'sede' => '[0-9]+', 'tecnico' => '[0-9]+'])
         ->controller(CatalogoController::class)
         ->group(function () {
             Route::get('/', 'index')->name('index');
@@ -303,6 +349,14 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::put('aplicaciones/{aplicacion}', 'updateAplicacion')->name('aplicaciones.update');
             Route::patch('aplicaciones/{aplicacion}/cambiar-estado', 'toggleAplicacion')->name('aplicaciones.cambiar-estado');
             Route::delete('aplicaciones/{aplicacion}', 'destroyAplicacion')->name('aplicaciones.destroy');
+
+            Route::post('zonas', 'storeZona')->name('zonas.store');
+            Route::put('zonas/{zona}', 'updateZona')->name('zonas.update');
+            Route::delete('zonas/{zona}', 'destroyZona')->name('zonas.destroy');
+            Route::patch('sedes/{sede}/zona', 'zonaSede')->name('sedes.zona');
+
+            Route::put('tecnicos/{tecnico}', 'coberturaTecnico')->name('tecnicos.cobertura');
+            Route::put('tiempos', 'updateSlas')->name('slas.update');
         });
 
 });

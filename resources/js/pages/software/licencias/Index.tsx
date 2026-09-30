@@ -21,7 +21,6 @@ import { OPCIONES_VIGENCIA } from './components/vigencia';
 
 const TIPOS_SOFTWARE = [
     { value: 'sistema_operativo', label: 'Sistema operativo' },
-    { value: 'antivirus', label: 'Antivirus' },
     { value: 'aplicacion', label: 'Aplicación' },
 ];
 

@@ -1,12 +1,12 @@
 // resources/js/pages/software/licencias/components/Columns.tsx
 import type { ColumnDef } from '@tanstack/react-table';
 import { Badge } from '@/components/ui/badge';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, Paperclip } from 'lucide-react';
 import type { Licencia, Opcion } from '../types';
 import Actions from './Actions';
 import { formatFecha, PuestosUso, textoVencimiento, VigenciaBadge } from './vigencia';
 
-const formatCosto = (l: Licencia) =>
+export const formatCosto = (l: Licencia) =>
     l.costo ? new Intl.NumberFormat('es-PE', { style: 'currency', currency: l.moneda ?? 'PEN' }).format(Number(l.costo)) : null;
 
 export const nombreSoftware = (l: Licencia) => l.software?.nombre_mostrar || [l.software?.nombre, l.software?.version].filter(Boolean).join(' ') || '-';
@@ -34,7 +34,16 @@ export const getColumns = (tiposLicencia: Opcion[]): ColumnDef<Licencia>[] => {
         {
             id: 'puestos',
             header: 'Puestos',
-            cell: ({ row }) => <PuestosUso usados={row.original.instalaciones_count ?? 0} total={row.original.cantidad_puestos} />,
+            cell: ({ row }) => (
+                <div>
+                    <PuestosUso usados={row.original.instalaciones_count ?? 0} total={row.original.cantidad_puestos} />
+                    {(row.original.sin_licencia_count ?? 0) > 0 && (
+                        <div className="mt-1 text-xs text-amber-600" title="Equipos con este software instalado y sin licencia">
+                            {row.original.sin_licencia_count} sin licencia
+                        </div>
+                    )}
+                </div>
+            ),
         },
         {
             id: 'vigencia',
@@ -57,8 +66,9 @@ export const getColumns = (tiposLicencia: Opcion[]): ColumnDef<Licencia>[] => {
             cell: ({ row }) => (
                 <div className="max-w-[12rem] text-xs">
                     <div className="truncate font-medium">{row.original.proveedor ?? 'Sin proveedor'}</div>
-                    <div className="truncate text-muted-foreground">
-                        {[row.original.numero_documento, formatCosto(row.original)].filter(Boolean).join(' · ') || '-'}
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                        {row.original.documento_url && <Paperclip className="size-3 shrink-0" aria-label="Tiene archivo adjunto" />}
+                        <span className="truncate">{[row.original.numero_documento, formatCosto(row.original)].filter(Boolean).join(' · ') || '-'}</span>
                     </div>
                 </div>
             ),

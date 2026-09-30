@@ -39,7 +39,21 @@ return [
         // Tenant de la organización: solo cuentas del holding pueden entrar (no "common")
         'tenant' => env('MICROSOFT_TENANT_ID'),
         // Campos extra de /me: el DNI está en faxNumber; employeeType marca las cuentas genéricas
-        'fields' => ['faxNumber', 'companyName', 'employeeType', 'accountEnabled'],
+        'fields' => ['faxNumber', 'companyName', 'employeeType', 'accountEnabled', 'department'],
+    ],
+
+    // Correo por Microsoft Graph (MAIL_MAILER=graph). Usa la app de Entra del login salvo que se
+    // indique otra; la app necesita el permiso de APLICACIÓN Mail.Send con consentimiento de admin.
+    'graph_mail' => [
+        'sender' => env('GRAPH_MAIL_SENDER'),
+        'client_id' => env('GRAPH_MAIL_CLIENT_ID', env('MICROSOFT_CLIENT_ID')),
+        'client_secret' => env('GRAPH_MAIL_CLIENT_SECRET', env('MICROSOFT_CLIENT_SECRET')),
+        'tenant' => env('GRAPH_MAIL_TENANT_ID', env('MICROSOFT_TENANT_ID')),
+    ],
+
+    // Avisos de la mesa de ayuda a un canal de Teams (Workflows: "cuando se recibe una solicitud webhook")
+    'teams' => [
+        'webhook' => env('TEAMS_WEBHOOK_URL'),
     ],
 
     'slack' => [

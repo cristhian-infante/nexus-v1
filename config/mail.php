@@ -37,6 +37,11 @@ return [
 
     'mailers' => [
 
+        // Microsoft Graph sendMail (App\Mail\GraphTransport, credenciales en services.graph_mail)
+        'graph' => [
+            'transport' => 'graph',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

@@ -35,7 +35,7 @@ class SoftwareService
                 ->paginate(self::POR_PAGINA)
                 ->withQueryString(),
             'countDeleted' => Software::onlyTrashed()->where('tipo', $tipo)->count(),
-            'search'       => $request->input('search', ''),
+            'search' => $request->input('search', ''),
         ];
     }
 
@@ -64,9 +64,12 @@ class SoftwareService
 
         $query->where(function (Builder $q) use ($search) {
             $q->where('nombre', 'ILIKE', "%{$search}%")
-              ->orWhere('nombre_mostrar', 'ILIKE', "%{$search}%")
-              ->orWhere('version', 'ILIKE', "%{$search}%")
-              ->orWhere('fabricante', 'ILIKE', "%{$search}%");
+                ->orWhere('nombre_mostrar', 'ILIKE', "%{$search}%")
+                ->orWhere('version', 'ILIKE', "%{$search}%")
+                ->orWhere('fabricante', 'ILIKE', "%{$search}%")
+                ->orWhere('stack_front', 'ILIKE', "%{$search}%")
+                ->orWhere('stack_back', 'ILIKE', "%{$search}%")
+                ->orWhere('stack_db', 'ILIKE', "%{$search}%");
         });
     }
 
@@ -78,8 +81,8 @@ class SoftwareService
     {
         return Software::create([
             ...$datos,
-            'tipo'            => $tipo,
-            'creado_por'      => auth()->id(),
+            'tipo' => $tipo,
+            'creado_por' => auth()->id(),
             'actualizado_por' => auth()->id(),
         ]);
     }
@@ -100,7 +103,7 @@ class SoftwareService
     public function cambiarEstado(Software $software): Software
     {
         $software->update([
-            'estado'          => !$software->estado,
+            'estado' => ! $software->estado,
             'actualizado_por' => auth()->id(),
         ]);
 
@@ -135,7 +138,7 @@ class SoftwareService
         DB::transaction(function () use ($software) {
             $software->restore();
             $software->update([
-                'eliminado_por'   => null,
+                'eliminado_por' => null,
                 'actualizado_por' => auth()->id(),
             ]);
         });
@@ -150,7 +153,7 @@ class SoftwareService
     public function eliminarDefinitivo(Software $software): void
     {
         $tieneLicencias = Licencia::withTrashed()->where('software_id', $software->id)->exists();
-        $tieneEquipos   = Equipo_Software::withTrashed()->where('software_id', $software->id)->exists();
+        $tieneEquipos = Equipo_Software::withTrashed()->where('software_id', $software->id)->exists();
 
         if ($tieneLicencias || $tieneEquipos) {
             throw ValidationException::withMessages([

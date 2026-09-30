@@ -33,6 +33,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $solucion
  * @property Carbon|null $resuelto_at
  * @property Carbon|null $cerrado_at
+ * @property Carbon|null $primera_respuesta_at
+ * @property Carbon|null $vence_respuesta_at
+ * @property Carbon|null $vence_resolucion_at
+ * @property Carbon|null $pausado_desde
+ * @property int $segundos_en_pausa
+ * @property Carbon|null $aviso_vencimiento_at
+ * @property Carbon|null $recordatorio_cierre_at
+ * @property bool $cerrado_por_silencio
  * @property-read string $codigo
  */
 class Ticket extends Model
@@ -58,6 +66,14 @@ class Ticket extends Model
         'solucion',
         'resuelto_at',
         'cerrado_at',
+        'primera_respuesta_at',
+        'vence_respuesta_at',
+        'vence_resolucion_at',
+        'pausado_desde',
+        'segundos_en_pausa',
+        'aviso_vencimiento_at',
+        'recordatorio_cierre_at',
+        'cerrado_por_silencio',
     ];
 
     protected $appends = ['codigo'];
@@ -83,6 +99,14 @@ class Ticket extends Model
             'numero' => 'integer',
             'resuelto_at' => 'datetime',
             'cerrado_at' => 'datetime',
+            'primera_respuesta_at' => 'datetime',
+            'vence_respuesta_at' => 'datetime',
+            'vence_resolucion_at' => 'datetime',
+            'pausado_desde' => 'datetime',
+            'segundos_en_pausa' => 'integer',
+            'aviso_vencimiento_at' => 'datetime',
+            'recordatorio_cierre_at' => 'datetime',
+            'cerrado_por_silencio' => 'boolean',
         ];
     }
 
@@ -163,5 +187,14 @@ class Ticket extends Model
     public function scopeActivos(Builder $query): Builder
     {
         return $query->whereIn('estado', EstadoTicket::activos());
+    }
+
+    /** En atención, con el reloj corriendo y el plazo de resolución ya vencido. */
+    public function scopeVencidos(Builder $query): Builder
+    {
+        return $query->activos()
+            ->whereNull('pausado_desde')
+            ->whereNotNull('vence_resolucion_at')
+            ->where('vence_resolucion_at', '<', now());
     }
 }

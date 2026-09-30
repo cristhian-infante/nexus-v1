@@ -50,4 +50,31 @@ export type CatalogosProps = {
     modulos: Modulo[];
     aplicaciones: Aplicacion[];
     opciones: OpcionesCatalogo;
+    zonas: ZonaCatalogo[];
+    sedes: SedeZona[];
+    tecnicos: TecnicoCobertura[];
+    slas: SlaFila[];
+};
+
+export type ZonaCatalogo = { id: number; nombre: string; sedes_count: number };
+
+export type SedeZona = { id: number; nombre: string; zona_id: number | null };
+
+export type TecnicoCobertura = {
+    id: number;
+    name: string;
+    email: string;
+    /** false = aún no tiene cobertura: no recibe tickets automáticos */
+    configurado: boolean;
+    disponible: boolean;
+    zonas: number[];
+    categorias: number[];
+    carga: number;
+};
+
+export type SlaFila = {
+    prioridad: string;
+    etiqueta: string;
+    horas_respuesta: number | null;
+    horas_resolucion: number | null;
 };

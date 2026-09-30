@@ -133,19 +133,6 @@ class PermisosSeeder extends Seeder
             'inventario.sistemas-operativos.cambiar-estado',
 
             // ============================================
-            // 11. INVENTARIO - Antivirus (Catálogo)
-            // ============================================
-            'inventario.antivirus.ver',
-            'inventario.antivirus.ver-detalle',
-            'inventario.antivirus.crear',
-            'inventario.antivirus.editar',
-            'inventario.antivirus.eliminar',
-            'inventario.antivirus.ver-papelera',
-            'inventario.antivirus.restaurar',
-            'inventario.antivirus.eliminar-definitivo',
-            'inventario.antivirus.cambiar-estado',
-
-            // ============================================
             // 11.1 INVENTARIO - Aplicaciones (Catálogo de software)
             // ============================================
             'inventario.aplicaciones.ver',
@@ -250,7 +237,7 @@ class PermisosSeeder extends Seeder
             'configuracion.restore',
 
             // ============================================
-            // 17. OPERACIONES - Compras 
+            // 17. OPERACIONES - Compras
             // ============================================
             'operaciones.compras.ver',
             'operaciones.compras.ver-detalles',
@@ -261,7 +248,7 @@ class PermisosSeeder extends Seeder
             'operaciones.compras.eliminar-definitivo',
             'operaciones.compras.restaurar',
             // ============================================
-            // 18. OPERACIONES - Vacaciones 
+            // 18. OPERACIONES - Vacaciones
             // ============================================
             'operaciones.vacaciones.ver',
             'operaciones.vacaciones.ver-detalles',
@@ -279,15 +266,15 @@ class PermisosSeeder extends Seeder
             'settings.twofactor.gestionar',   // Gestionar 2FA
             'settings.apariencia.editar',     // Cambiar el tema
             'settings.cuenta.eliminar',       // Eliminar su propia cuenta
-            
+
         ];
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate([
                 'name' => $permission,
-                'guard_name' => 'web'
+                'guard_name' => 'web',
             ]);
         }
-        $this->command->info('✅ ' . count($permissions) . ' permisos creados correctamente.');
+        $this->command->info('✅ '.count($permissions).' permisos creados correctamente.');
     }
 }

@@ -1,12 +1,13 @@
 // resources/js/pages/software/licencias/components/LicenciaMobileCard.tsx
 import { useState } from 'react';
-import { KeyRound, Pencil, Power, Trash2 } from 'lucide-react';
+import { Eye, KeyRound, Pencil, Power, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { Licencia } from '../types';
 import { useLicenciaActions } from '../hooks/use-licencia-actions';
 import LicenciaFormDialog from './LicenciaFormDialog';
+import { LicenciaDetalleDialog } from './LicenciaDetalleDialog';
 import { VerClaveDialog } from './VerClaveDialog';
 import { nombreSoftware } from './Columns';
 import { PuestosUso, textoVencimiento, VigenciaBadge } from './vigencia';
@@ -15,6 +16,7 @@ import { PuestosUso, textoVencimiento, VigenciaBadge } from './vigencia';
 export function LicenciaMobileCard({ licencia }: { licencia: Licencia }) {
     const [editOpen, setEditOpen] = useState(false);
     const [claveOpen, setClaveOpen] = useState(false);
+    const [detalleOpen, setDetalleOpen] = useState(false);
     const { can } = usePermissions();
     const acciones = useLicenciaActions(licencia);
     const activa = licencia.estado;
@@ -42,6 +44,10 @@ export function LicenciaMobileCard({ licencia }: { licencia: Licencia }) {
             </div>
 
             <div className="mt-3 flex gap-2">
+                <Button variant="outline" size="sm" className="h-8 flex-1" onClick={() => setDetalleOpen(true)}>
+                    <Eye className="mr-1 h-3 w-3" />
+                    Detalles
+                </Button>
                 {activa && can('inventario.licencias.editar') && (
                     <Button variant="outline" size="sm" className="h-8 flex-1" onClick={() => setEditOpen(true)}>
                         <Pencil className="mr-1 h-3 w-3" />
@@ -74,6 +80,7 @@ export function LicenciaMobileCard({ licencia }: { licencia: Licencia }) {
             </div>
 
             <LicenciaFormDialog open={editOpen} onOpenChange={setEditOpen} licencia={licencia} />
+            {detalleOpen && <LicenciaDetalleDialog licencia={licencia} open={detalleOpen} onOpenChange={setDetalleOpen} />}
             {claveOpen && <VerClaveDialog licencia={licencia} open={claveOpen} onOpenChange={setClaveOpen} />}
         </>
     );

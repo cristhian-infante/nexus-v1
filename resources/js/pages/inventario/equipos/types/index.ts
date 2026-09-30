@@ -125,13 +125,24 @@ export interface Modelo {
     motherboard: string | null;
 }
 
+/** Licencia que usa cada software instalado (null = no tiene asignada). */
+export interface LicenciaDeSoftware {
+    software: string;
+    licencia: {
+        id: number;
+        tipo: string;
+        fecha_vencimiento: string | null;
+        vigencia: 'sin_vencimiento' | 'vigente' | 'por_vencer' | 'vencida';
+    } | null;
+}
+
 /**
  * Registro del catálogo software instalado en el equipo (tabla equipo_software).
  * El backend lo envía como equipo.sistema_operativo, equipo.antivirus y equipo.aplicaciones.
  */
 export interface SoftwareInstalado {
     id: number;
-    tipo: 'sistema_operativo' | 'antivirus' | 'aplicacion';
+    tipo: 'sistema_operativo' | 'aplicacion';
     nombre: string;
     nombre_mostrar: string | null;
     version: string;
@@ -190,7 +201,7 @@ export interface Persona {
 
 export interface Asignacion {
     id: number;
-    solicitud_infra_id: number | null;
+    solicitud_id: number | null;
     equipo_id: number;
     persona_id: number;
     fecha_asignacion: string;

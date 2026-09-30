@@ -2,11 +2,13 @@
 
 namespace App\Services\Seguridad;
 
+use App\Models\Area;
 use App\Models\Persona;
 use App\Models\User;
 use App\Services\Rrhh\DatosPersonaRrhh;
 use App\Services\Rrhh\DirectorioRrhh;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
@@ -27,6 +29,40 @@ class EntraLoginService
     /**
      * @throws CuentaEntraRechazada
      */
+    /**
+     * Jefe inmediato del AD (relación Manager). Graph no lo manda con el perfil: se pide aparte con el
+     * token del propio usuario (permiso User.Read, que la app ya tiene). Sin jefe cargado en el AD,
+     * Graph responde 404 y se deja vacío; ante otro error se conserva lo que había y solo se registra.
+     */
+    public function sincronizarJefe(User $user, ?string $token): void
+    {
+        if (! $token) {
+            return;
+        }
+
+        try {
+            $respuesta = Http::withToken($token)->timeout(8)
+                ->get('https://graph.microsoft.com/v1.0/me/manager', ['$select' => 'displayName,mail,userPrincipalName']);
+
+            if ($respuesta->status() === 404) {
+                $user->forceFill(['jefe_ad_nombre' => null, 'jefe_ad_correo' => null])->save();
+
+                return;
+            }
+
+            $respuesta->throw();
+            $jefe = $respuesta->json();
+            $nombre = trim((string) preg_replace('/\s*\([A-Z0-9]+-[A-Z0-9]+\)\s*$/u', '', (string) ($jefe['displayName'] ?? '')));
+
+            $user->forceFill([
+                'jefe_ad_nombre' => $nombre !== '' ? mb_substr($nombre, 0, 150) : null,
+                'jefe_ad_correo' => ($correo = strtolower((string) ($jefe['mail'] ?? $jefe['userPrincipalName'] ?? ''))) !== '' ? mb_substr($correo, 0, 150) : null,
+            ])->save();
+        } catch (\Throwable $e) {
+            Log::warning('Login Microsoft: no se pudo leer el jefe del AD', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+        }
+    }
+
     public function resolverUsuario(CuentaEntra $cuenta): User
     {
         if (! $cuenta->habilitada) {
@@ -42,7 +78,8 @@ class EntraLoginService
 
             $this->aplicarRoles($user, $cuenta);
 
-            $user->forceFill(['entra_ultimo_login_at' => now()])->save();
+            $user->forceFill(['entra_ultimo_login_at' => now(), 'area_ad' => $cuenta->departamento])->save();
+            Area::desdeDepartamento($cuenta->departamento);
 
             return $user;
         });

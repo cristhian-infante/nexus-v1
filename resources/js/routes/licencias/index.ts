@@ -1,7 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+import equipos8ec490 from './equipos'
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::index
- * @see app/Http/Controllers/Software/LicenciaController.php:44
+ * @see app/Http/Controllers/Software/LicenciaController.php:47
  * @route '/software/licencias'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::index
- * @see app/Http/Controllers/Software/LicenciaController.php:44
+ * @see app/Http/Controllers/Software/LicenciaController.php:47
  * @route '/software/licencias'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::index
- * @see app/Http/Controllers/Software/LicenciaController.php:44
+ * @see app/Http/Controllers/Software/LicenciaController.php:47
  * @route '/software/licencias'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::index
- * @see app/Http/Controllers/Software/LicenciaController.php:44
+ * @see app/Http/Controllers/Software/LicenciaController.php:47
  * @route '/software/licencias'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::index
- * @see app/Http/Controllers/Software/LicenciaController.php:44
+ * @see app/Http/Controllers/Software/LicenciaController.php:47
  * @route '/software/licencias'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +55,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::index
- * @see app/Http/Controllers/Software/LicenciaController.php:44
+ * @see app/Http/Controllers/Software/LicenciaController.php:47
  * @route '/software/licencias'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +64,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::index
- * @see app/Http/Controllers/Software/LicenciaController.php:44
+ * @see app/Http/Controllers/Software/LicenciaController.php:47
  * @route '/software/licencias'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +80,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::trashed
- * @see app/Http/Controllers/Software/LicenciaController.php:49
+ * @see app/Http/Controllers/Software/LicenciaController.php:52
  * @route '/software/licencias/papelera'
  */
 export const trashed = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +95,7 @@ trashed.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::trashed
- * @see app/Http/Controllers/Software/LicenciaController.php:49
+ * @see app/Http/Controllers/Software/LicenciaController.php:52
  * @route '/software/licencias/papelera'
  */
 trashed.url = (options?: RouteQueryOptions) => {
@@ -103,7 +104,7 @@ trashed.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::trashed
- * @see app/Http/Controllers/Software/LicenciaController.php:49
+ * @see app/Http/Controllers/Software/LicenciaController.php:52
  * @route '/software/licencias/papelera'
  */
 trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +113,7 @@ trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::trashed
- * @see app/Http/Controllers/Software/LicenciaController.php:49
+ * @see app/Http/Controllers/Software/LicenciaController.php:52
  * @route '/software/licencias/papelera'
  */
 trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +123,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::trashed
- * @see app/Http/Controllers/Software/LicenciaController.php:49
+ * @see app/Http/Controllers/Software/LicenciaController.php:52
  * @route '/software/licencias/papelera'
  */
     const trashedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +133,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::trashed
- * @see app/Http/Controllers/Software/LicenciaController.php:49
+ * @see app/Http/Controllers/Software/LicenciaController.php:52
  * @route '/software/licencias/papelera'
  */
         trashedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +142,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::trashed
- * @see app/Http/Controllers/Software/LicenciaController.php:49
+ * @see app/Http/Controllers/Software/LicenciaController.php:52
  * @route '/software/licencias/papelera'
  */
         trashedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +158,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     trashed.form = trashedForm
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::store
- * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @see app/Http/Controllers/Software/LicenciaController.php:90
  * @route '/software/licencias'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +173,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::store
- * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @see app/Http/Controllers/Software/LicenciaController.php:90
  * @route '/software/licencias'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -181,7 +182,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::store
- * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @see app/Http/Controllers/Software/LicenciaController.php:90
  * @route '/software/licencias'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +192,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::store
- * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @see app/Http/Controllers/Software/LicenciaController.php:90
  * @route '/software/licencias'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +202,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::store
- * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @see app/Http/Controllers/Software/LicenciaController.php:90
  * @route '/software/licencias'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -212,7 +213,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::update
- * @see app/Http/Controllers/Software/LicenciaController.php:79
+ * @see app/Http/Controllers/Software/LicenciaController.php:97
  * @route '/software/licencias/{licencia}'
  */
 export const update = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -227,7 +228,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::update
- * @see app/Http/Controllers/Software/LicenciaController.php:79
+ * @see app/Http/Controllers/Software/LicenciaController.php:97
  * @route '/software/licencias/{licencia}'
  */
 update.url = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -260,7 +261,7 @@ update.url = (args: { licencia: number | { id: number } } | [licencia: number | 
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::update
- * @see app/Http/Controllers/Software/LicenciaController.php:79
+ * @see app/Http/Controllers/Software/LicenciaController.php:97
  * @route '/software/licencias/{licencia}'
  */
 update.put = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -270,7 +271,7 @@ update.put = (args: { licencia: number | { id: number } } | [licencia: number | 
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::update
- * @see app/Http/Controllers/Software/LicenciaController.php:79
+ * @see app/Http/Controllers/Software/LicenciaController.php:97
  * @route '/software/licencias/{licencia}'
  */
     const updateForm = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -285,7 +286,7 @@ update.put = (args: { licencia: number | { id: number } } | [licencia: number | 
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::update
- * @see app/Http/Controllers/Software/LicenciaController.php:79
+ * @see app/Http/Controllers/Software/LicenciaController.php:97
  * @route '/software/licencias/{licencia}'
  */
         updateForm.put = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -301,7 +302,7 @@ update.put = (args: { licencia: number | { id: number } } | [licencia: number | 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::destroy
- * @see app/Http/Controllers/Software/LicenciaController.php:93
+ * @see app/Http/Controllers/Software/LicenciaController.php:111
  * @route '/software/licencias/{licencia}'
  */
 export const destroy = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -316,7 +317,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::destroy
- * @see app/Http/Controllers/Software/LicenciaController.php:93
+ * @see app/Http/Controllers/Software/LicenciaController.php:111
  * @route '/software/licencias/{licencia}'
  */
 destroy.url = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -349,7 +350,7 @@ destroy.url = (args: { licencia: number | { id: number } } | [licencia: number |
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::destroy
- * @see app/Http/Controllers/Software/LicenciaController.php:93
+ * @see app/Http/Controllers/Software/LicenciaController.php:111
  * @route '/software/licencias/{licencia}'
  */
 destroy.delete = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -359,7 +360,7 @@ destroy.delete = (args: { licencia: number | { id: number } } | [licencia: numbe
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::destroy
- * @see app/Http/Controllers/Software/LicenciaController.php:93
+ * @see app/Http/Controllers/Software/LicenciaController.php:111
  * @route '/software/licencias/{licencia}'
  */
     const destroyForm = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -374,7 +375,7 @@ destroy.delete = (args: { licencia: number | { id: number } } | [licencia: numbe
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::destroy
- * @see app/Http/Controllers/Software/LicenciaController.php:93
+ * @see app/Http/Controllers/Software/LicenciaController.php:111
  * @route '/software/licencias/{licencia}'
  */
         destroyForm.delete = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -390,7 +391,7 @@ destroy.delete = (args: { licencia: number | { id: number } } | [licencia: numbe
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::cambiarEstado
- * @see app/Http/Controllers/Software/LicenciaController.php:86
+ * @see app/Http/Controllers/Software/LicenciaController.php:104
  * @route '/software/licencias/{licencia}/cambiar-estado'
  */
 export const cambiarEstado = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -405,7 +406,7 @@ cambiarEstado.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::cambiarEstado
- * @see app/Http/Controllers/Software/LicenciaController.php:86
+ * @see app/Http/Controllers/Software/LicenciaController.php:104
  * @route '/software/licencias/{licencia}/cambiar-estado'
  */
 cambiarEstado.url = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -438,7 +439,7 @@ cambiarEstado.url = (args: { licencia: number | { id: number } } | [licencia: nu
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::cambiarEstado
- * @see app/Http/Controllers/Software/LicenciaController.php:86
+ * @see app/Http/Controllers/Software/LicenciaController.php:104
  * @route '/software/licencias/{licencia}/cambiar-estado'
  */
 cambiarEstado.patch = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -448,7 +449,7 @@ cambiarEstado.patch = (args: { licencia: number | { id: number } } | [licencia: 
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::cambiarEstado
- * @see app/Http/Controllers/Software/LicenciaController.php:86
+ * @see app/Http/Controllers/Software/LicenciaController.php:104
  * @route '/software/licencias/{licencia}/cambiar-estado'
  */
     const cambiarEstadoForm = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -463,7 +464,7 @@ cambiarEstado.patch = (args: { licencia: number | { id: number } } | [licencia: 
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::cambiarEstado
- * @see app/Http/Controllers/Software/LicenciaController.php:86
+ * @see app/Http/Controllers/Software/LicenciaController.php:104
  * @route '/software/licencias/{licencia}/cambiar-estado'
  */
         cambiarEstadoForm.patch = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -479,7 +480,7 @@ cambiarEstado.patch = (args: { licencia: number | { id: number } } | [licencia: 
     cambiarEstado.form = cambiarEstadoForm
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::clave
- * @see app/Http/Controllers/Software/LicenciaController.php:57
+ * @see app/Http/Controllers/Software/LicenciaController.php:60
  * @route '/software/licencias/{licencia}/clave'
  */
 export const clave = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -494,7 +495,7 @@ clave.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::clave
- * @see app/Http/Controllers/Software/LicenciaController.php:57
+ * @see app/Http/Controllers/Software/LicenciaController.php:60
  * @route '/software/licencias/{licencia}/clave'
  */
 clave.url = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -527,7 +528,7 @@ clave.url = (args: { licencia: number | { id: number } } | [licencia: number | {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::clave
- * @see app/Http/Controllers/Software/LicenciaController.php:57
+ * @see app/Http/Controllers/Software/LicenciaController.php:60
  * @route '/software/licencias/{licencia}/clave'
  */
 clave.get = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -536,7 +537,7 @@ clave.get = (args: { licencia: number | { id: number } } | [licencia: number | {
 })
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::clave
- * @see app/Http/Controllers/Software/LicenciaController.php:57
+ * @see app/Http/Controllers/Software/LicenciaController.php:60
  * @route '/software/licencias/{licencia}/clave'
  */
 clave.head = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -546,7 +547,7 @@ clave.head = (args: { licencia: number | { id: number } } | [licencia: number | 
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::clave
- * @see app/Http/Controllers/Software/LicenciaController.php:57
+ * @see app/Http/Controllers/Software/LicenciaController.php:60
  * @route '/software/licencias/{licencia}/clave'
  */
     const claveForm = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -556,7 +557,7 @@ clave.head = (args: { licencia: number | { id: number } } | [licencia: number | 
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::clave
- * @see app/Http/Controllers/Software/LicenciaController.php:57
+ * @see app/Http/Controllers/Software/LicenciaController.php:60
  * @route '/software/licencias/{licencia}/clave'
  */
         claveForm.get = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -565,7 +566,7 @@ clave.head = (args: { licencia: number | { id: number } } | [licencia: number | 
         })
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::clave
- * @see app/Http/Controllers/Software/LicenciaController.php:57
+ * @see app/Http/Controllers/Software/LicenciaController.php:60
  * @route '/software/licencias/{licencia}/clave'
  */
         claveForm.head = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -580,8 +581,110 @@ clave.head = (args: { licencia: number | { id: number } } | [licencia: number | 
     
     clave.form = claveForm
 /**
+* @see \App\Http\Controllers\Software\LicenciaController::equipos
+ * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @route '/software/licencias/{licencia}/equipos'
+ */
+export const equipos = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: equipos.url(args, options),
+    method: 'get',
+})
+
+equipos.definition = {
+    methods: ["get","head"],
+    url: '/software/licencias/{licencia}/equipos',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Software\LicenciaController::equipos
+ * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @route '/software/licencias/{licencia}/equipos'
+ */
+equipos.url = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { licencia: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { licencia: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    licencia: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        licencia: typeof args.licencia === 'object'
+                ? args.licencia.id
+                : args.licencia,
+                }
+
+    return equipos.definition.url
+            .replace('{licencia}', parsedArgs.licencia.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Software\LicenciaController::equipos
+ * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @route '/software/licencias/{licencia}/equipos'
+ */
+equipos.get = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: equipos.url(args, options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Software\LicenciaController::equipos
+ * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @route '/software/licencias/{licencia}/equipos'
+ */
+equipos.head = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: equipos.url(args, options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Software\LicenciaController::equipos
+ * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @route '/software/licencias/{licencia}/equipos'
+ */
+    const equiposForm = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: equipos.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Software\LicenciaController::equipos
+ * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @route '/software/licencias/{licencia}/equipos'
+ */
+        equiposForm.get = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: equipos.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Software\LicenciaController::equipos
+ * @see app/Http/Controllers/Software/LicenciaController.php:72
+ * @route '/software/licencias/{licencia}/equipos'
+ */
+        equiposForm.head = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: equipos.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    equipos.form = equiposForm
+/**
 * @see \App\Http\Controllers\Software\LicenciaController::restaurar
- * @see app/Http/Controllers/Software/LicenciaController.php:100
+ * @see app/Http/Controllers/Software/LicenciaController.php:118
  * @route '/software/licencias/{licencia}/restaurar'
  */
 export const restaurar = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -596,7 +699,7 @@ restaurar.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::restaurar
- * @see app/Http/Controllers/Software/LicenciaController.php:100
+ * @see app/Http/Controllers/Software/LicenciaController.php:118
  * @route '/software/licencias/{licencia}/restaurar'
  */
 restaurar.url = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -629,7 +732,7 @@ restaurar.url = (args: { licencia: number | { id: number } } | [licencia: number
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::restaurar
- * @see app/Http/Controllers/Software/LicenciaController.php:100
+ * @see app/Http/Controllers/Software/LicenciaController.php:118
  * @route '/software/licencias/{licencia}/restaurar'
  */
 restaurar.patch = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -639,7 +742,7 @@ restaurar.patch = (args: { licencia: number | { id: number } } | [licencia: numb
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::restaurar
- * @see app/Http/Controllers/Software/LicenciaController.php:100
+ * @see app/Http/Controllers/Software/LicenciaController.php:118
  * @route '/software/licencias/{licencia}/restaurar'
  */
     const restaurarForm = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -654,7 +757,7 @@ restaurar.patch = (args: { licencia: number | { id: number } } | [licencia: numb
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::restaurar
- * @see app/Http/Controllers/Software/LicenciaController.php:100
+ * @see app/Http/Controllers/Software/LicenciaController.php:118
  * @route '/software/licencias/{licencia}/restaurar'
  */
         restaurarForm.patch = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -670,7 +773,7 @@ restaurar.patch = (args: { licencia: number | { id: number } } | [licencia: numb
     restaurar.form = restaurarForm
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/LicenciaController.php:107
+ * @see app/Http/Controllers/Software/LicenciaController.php:125
  * @route '/software/licencias/{licencia}/eliminar-definitivo'
  */
 export const eliminarDefinitivo = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -685,7 +788,7 @@ eliminarDefinitivo.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/LicenciaController.php:107
+ * @see app/Http/Controllers/Software/LicenciaController.php:125
  * @route '/software/licencias/{licencia}/eliminar-definitivo'
  */
 eliminarDefinitivo.url = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -718,7 +821,7 @@ eliminarDefinitivo.url = (args: { licencia: number | { id: number } } | [licenci
 
 /**
 * @see \App\Http\Controllers\Software\LicenciaController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/LicenciaController.php:107
+ * @see app/Http/Controllers/Software/LicenciaController.php:125
  * @route '/software/licencias/{licencia}/eliminar-definitivo'
  */
 eliminarDefinitivo.delete = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -728,7 +831,7 @@ eliminarDefinitivo.delete = (args: { licencia: number | { id: number } } | [lice
 
     /**
 * @see \App\Http\Controllers\Software\LicenciaController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/LicenciaController.php:107
+ * @see app/Http/Controllers/Software/LicenciaController.php:125
  * @route '/software/licencias/{licencia}/eliminar-definitivo'
  */
     const eliminarDefinitivoForm = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -743,7 +846,7 @@ eliminarDefinitivo.delete = (args: { licencia: number | { id: number } } | [lice
 
             /**
 * @see \App\Http\Controllers\Software\LicenciaController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/LicenciaController.php:107
+ * @see app/Http/Controllers/Software/LicenciaController.php:125
  * @route '/software/licencias/{licencia}/eliminar-definitivo'
  */
         eliminarDefinitivoForm.delete = (args: { licencia: number | { id: number } } | [licencia: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -765,6 +868,7 @@ update: Object.assign(update, update),
 destroy: Object.assign(destroy, destroy),
 cambiarEstado: Object.assign(cambiarEstado, cambiarEstado),
 clave: Object.assign(clave, clave),
+equipos: Object.assign(equipos, equipos8ec490),
 restaurar: Object.assign(restaurar, restaurar),
 eliminarDefinitivo: Object.assign(eliminarDefinitivo, eliminarDefinitivo),
 }

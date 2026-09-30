@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Inventario;
 
 use App\Http\Controllers\Controller;
-use App\Models\Evidencia;
+use App\Models\Asignacion;
 use App\Models\Equipo;
+use App\Models\Evidencia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use App\Models\Asignacion;
 
 class EvidenciaController extends Controller
 {
@@ -55,7 +55,7 @@ class EvidenciaController extends Controller
                 $asignacionId = $this->resolverAsignacionId($tipo_evento, $asignacionActiva);
 
                 $year = date('Y');
-                $filename = $equipo->etiqueta . '_' . $tipo_evento . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+                $filename = $equipo->etiqueta.'_'.$tipo_evento.'_'.Str::uuid().'.'.$file->getClientOriginalExtension();
                 $path = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipo_evento}/{$filename}";
 
                 Storage::disk('uploads')->put($path, file_get_contents($file));
@@ -63,7 +63,7 @@ class EvidenciaController extends Controller
                 Evidencia::create([
                     'equipo_id' => $equipo->id,
                     'asignacion_id' => $asignacionId,        // ✅ Auto-resuelto
-                    'solicitud_infra_id' => null,
+                    'solicitud_id' => null,
                     'tipo_evento' => $tipo_evento,
                     'categoria' => $categoria,
                     'disco' => 'uploads',
@@ -84,10 +84,10 @@ class EvidenciaController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Error al subir evidencias: ' . $e->getMessage());
+            \Log::error('Error al subir evidencias: '.$e->getMessage());
 
             return redirect()->back()
-                ->with('error', 'Error al subir las evidencias: ' . $e->getMessage());
+                ->with('error', 'Error al subir las evidencias: '.$e->getMessage());
         }
     }
 
@@ -121,9 +121,9 @@ class EvidenciaController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Error al eliminar evidencia: ' . $e->getMessage());
+            \Log::error('Error al eliminar evidencia: '.$e->getMessage());
 
-            return redirect()->back()->with('error', 'Error al eliminar la evidencia: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Error al eliminar la evidencia: '.$e->getMessage());
         }
     }
 
@@ -145,7 +145,7 @@ class EvidenciaController extends Controller
      */
     private function resolverAsignacionId(string $tipoEvento, ?Asignacion $asignacionActiva): ?int
     {
-        if (!in_array($tipoEvento, self::EVENTOS_CON_ASIGNACION, true)) {
+        if (! in_array($tipoEvento, self::EVENTOS_CON_ASIGNACION, true)) {
             return null;
         }
 

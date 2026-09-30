@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Console\Commands\ConvertirXlsxACsv;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * Requiere: composer require phpoffice/phpspreadsheet
@@ -14,6 +14,10 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * Coloca DATA_FINAL.xlsx en storage/app/imports/DATA_FINAL.xlsx
  * (o ajusta $xlsxPath) y corre:
  *   php artisan db:seed --class=Database\\Seeders\\DataFinalSeeder
+ *
+ * Lee los CSV de storage/app/imports/DATA_FINAL/ (una hoja por archivo), que se cargan en
+ * segundos. Si no existen o el xlsx es más nuevo, primero lo convierte (php artisan datos:xlsx-a-csv):
+ * esa es la única vez que se abre el xlsx, que es lo lento.
  *
  * Orden de importación = orden de dependencias de FKs de tus migraciones.
  * Los IDs de las hojas ya coinciden con los que usan tus tablas de equipos,
@@ -23,112 +27,153 @@ class DataFinalSeeder extends Seeder
 {
     protected string $xlsxPath = 'imports/DATA_FINAL.xlsx';
 
+    /** Hojas que se importan (el xlsx trae otras de trabajo que no se usan). */
+    public const HOJAS = [
+        'empresas', 'sedes', 'empresa_sede', 'cargos', 'personas', 'users', 'tipo_activos', 'fabricantes',
+        'fabricante_tipo_activo', 'modelos', 'equipos', 'asignaciones', 'software', 'equipo_software',
+    ];
+
     /** @var array<string,array> cache de ids válidos por tabla para no violar FKs */
     protected array $idsValidos = [];
 
     /** @var array<string,int> numero_documento => persona_id, para resolver asignaciones */
     protected array $personaPorDni = [];
 
-  public function run(): void
-{
-    // --- LIMPIAR TABLAS EXISTENTES (PostgreSQL) ---
-    $this->command->info('🧹 Limpiando tablas existentes...');
-    
-    // Para PostgreSQL, desactivamos las restricciones temporalmente
-    DB::statement('SET CONSTRAINTS ALL DEFERRED;');
-    
-    DB::table('asignaciones')->truncate();
-    DB::table('equipos')->truncate();
-    //DB::table('proveedores')->truncate();
-    DB::table('modelos')->truncate();
-    DB::table('fabricante_tipo_activo')->truncate();
-    DB::table('fabricantes')->truncate();
-    DB::table('tipo_activos')->truncate();
-    DB::table('users')->truncate();
-    DB::table('personas')->truncate();
-    DB::table('cargos')->truncate();
-    DB::table('empresa_sede')->truncate();
-    DB::table('sedes')->truncate();
-    DB::table('empresas')->truncate();
-    DB::table('software')->truncate();
-    DB::table('equipo_software')->truncate();
-    
-    DB::statement('SET CONSTRAINTS ALL IMMEDIATE;');
-    $this->command->info('✅ Tablas limpiadas correctamente.');
-    
-    // --- CONTINUAR CON LA IMPORTACIÓN ---
-    $fullPath = storage_path('app/' . $this->xlsxPath);
-    if (! file_exists($fullPath)) {
-        $this->command->error("No se encontró el archivo: {$fullPath}");
-        return;
+    public function run(): void
+    {
+        $carpeta = $this->prepararCsv();
+        if ($carpeta === null) {
+            return;
+        }
+        $hoja = fn (string $nombre): ?string => is_file("{$carpeta}/{$nombre}.csv") ? "{$carpeta}/{$nombre}.csv" : null;
+
+        // --- LIMPIAR TABLAS EXISTENTES (PostgreSQL) ---
+        $this->command->info('🧹 Limpiando tablas existentes...');
+
+        // Para PostgreSQL, desactivamos las restricciones temporalmente
+        DB::statement('SET CONSTRAINTS ALL DEFERRED;');
+
+        DB::table('asignaciones')->truncate();
+        DB::table('equipos')->truncate();
+        // DB::table('proveedores')->truncate();
+        DB::table('modelos')->truncate();
+        DB::table('fabricante_tipo_activo')->truncate();
+        DB::table('fabricantes')->truncate();
+        DB::table('tipo_activos')->truncate();
+        DB::table('users')->truncate();
+        DB::table('personas')->truncate();
+        DB::table('cargos')->truncate();
+        DB::table('empresa_sede')->truncate();
+        DB::table('sedes')->truncate();
+        DB::table('empresas')->truncate();
+        DB::table('software')->truncate();
+        DB::table('equipo_software')->truncate();
+
+        DB::statement('SET CONSTRAINTS ALL IMMEDIATE;');
+        $this->command->info('✅ Tablas limpiadas correctamente.');
+
+        // --- CONTINUAR CON LA IMPORTACIÓN ---
+        DB::transaction(function () use ($hoja) {
+            $this->importEmpresas($hoja('empresas'));
+            $this->importSedes($hoja('sedes'));
+            $this->importEmpresaSede($hoja('empresa_sede'));
+            $this->importCargos($hoja('cargos'));
+            $this->importPersonas($hoja('personas'));
+            $this->importUsers($hoja('users'));
+            $this->importTipoActivos($hoja('tipo_activos'));
+            $this->importFabricantes($hoja('fabricantes'));
+            $this->importFabricanteTipoActivo($hoja('fabricante_tipo_activo'));
+            $this->importModelos($hoja('modelos'));
+            // $this->importProveedores($hoja('proveedores'));
+            $this->importEquipos($hoja('equipos'));
+            $this->importAsignaciones($hoja('asignaciones'));
+            $this->importarSoftware($hoja('software'));
+            $this->importarEquipoSoftware($hoja('equipo_software'));
+        });
+
+        $this->command->info('🎉 Importación de DATA_FINAL completada.');
     }
 
-    $reader = IOFactory::createReaderForFile($fullPath);
-    $reader->setReadDataOnly(true);
-    $spreadsheet = $reader->load($fullPath);
+    /**
+     * Carpeta con los CSV al día. Convierte el xlsx solo si faltan los CSV o el xlsx es más nuevo.
+     */
+    protected function prepararCsv(): ?string
+    {
+        $xlsx = storage_path('app/'.$this->xlsxPath);
+        $carpeta = ConvertirXlsxACsv::carpetaCsv($xlsx);
+        $csvListos = is_dir($carpeta) && glob("{$carpeta}/*.csv") !== [];
 
-    DB::transaction(function () use ($spreadsheet) {
-        $this->importEmpresas($spreadsheet->getSheetByName('empresas'));
-        $this->importSedes($spreadsheet->getSheetByName('sedes'));
-        $this->importEmpresaSede($spreadsheet->getSheetByName('empresa_sede'));
-        $this->importCargos($spreadsheet->getSheetByName('cargos'));
-        $this->importPersonas($spreadsheet->getSheetByName('personas'));
-        $this->importUsers($spreadsheet->getSheetByName('users'));
-        $this->importTipoActivos($spreadsheet->getSheetByName('tipo_activos'));
-        $this->importFabricantes($spreadsheet->getSheetByName('fabricantes'));
-        $this->importFabricanteTipoActivo($spreadsheet->getSheetByName('fabricante_tipo_activo'));
-        $this->importModelos($spreadsheet->getSheetByName('modelos'));
-        // $this->importProveedores($spreadsheet->getSheetByName('proveedores'));
-        $this->importEquipos($spreadsheet->getSheetByName('equipos'));
-        $this->importAsignaciones($spreadsheet->getSheetByName('asignaciones'));
-        $this->importarSoftware($spreadsheet->getSheetByName('software'));
-        $this->importarEquipoSoftware($spreadsheet->getSheetByName('equipo_software'));
-    });
+        if ($csvListos && (! file_exists($xlsx) || filemtime($xlsx) <= min(array_map('filemtime', glob("{$carpeta}/*.csv"))))) {
+            $this->command->info("📄 Leyendo CSV de {$carpeta}");
 
-    $this->command->info('🎉 Importación de DATA_FINAL.xlsx completada.');
-}
+            return $carpeta;
+        }
+
+        if (! file_exists($xlsx)) {
+            $this->command->error("No se encontró {$xlsx} ni sus CSV en {$carpeta}");
+
+            return null;
+        }
+
+        $this->command->info('🔄 Convirtiendo el xlsx a CSV (solo esta vez)...');
+        $this->command->call('datos:xlsx-a-csv', ['--archivo' => $this->xlsxPath]);
+
+        return $carpeta;
+    }
 
     // ---------------------------------------------------------------
     // Helpers de lectura/tipos
     // ---------------------------------------------------------------
 
-    /** Itera filas de datos (sin encabezado) como arrays asociativos por índice de columna (0-based). */
-    protected function filas(Worksheet $sheet): \Generator
+    /** Itera las filas de datos de un CSV (sin encabezado) como arrays por índice de columna (0-based). */
+    protected function filas(string $csv): \Generator
     {
-        $highestRow = $sheet->getHighestRow();
-        $highestCol = $sheet->getHighestColumn();
-        for ($row = 2; $row <= $highestRow; $row++) {
-            $values = $sheet->rangeToArray("A{$row}:{$highestCol}{$row}", null, true, false)[0];
+        $archivo = fopen($csv, 'r');
+        fgetcsv($archivo, escape: ''); // encabezado
+        while (($values = fgetcsv($archivo, escape: '')) !== false) {
             if (collect($values)->filter(fn ($v) => $v !== null && $v !== '')->isEmpty()) {
                 continue; // fila vacía
             }
             yield $values;
         }
+        fclose($archivo);
     }
 
     protected function n($valor)
     {
-        if ($valor === null) return null;
+        if ($valor === null) {
+            return null;
+        }
         if (is_string($valor)) {
             $v = trim($valor);
-            if ($v === '' || strtoupper($v) === 'NULL' || $v === '#N/A') return null;
+            if ($v === '' || strtoupper($v) === 'NULL' || $v === '#N/A') {
+                return null;
+            }
+
             return $v;
         }
+
         return $valor;
     }
 
     protected function b($valor, bool $default = false): bool
     {
         $valor = $this->n($valor);
-        if ($valor === null) return $default;
-        if (is_bool($valor)) return $valor;
+        if ($valor === null) {
+            return $default;
+        }
+        if (is_bool($valor)) {
+            return $valor;
+        }
         $v = strtolower(trim((string) $valor));
+
         return in_array($v, ['true', 'verdadero', '1', 'si', 'sí'], true);
     }
 
     protected function i($valor): ?int
     {
         $valor = $this->n($valor);
+
         return $valor === null ? null : (int) $valor;
     }
 
@@ -136,7 +181,9 @@ class DataFinalSeeder extends Seeder
     protected function fecha($valor): ?string
     {
         $valor = $this->n($valor);
-        if ($valor === null) return null;
+        if ($valor === null) {
+            return null;
+        }
         if (is_numeric($valor)) {
             try {
                 return ExcelDate::excelToDateTimeObject($valor)->format('Y-m-d H:i:s');
@@ -145,7 +192,7 @@ class DataFinalSeeder extends Seeder
             }
         }
         try {
-            return \Illuminate\Support\Carbon::parse($valor)->format('Y-m-d H:i:s');
+            return Carbon::parse($valor)->format('Y-m-d H:i:s');
         } catch (\Throwable $e) {
             return null;
         }
@@ -155,9 +202,11 @@ class DataFinalSeeder extends Seeder
     // Importadores por tabla (orden = dependencias)
     // ---------------------------------------------------------------
 
-    protected function importEmpresas(?Worksheet $sheet): void
+    protected function importEmpresas(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,ruc,razon_social,abreviatura,es_matriz,created_at,updated_at,deleted_at,estado,creado_por,actualizado_por,eliminado_por,Columna1
@@ -178,9 +227,11 @@ class DataFinalSeeder extends Seeder
         DB::table('empresas')->insert($filas);
     }
 
-    protected function importSedes(?Worksheet $sheet): void
+    protected function importSedes(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,nombre,localidad,pais,created_at,updated_at,deleted_at,estado,creado_por,actualizado_por,eliminado_por
@@ -198,15 +249,21 @@ class DataFinalSeeder extends Seeder
         DB::table('sedes')->insert($filas);
     }
 
-    protected function importEmpresaSede(?Worksheet $sheet): void
+    protected function importEmpresaSede(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             $empresaId = $this->i($r[1]);
             $sedeId = $this->i($r[2]);
-            if (! in_array($empresaId, $this->idsValidos['empresas'] ?? [], true)) continue;
-            if (! in_array($sedeId, $this->idsValidos['sedes'] ?? [], true)) continue;
+            if (! in_array($empresaId, $this->idsValidos['empresas'] ?? [], true)) {
+                continue;
+            }
+            if (! in_array($sedeId, $this->idsValidos['sedes'] ?? [], true)) {
+                continue;
+            }
             $filas[] = [
                 'id' => $this->i($r[0]),
                 'empresa_id' => $empresaId,
@@ -219,9 +276,11 @@ class DataFinalSeeder extends Seeder
         DB::table('empresa_sede')->insert($filas);
     }
 
-    protected function importCargos(?Worksheet $sheet): void
+    protected function importCargos(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,nombre,descripcion,estado,creado_por,actualizado_por,eliminado_por,Columna1
@@ -238,9 +297,11 @@ class DataFinalSeeder extends Seeder
         DB::table('cargos')->insert($filas);
     }
 
-    protected function importPersonas(?Worksheet $sheet): void
+    protected function importPersonas(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,tipo_documento,numero_documento,nombres,apellidos,correo,Columna1,empresa_id,sede_id,cargo_id,departamento,ciudad,pais,estado,Columna2
@@ -274,9 +335,11 @@ class DataFinalSeeder extends Seeder
         DB::table('personas')->insert($filas);
     }
 
-    protected function importUsers(?Worksheet $sheet): void
+    protected function importUsers(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,name,email,password,estado
@@ -287,7 +350,7 @@ class DataFinalSeeder extends Seeder
                 'email' => $email, // puede ser null: la columna es unique()->nullable() en tu migración
                 'password' => bcrypt($this->n($r[3]) ?? 'Alpha#3000'),
                 'estado' => $this->b($r[4], true),
-                'persona_id'=> $this->i($r[5]),
+                'persona_id' => $this->i($r[5]),
                 'must_change_password' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -296,9 +359,14 @@ class DataFinalSeeder extends Seeder
         // email es unique + nullable: si hay duplicados de email en la hoja, quédate con el primero
         $vistos = [];
         $filas = array_values(array_filter($filas, function ($f) use (&$vistos) {
-            if ($f['email'] === null) return true;
-            if (isset($vistos[$f['email']])) return false;
+            if ($f['email'] === null) {
+                return true;
+            }
+            if (isset($vistos[$f['email']])) {
+                return false;
+            }
             $vistos[$f['email']] = true;
+
             return true;
         }));
         foreach (array_chunk($filas, 200) as $chunk) {
@@ -306,9 +374,11 @@ class DataFinalSeeder extends Seeder
         }
     }
 
-    protected function importTipoActivos(?Worksheet $sheet): void
+    protected function importTipoActivos(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             $filas[] = [
@@ -325,9 +395,11 @@ class DataFinalSeeder extends Seeder
         DB::table('tipo_activos')->insert($filas);
     }
 
-    protected function importFabricantes(?Worksheet $sheet): void
+    protected function importFabricantes(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             $filas[] = [
@@ -342,15 +414,21 @@ class DataFinalSeeder extends Seeder
         DB::table('fabricantes')->insert($filas);
     }
 
-    protected function importFabricanteTipoActivo(?Worksheet $sheet): void
+    protected function importFabricanteTipoActivo(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             $fabId = $this->i($r[1]);
             $tipoId = $this->i($r[2]);
-            if (! in_array($fabId, $this->idsValidos['fabricantes'] ?? [], true)) continue;
-            if (! in_array($tipoId, $this->idsValidos['tipo_activos'] ?? [], true)) continue;
+            if (! in_array($fabId, $this->idsValidos['fabricantes'] ?? [], true)) {
+                continue;
+            }
+            if (! in_array($tipoId, $this->idsValidos['tipo_activos'] ?? [], true)) {
+                continue;
+            }
             $filas[] = [
                 'id' => $this->i($r[0]),
                 'fabricante_id' => $fabId,
@@ -362,16 +440,22 @@ class DataFinalSeeder extends Seeder
         DB::table('fabricante_tipo_activo')->insert($filas);
     }
 
-    protected function importModelos(?Worksheet $sheet): void
+    protected function importModelos(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,tipo_activo_id,fabricante_id,nombre,estado,Columna1
             $tipoId = $this->i($r[1]);
             $fabId = $this->i($r[2]);
-            if (! in_array($tipoId, $this->idsValidos['tipo_activos'] ?? [], true)) continue;
-            if (! in_array($fabId, $this->idsValidos['fabricantes'] ?? [], true)) continue;
+            if (! in_array($tipoId, $this->idsValidos['tipo_activos'] ?? [], true)) {
+                continue;
+            }
+            if (! in_array($fabId, $this->idsValidos['fabricantes'] ?? [], true)) {
+                continue;
+            }
             $filas[] = [
                 'id' => $this->i($r[0]),
                 'tipo_activo_id' => $tipoId,
@@ -393,7 +477,7 @@ class DataFinalSeeder extends Seeder
         DB::table('modelos')->insert($filas);
     }
 
-    // protected function importProveedores(?Worksheet $sheet): void
+    // protected function importProveedores(?string $sheet): void
     // {
     //     if (! $sheet) return;
     //     $filas = [];
@@ -419,6 +503,7 @@ class DataFinalSeeder extends Seeder
     protected function mapEstadoEquipo(?string $valor): string
     {
         $valor = strtoupper((string) $this->n($valor));
+
         return match ($valor) {
             'EN USO' => 'ASIGNADO',
             'DISPONIBLE', 'ASIGNADO', 'RESERVADO', 'INOPERATIVO', 'MANTENIMIENTO', 'INACTIVO', 'BAJA' => $valor,
@@ -426,9 +511,11 @@ class DataFinalSeeder extends Seeder
         };
     }
 
-    protected function importEquipos(?Worksheet $sheet): void
+    protected function importEquipos(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,etiqueta,estado,tipo_activo_id,fabricante_id,modelo_id,empresa_id,numero_serie,color,ultimo_mantenimiento,notas_condicion
@@ -439,7 +526,7 @@ class DataFinalSeeder extends Seeder
             $sedeId = $this->i($r[7]);
 
             $filas[] = [
-                'etiqueta' => $this->n($r[1]) ?? ('EQ-' . $this->i($r[0])),
+                'etiqueta' => $this->n($r[1]) ?? ('EQ-'.$this->i($r[0])),
                 'estado' => $this->mapEstadoEquipo($r[2]),
                 'tipo_activo_id' => in_array($tipoId, $this->idsValidos['tipo_activos'] ?? [], true) ? $tipoId : null,
                 'fabricante_id' => in_array($fabId, $this->idsValidos['fabricantes'] ?? [], true) ? $fabId : null,
@@ -472,14 +559,16 @@ class DataFinalSeeder extends Seeder
         }
     }
 
-    protected function importAsignaciones(?Worksheet $sheet): void
+    protected function importAsignaciones(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         $sinMatch = 0;
         $totalFilas = 0;
         $personasFaltantes = [];
-        
+
         foreach ($this->filas($sheet) as $r) {
             $totalFilas++;
             // id,equipo_id,persona_id,fecha_asignacion,entregado_por,motivo_asignacion,
@@ -488,21 +577,21 @@ class DataFinalSeeder extends Seeder
             if (! in_array($equipoId, $this->idsValidos['equipos'] ?? [], true)) {
                 continue;
             }
-            
+
             // Extraer el ID de persona de "267 ASIGNACION" → 267
             $personaIdStr = $this->n($r[3]) ?? null;
             $personaId = null;
             $personaOriginal = null;
-            
+
             if ($personaIdStr !== null) {
                 $personaOriginal = $personaIdStr;
                 // Extraer solo el número del inicio
-                preg_match('/^(\d+)/', (string)$personaIdStr, $matches);
+                preg_match('/^(\d+)/', (string) $personaIdStr, $matches);
                 $personaId = isset($matches[1]) ? (int) $matches[1] : null;
             }
-            
+
             // Si no se encuentra la persona, permitimos que sea NULL pero guardamos el valor original
-            if ($personaId === null || !in_array($personaId, $this->idsValidos['personas'] ?? [], true)) {
+            if ($personaId === null || ! in_array($personaId, $this->idsValidos['personas'] ?? [], true)) {
                 $sinMatch++;
                 $personasFaltantes[] = $personaOriginal ?? 'NULL';
                 // En lugar de continuar, establecemos persona_id como NULL
@@ -521,7 +610,7 @@ class DataFinalSeeder extends Seeder
                 'fecha_devolucion_estimada' => $this->fecha($r[8]),
                 'recibido_por' => $this->i($r[9]),
                 'motivo_devolucion' => $this->n($r[10]),
-                'observaciones' => trim(($this->n($r[11]) ?? '') . ' [Importado]'),
+                'observaciones' => trim(($this->n($r[11]) ?? '').' [Importado]'),
                 'precio_reposicion' => $this->i($r[12]),
                 'moneda_reposicion' => $this->n($r[13]),
                 'tipo_asignacion' => $this->n($r[14]),
@@ -529,29 +618,34 @@ class DataFinalSeeder extends Seeder
                 'updated_at' => now(),
             ];
         }
-        
+
         foreach (array_chunk($filas, 200) as $chunk) {
             DB::table('asignaciones')->insert($chunk);
         }
-        
+
         $this->command->warn("{$sinMatch} asignaciones se insertaron sin persona (persona_id = NULL).");
-        if (!empty($personasFaltantes)) {
-            $this->command->warn("IDs de personas no encontradas: " . implode(', ', array_slice($personasFaltantes, 0, 20)) . (count($personasFaltantes) > 20 ? ' ...' : ''));
+        if (! empty($personasFaltantes)) {
+            $this->command->warn('IDs de personas no encontradas: '.implode(', ', array_slice($personasFaltantes, 0, 20)).(count($personasFaltantes) > 20 ? ' ...' : ''));
         }
-        $this->command->info("✅ " . count($filas) . " asignaciones insertadas.");
+        $this->command->info('✅ '.count($filas).' asignaciones insertadas.');
     }
 
-    protected function importarSoftware(?Worksheet $sheet): void
+    protected function importarSoftware(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
         $claves = [];
-        foreach($this->filas($sheet) as $r) {
+        foreach ($this->filas($sheet) as $r) {
             // id,tipo,nombre,nombre_mostrar,version,fabricante,arquitectura,descripcion,requiere_licencia,estado
             $version = trim((string) ($this->n($r[4]) ?? ''));
+            // Los antivirus son aplicaciones marcadas (ya no existe el tipo "antivirus")
+            $esAntivirus = $this->n($r[1]) === 'antivirus';
             $fila = [
                 'id' => $this->i($r[0]),
-                'tipo' => $this->n($r[1]),
+                'tipo' => $esAntivirus ? 'aplicacion' : $this->n($r[1]),
+                'es_antivirus' => $esAntivirus,
                 'nombre' => $this->n($r[2]),
                 'nombre_mostrar' => $this->n($r[3]),
                 // La columna no admite NULL: "sin versión" se guarda como '' (N/A también)
@@ -578,18 +672,20 @@ class DataFinalSeeder extends Seeder
             $claves[$clave] = $fila['id'];
             $filas[] = $fila;
         }
-        foreach(array_chunk($filas, 200) as $chunk){
+        foreach (array_chunk($filas, 200) as $chunk) {
             DB::table('software')->insert($chunk);
         }
-        $this->command->info("✅ " . count($filas) . " softwares insertados.");
+        $this->command->info('✅ '.count($filas).' softwares insertados.');
     }
 
-    protected function importarEquipoSoftware(?Worksheet $sheet): void
+    protected function importarEquipoSoftware(?string $sheet): void
     {
-        if (! $sheet) return;
+        if (! $sheet) {
+            return;
+        }
         $filas = [];
-        foreach($this->filas($sheet) as $r) {
-            //id,equipo_id,software_id,created_at,updated_at,deleted_at,creado_por,actualizado_por,eliminado_por,fecha_instalacion,fecha_caducidad,version
+        foreach ($this->filas($sheet) as $r) {
+            // id,equipo_id,software_id,created_at,updated_at,deleted_at,creado_por,actualizado_por,eliminado_por,fecha_instalacion,fecha_caducidad,version
             $filas[] = [
                 'id' => $this->i($r[0]),
                 'equipo_id' => $this->i($r[1]),
@@ -600,9 +696,9 @@ class DataFinalSeeder extends Seeder
                 'updated_at' => now(),
             ];
         }
-        foreach(array_chunk($filas, 200) as $chunk){
+        foreach (array_chunk($filas, 200) as $chunk) {
             DB::table('equipo_software')->insert($chunk);
         }
-        $this->command->info("✅ " . count($filas) . " equipo_software insertados.");
+        $this->command->info('✅ '.count($filas).' equipo_software insertados.');
     }
 }

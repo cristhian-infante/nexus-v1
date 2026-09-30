@@ -31,14 +31,14 @@ class AsignacionService
         $query = Asignacion::with(['equipo', 'persona', 'creador'])
             ->orderBy('fecha_asignacion', 'desc');
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->whereHas('equipo', fn($q) => $q->where('etiqueta', 'ILIKE', "%{$search}%"))
-                  ->orWhereHas('persona', fn($q) => $q
-                      ->where('nombres', 'ILIKE', "%{$search}%")
-                      ->orWhere('apellidos', 'ILIKE', "%{$search}%")
-                      ->orWhere('numero_documento', 'ILIKE', "%{$search}%"));
+                $q->whereHas('equipo', fn ($q) => $q->where('etiqueta', 'ILIKE', "%{$search}%"))
+                    ->orWhereHas('persona', fn ($q) => $q
+                        ->where('nombres', 'ILIKE', "%{$search}%")
+                        ->orWhere('apellidos', 'ILIKE', "%{$search}%")
+                        ->orWhere('numero_documento', 'ILIKE', "%{$search}%"));
             });
         }
 
@@ -51,13 +51,13 @@ class AsignacionService
             ->with(['equipo', 'persona', 'eliminador'])
             ->orderBy('deleted_at', 'desc');
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->whereHas('equipo', fn($q) => $q->where('etiqueta', 'ILIKE', "%{$search}%"))
-                  ->orWhereHas('persona', fn($q) => $q
-                      ->where('nombres', 'ILIKE', "%{$search}%")
-                      ->orWhere('apellidos', 'ILIKE', "%{$search}%"));
+                $q->whereHas('equipo', fn ($q) => $q->where('etiqueta', 'ILIKE', "%{$search}%"))
+                    ->orWhereHas('persona', fn ($q) => $q
+                        ->where('nombres', 'ILIKE', "%{$search}%")
+                        ->orWhere('apellidos', 'ILIKE', "%{$search}%"));
             });
         }
 
@@ -87,7 +87,7 @@ class AsignacionService
             ]);
 
         return [
-            'equipos'  => $equipos,
+            'equipos' => $equipos,
             'personas' => $personas,
         ];
     }
@@ -99,15 +99,15 @@ class AsignacionService
     public function asignarEquipo(array $datos, array $files = [], array $checklist = []): Asignacion
     {
         // Validar negocio
-        $equipo  = $this->validarEquipo($datos['equipo_id']);
+        $equipo = $this->validarEquipo($datos['equipo_id']);
         $persona = $this->validarPersona($datos['persona_id']);
 
-        $confirmarDoble = !empty($datos['confirmar_doble_asignacion']);
+        $confirmarDoble = ! empty($datos['confirmar_doble_asignacion']);
 
         // Lock contra concurrencia
         $lock = Cache::lock("asignar-equipo:persona:{$persona->id}", 10);
 
-        if (!$lock->get()) {
+        if (! $lock->get()) {
             throw ValidationException::withMessages([
                 'general' => 'Ya hay una asignación en proceso para esta persona. Intenta de nuevo en unos segundos.',
             ]);
@@ -121,25 +121,25 @@ class AsignacionService
             $asignacionActiva = Asignacion::where('persona_id', $persona->id)
                 ->whereNull('fecha_devolucion')
                 ->with([
-                    'equipo' => fn($q) => $q->withTrashed(),
+                    'equipo' => fn ($q) => $q->withTrashed(),
                     'equipo.tipoActivo',
                     'equipo.fabricante',
                     'equipo.modelo',
                 ])
                 ->first();
 
-            if ($asignacionActiva && !$confirmarDoble) {
+            if ($asignacionActiva && ! $confirmarDoble) {
                 $equipoActivo = $asignacionActiva->equipo;
 
                 // ✅ Construir payload y SERIALIZARLO con json_encode ANTES
                 //    de pasarlo a withMessages (Laravel no acepta arrays anidados)
                 $payload = json_encode([
-                    'id'               => $asignacionActiva->id,
-                    'equipo_etiqueta'  => $equipoActivo?->etiqueta ?? 'Sin etiqueta',
-                    'equipo_nombre'    => $this->nombreEquipo($equipoActivo),
-                    'tipo_activo'      => $equipoActivo?->tipoActivo?->nombre,
-                    'fabricante'       => $equipoActivo?->fabricante?->nombre,
-                    'modelo'           => $equipoActivo?->modelo?->nombre,
+                    'id' => $asignacionActiva->id,
+                    'equipo_etiqueta' => $equipoActivo?->etiqueta ?? 'Sin etiqueta',
+                    'equipo_nombre' => $this->nombreEquipo($equipoActivo),
+                    'tipo_activo' => $equipoActivo?->tipoActivo?->nombre,
+                    'fabricante' => $equipoActivo?->fabricante?->nombre,
+                    'modelo' => $equipoActivo?->modelo?->nombre,
                     'fecha_asignacion' => $asignacionActiva->fecha_asignacion
                         ? Carbon::parse($asignacionActiva->fecha_asignacion)->format('d/m/Y')
                         : 'Sin fecha',
@@ -147,34 +147,34 @@ class AsignacionService
 
                 throw ValidationException::withMessages([
                     'tiene_asignacion_activa' => 'La persona ya tiene un equipo asignado.',
-                    'asignacion_activa'       => $payload,
+                    'asignacion_activa' => $payload,
                 ]);
             }
 
             return DB::transaction(function () use ($datos, $files, $checklist, $equipo, $persona) {
                 $asignacion = Asignacion::create([
-                    'equipo_id'                 => $equipo->id,
-                    'persona_id'                => $persona->id,
-                    'fecha_asignacion'          => $datos['fecha_asignacion'],
-                    'fecha_devolucion'          => null,
+                    'equipo_id' => $equipo->id,
+                    'persona_id' => $persona->id,
+                    'fecha_asignacion' => $datos['fecha_asignacion'],
+                    'fecha_devolucion' => null,
                     'fecha_devolucion_estimada' => $datos['fecha_devolucion_estimada'] ?? null,
-                    'motivo_asignacion'         => $datos['tipo_asignacion'] ?? 'ASIGNACION_DIRECTA',
-                    'observaciones'             => $datos['observaciones'] ?? null,
-                    'precio_reposicion'         => $datos['precio_reposicion'] ?? null,
-                    'moneda_reposicion'         => $datos['moneda_reposicion'] ?? 'PEN',
-                    'entregado_por'             => auth()->id(),
-                    'recibido_por'              => null,
-                    'tipo_asignacion'           => $datos['tipo_asignacion'] ?? 'ASIGNACION_DIRECTA',
-                    'creado_por'                => auth()->id(),
-                    'actualizado_por'           => auth()->id(),
+                    'motivo_asignacion' => $datos['tipo_asignacion'] ?? 'ASIGNACION_DIRECTA',
+                    'observaciones' => $datos['observaciones'] ?? null,
+                    'precio_reposicion' => $datos['precio_reposicion'] ?? null,
+                    'moneda_reposicion' => $datos['moneda_reposicion'] ?? 'PEN',
+                    'entregado_por' => auth()->id(),
+                    'recibido_por' => null,
+                    'tipo_asignacion' => $datos['tipo_asignacion'] ?? 'ASIGNACION_DIRECTA',
+                    'creado_por' => auth()->id(),
+                    'actualizado_por' => auth()->id(),
                 ]);
 
                 // Actualizar equipo
                 $datosEquipo = [
-                    'nombre_pc'         => $datos['nombre_pc'] ?? null,
+                    'nombre_pc' => $datos['nombre_pc'] ?? null,
                     'nombre_usuario_pc' => $datos['nombre_usuario_pc'] ?? null,
-                    'estado'            => 'ASIGNADO',
-                    'actualizado_por'   => auth()->id(),
+                    'estado' => 'ASIGNADO',
+                    'actualizado_por' => auth()->id(),
                 ];
 
                 if ($persona->sede_id) {
@@ -208,11 +208,11 @@ class AsignacionService
             throw $e;
         } catch (\Throwable $e) {
             Log::error('Error al asignar equipo', [
-                'equipo_id'  => $datos['equipo_id'] ?? null,
+                'equipo_id' => $datos['equipo_id'] ?? null,
                 'persona_id' => $datos['persona_id'] ?? null,
-                'error'      => $e->getMessage(),
-                'file'       => $e->getFile(),
-                'line'       => $e->getLine(),
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
             ]);
 
             throw ValidationException::withMessages([
@@ -237,11 +237,11 @@ class AsignacionService
 
         DB::transaction(function () use ($asignacion, $datos, $files) {
             $asignacion->update([
-                'fecha_devolucion'  => $datos['fecha_devolucion'] ?? now(),
+                'fecha_devolucion' => $datos['fecha_devolucion'] ?? now(),
                 'motivo_devolucion' => $datos['motivo_devolucion'] ?? 'Devolución de equipo',
-                'observaciones'     => $datos['notas'] ?? $asignacion->observaciones,
-                'recibido_por'      => auth()->id(),
-                'actualizado_por'   => auth()->id(),
+                'observaciones' => $datos['notas'] ?? $asignacion->observaciones,
+                'recibido_por' => auth()->id(),
+                'actualizado_por' => auth()->id(),
             ]);
 
             // Acta de devolución
@@ -249,8 +249,8 @@ class AsignacionService
                 $asignacion,
                 [
                     'motivo_devolucion' => $datos['motivo_devolucion'] ?? null,
-                    'estado_fisico'     => $datos['estado_fisico'] ?? null,
-                    'accesorios'        => $datos['accesorios'] ?? [],
+                    'estado_fisico' => $datos['estado_fisico'] ?? null,
+                    'accesorios' => $datos['accesorios'] ?? [],
                 ],
                 $datos['notas'] ?? null
             );
@@ -278,7 +278,7 @@ class AsignacionService
 
             // Liberar equipo con el nuevo estado
             $asignacion->equipo->update([
-                'estado'          => $nuevoEstado,
+                'estado' => $nuevoEstado,
                 'actualizado_por' => auth()->id(),
             ]);
 
@@ -291,7 +291,7 @@ class AsignacionService
 
     public function eliminar(Asignacion $asignacion, int $usuarioId): void
     {
-        if (!$asignacion->fecha_devolucion) {
+        if (! $asignacion->fecha_devolucion) {
             throw ValidationException::withMessages([
                 'error' => 'No puedes eliminar una asignación vigente. Primero registra la devolución.',
             ]);
@@ -327,7 +327,7 @@ class AsignacionService
     {
         $equipo = Equipo::find($equipoId);
 
-        if (!$equipo) {
+        if (! $equipo) {
             throw ValidationException::withMessages([
                 'equipo_id' => 'El equipo no existe.',
             ]);
@@ -346,13 +346,13 @@ class AsignacionService
     {
         $persona = Persona::find($personaId);
 
-        if (!$persona) {
+        if (! $persona) {
             throw ValidationException::withMessages([
                 'persona_id' => 'La persona no existe.',
             ]);
         }
 
-        if (!$persona->estado) {
+        if (! $persona->estado) {
             throw ValidationException::withMessages([
                 'persona_id' => 'La persona no está activa.',
             ]);
@@ -367,7 +367,7 @@ class AsignacionService
      */
     private function nombreEquipo(?Equipo $equipo): string
     {
-        if (!$equipo) {
+        if (! $equipo) {
             return 'Equipo no disponible';
         }
 
@@ -376,7 +376,7 @@ class AsignacionService
             $equipo->modelo?->nombre,
         ]);
 
-        if (!empty($partes)) {
+        if (! empty($partes)) {
             $nombre = implode(' ', $partes);
         } elseif ($equipo->etiqueta) {
             $nombre = $equipo->etiqueta;
@@ -400,37 +400,41 @@ class AsignacionService
         array $notas,
         string $tipoEvento
     ): void {
-        if (empty($archivos)) return;
+        if (empty($archivos)) {
+            return;
+        }
 
         $year = date('Y');
 
         foreach ($archivos as $index => $archivo) {
-            if (!$archivo instanceof UploadedFile) continue;
+            if (! $archivo instanceof UploadedFile) {
+                continue;
+            }
 
             $categoria = $categorias[$index] ?? 'OTRO';
-            $nota      = $notas[$index] ?? null;
+            $nota = $notas[$index] ?? null;
 
-            $filename = $equipo->etiqueta . "_{$tipoEvento}_" . Str::uuid() . '.' . $archivo->getClientOriginalExtension();
-            $path     = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipoEvento}/{$filename}";
+            $filename = $equipo->etiqueta."_{$tipoEvento}_".Str::uuid().'.'.$archivo->getClientOriginalExtension();
+            $path = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipoEvento}/{$filename}";
 
             Storage::disk('uploads')->put($path, file_get_contents($archivo));
 
             Evidencia::create([
-                'equipo_id'          => $equipo->id,
-                'asignacion_id'      => $asignacion->id,
-                'acta_id'            => $acta->id,
-                'solicitud_infra_id' => null,
-                'tipo_evento'        => $tipoEvento,
-                'categoria'          => $categoria,
-                'disco'              => 'uploads',
-                'ruta_archivo'       => $path,
-                'nombre_original'    => $archivo->getClientOriginalName(),
-                'mime_type'          => $archivo->getMimeType(),
-                'tamano_bytes'       => $archivo->getSize(),
-                'hash_sha256'        => hash_file('sha256', $archivo->getRealPath()),
-                'notas'              => $nota,
-                'creado_por'         => auth()->id(),
-                'actualizado_por'    => auth()->id(),
+                'equipo_id' => $equipo->id,
+                'asignacion_id' => $asignacion->id,
+                'acta_id' => $acta->id,
+                'solicitud_id' => null,
+                'tipo_evento' => $tipoEvento,
+                'categoria' => $categoria,
+                'disco' => 'uploads',
+                'ruta_archivo' => $path,
+                'nombre_original' => $archivo->getClientOriginalName(),
+                'mime_type' => $archivo->getMimeType(),
+                'tamano_bytes' => $archivo->getSize(),
+                'hash_sha256' => hash_file('sha256', $archivo->getRealPath()),
+                'notas' => $nota,
+                'creado_por' => auth()->id(),
+                'actualizado_por' => auth()->id(),
             ]);
         }
     }

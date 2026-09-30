@@ -12,6 +12,7 @@ export interface Licencia {
     cantidad_puestos: number;
     proveedor: string | null;
     numero_documento: string | null;
+    documento_url: string | null;
     costo: string | null;
     moneda: 'PEN' | 'USD' | null;
     fecha_adquisicion: string | null;
@@ -27,6 +28,8 @@ export interface Licencia {
     dias_para_vencer: number | null;
     tiene_clave: boolean;
     instalaciones_count?: number;
+    // Instalaciones del mismo software que esperan licencia
+    sin_licencia_count?: number;
     software?: { id: number; tipo: string; nombre: string; nombre_mostrar: string | null; version: string } | null;
     creador?: { name: string } | null;
     actualizador?: { name: string } | null;

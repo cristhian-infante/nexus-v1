@@ -3,23 +3,24 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolesSeeder extends Seeder
 {
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // ============================================================
         // PERMISOS DE SETTINGS (para reusar)
         // ============================================================
-        $settingsPerfil       = 'settings.profile.editar';
-        $settingsPassword     = 'settings.password.editar';
-        $settings2FA          = 'settings.twofactor.gestionar';
-        $settingsApariencia   = 'settings.apariencia.editar';
-        $settingsEliminar     = 'settings.cuenta.eliminar';
+        $settingsPerfil = 'settings.profile.editar';
+        $settingsPassword = 'settings.password.editar';
+        $settings2FA = 'settings.twofactor.gestionar';
+        $settingsApariencia = 'settings.apariencia.editar';
+        $settingsEliminar = 'settings.cuenta.eliminar';
 
         // Paquete completo de settings (perfil + password + 2FA + apariencia + eliminar)
         $settingsFull = [$settingsPerfil, $settingsPassword, $settings2FA, $settingsApariencia, $settingsEliminar];
@@ -89,8 +90,6 @@ class RolesSeeder extends Seeder
                 'inventario.modelos.ver-detalle',
                 'inventario.sistemas-operativos.ver',
                 'inventario.sistemas-operativos.ver-detalle',
-                'inventario.antivirus.ver',
-                'inventario.antivirus.ver-detalle',
                 'inventario.aplicaciones.ver',
                 'inventario.aplicaciones.ver-detalle',
                 'inventario.licencias.ver',
@@ -151,7 +150,6 @@ class RolesSeeder extends Seeder
                 'inventario.fabricantes.ver',
                 'inventario.modelos.ver',
                 'inventario.sistemas-operativos.ver',
-                'inventario.antivirus.ver',
                 'inventario.aplicaciones.ver',
                 'inventario.licencias.ver',
                 // Inventario - Equipos
@@ -298,7 +296,7 @@ class RolesSeeder extends Seeder
         $empleadoRole->syncPermissions(
             Permission::whereIn('name', array_merge([
                 'inventario.actas.ver',
-                'inventario.actas.descargar-pdf'
+                'inventario.actas.descargar-pdf',
             ], $settingsBasic))->get()  // Empleado: solo password y 2FA
         );
 

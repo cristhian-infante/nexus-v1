@@ -7,9 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\User;
-use App\Models\Evidencia;
-use App\Models\Acta;
 
 class Asignacion extends Model
 {
@@ -18,7 +15,7 @@ class Asignacion extends Model
     protected $table = 'asignaciones';
 
     protected $fillable = [
-        'solicitud_infra_id',
+        'solicitud_id',
         'equipo_id',
         'persona_id',
         'fecha_asignacion',
@@ -107,9 +104,10 @@ class Asignacion extends Model
         return $this->belongsTo(Persona::class);
     }
 
-    public function solicitudInfra(): BelongsTo
+    /** Solicitud de la que nació (la vincula TI al atenderla). */
+    public function solicitud(): BelongsTo
     {
-        return $this->belongsTo(SolicitudInfra::class, 'solicitud_infra_id');
+        return $this->belongsTo(Solicitud::class);
     }
 
     // ─── EVIDENCIAS ─────────────────────────────────────────

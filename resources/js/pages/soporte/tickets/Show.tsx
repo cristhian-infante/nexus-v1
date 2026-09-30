@@ -44,6 +44,7 @@ import { AsignarMenu } from './components/AsignarMenu';
 import { Conversacion } from './components/Conversacion';
 import { EquipoBuscador } from './components/EquipoBuscador';
 import { ListaAdjuntos } from './components/ListaAdjuntos';
+import { PanelPlazos } from './components/PanelPlazos';
 import { SelectCampo } from './components/SelectCampo';
 import { IndicadorEnVivo, useTicketEnVivo } from './components/tiempo-real';
 
@@ -282,8 +283,24 @@ export default function TicketsShow({
                                 <p className="text-sm text-muted-foreground">
                                     {puede.confirmar
                                         ? 'TI lo marcó como resuelto. Confírmalo para cerrarlo, o cuéntanos qué sigue fallando.'
-                                        : 'Si el problema volvió, reábrelo y seguimos en este mismo hilo.'}
+                                        : ticket.cerrado_por_silencio
+                                          ? 'Se cerró automáticamente porque no se confirmó a tiempo. Si el problema sigue, reábrelo y seguimos en este mismo hilo.'
+                                          : 'Si el problema volvió, reábrelo y seguimos en este mismo hilo.'}
                                 </p>
+                                {puede.confirmar &&
+                                    ticket.cierre_automatico_at && (
+                                        <p
+                                            className="mt-1 text-xs text-muted-foreground"
+                                            suppressHydrationWarning
+                                        >
+                                            Si no respondes, se cerrará
+                                            automáticamente el{' '}
+                                            {fechaHora(
+                                                ticket.cierre_automatico_at,
+                                            )}
+                                            .
+                                        </p>
+                                    )}
                             </div>
                         </div>
                         <div className="flex shrink-0 gap-2">
@@ -502,6 +519,11 @@ export default function TicketsShow({
                                 </Form>
                             </Panel>
                         )}
+
+                        <PanelPlazos
+                            sla={ticket.sla_detalle}
+                            creadoAt={ticket.created_at}
+                        />
 
                         <Panel titulo="Personas">
                             <div className="space-y-3 py-1">

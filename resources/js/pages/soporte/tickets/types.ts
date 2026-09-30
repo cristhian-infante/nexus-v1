@@ -6,6 +6,28 @@ export type Opcion = { value: string; label: string };
 
 export type Tecnico = { id: number; name: string };
 
+export type EstadoPlazo =
+    | 'a_tiempo'
+    | 'por_vencer'
+    | 'vencida'
+    | 'pausada'
+    | 'cumplida'
+    | 'incumplida'
+    | 'sin_plazo';
+
+export type SlaResolucion = {
+    estado: EstadoPlazo;
+    vence_at: string | null;
+    restante_segundos: number | null;
+    pausado_desde: string | null;
+};
+
+export type SlaRespuesta = {
+    estado: 'pendiente' | 'vencida' | 'cumplida' | 'incumplida' | 'sin_plazo';
+    vence_at: string | null;
+    cumplida_at: string | null;
+};
+
 export type EstadoTicket =
     'nuevo' | 'en_progreso' | 'esperando_usuario' | 'resuelto' | 'cerrado';
 export type PrioridadTicket = 'baja' | 'media' | 'alta' | 'critica';
@@ -29,6 +51,7 @@ export type TicketResumen = {
     created_at: string;
     updated_at: string;
     respuestas_count: number | null;
+    sla: SlaResolucion;
 };
 
 export type Adjunto = {
@@ -54,6 +77,9 @@ export type TicketDetalle = TicketResumen & {
     } | null;
     creador_correo: string | null;
     resuelto_at: string | null;
+    sla_detalle: { respuesta: SlaRespuesta; resolucion: SlaResolucion };
+    cierre_automatico_at: string | null;
+    cerrado_por_silencio: boolean;
     cerrado_at: string | null;
     adjuntos: Adjunto[];
 };
@@ -96,6 +122,7 @@ export type TicketsIndexProps = {
         resueltos_por_confirmar: number;
         asignados?: number;
         sin_asignar?: number;
+        vencidos?: number;
     };
     estados: Opcion[];
     prioridades: Opcion[];

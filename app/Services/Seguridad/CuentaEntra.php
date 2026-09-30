@@ -25,6 +25,7 @@ final readonly class CuentaEntra
         public ?string $apellidos,
         public ?string $documento,
         public ?string $tipoEmpleado,
+        public ?string $departamento,
         public bool $habilitada,
         public array $grupos,
         public array $roles,
@@ -45,6 +46,8 @@ final readonly class CuentaEntra
             apellidos: self::texto($datos['surname'] ?? null),
             documento: self::documentoValido($datos['faxNumber'] ?? null),
             tipoEmpleado: self::texto($datos['employeeType'] ?? null),
+            // Área del AD ("Departamento"): sugiere el área al pedir una solicitud
+            departamento: self::texto($datos['department'] ?? null),
             // Si Graph no envía el campo se asume habilitada (Microsoft ya rechaza cuentas bloqueadas)
             habilitada: ($datos['accountEnabled'] ?? true) !== false,
             grupos: array_values(array_map('strval', (array) ($datos['groups'] ?? []))),

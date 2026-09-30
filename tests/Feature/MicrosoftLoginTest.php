@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\Area;
 use App\Models\Persona;
 use App\Models\User;
 use App\Services\Rrhh\DatosPersonaRrhh;
 use App\Services\Rrhh\DirectorioRrhh;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -259,4 +261,41 @@ test('la pantalla de login oculta el formulario de contraseña salvo en /login?l
     $this->get(route('login'))->assertInertia(fn ($page) => $page
         ->where('microsoftHabilitado', false)
         ->where('mostrarLoginLocal', true));
+});
+
+test('guarda el departamento del AD y crea su área con el mismo nombre si no existe', function () {
+    Area::create(['nombre' => 'Contabilidad']);
+
+    iniciarSesionConMicrosoft(['department' => 'CONTABILIDAD']);
+
+    expect(User::sole()->area_ad)->toBe('CONTABILIDAD')
+        ->and(Area::count())->toBe(1);
+
+    auth()->logout();
+    iniciarSesionConMicrosoft(['department' => 'Gestión Humana']);
+
+    $nueva = Area::where('nombre', 'Gestión Humana')->sole();
+    expect($nueva->jefe_id)->toBeNull()
+        ->and($nueva->gerente_id)->toBeNull();
+});
+
+test('lee el jefe inmediato del AD al iniciar sesión, sin bloquear el ingreso si no hay', function () {
+    // Primer ingreso: con jefe. Segundo: sin jefe en el AD (Graph responde 404)
+    Http::fake(['graph.microsoft.com/v1.0/me/manager*' => Http::sequence()
+        ->push(['displayName' => 'Luis Velásquez (OSF-PAI)', 'mail' => 'Luis.Velasquez@osf.pe'])
+        ->push(['error' => ['code' => 'Request_ResourceNotFound']], 404)]);
+
+    Socialite::fake('microsoft', cuentaMicrosoft()->setToken('token-de-prueba'));
+    $this->get(route('auth.microsoft.callback'))->assertRedirect(route('dashboard'));
+
+    expect(User::sole()->jefe_ad_nombre)->toBe('Luis Velásquez')
+        ->and(User::sole()->jefe_ad_correo)->toBe('luis.velasquez@osf.pe');
+    Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer token-de-prueba'));
+
+    // Sin jefe en el AD (Graph responde 404): queda vacío y entra igual
+    auth()->logout();
+    Socialite::fake('microsoft', cuentaMicrosoft()->setToken('token-de-prueba'));
+    $this->get(route('auth.microsoft.callback'))->assertRedirect(route('dashboard'));
+
+    expect(User::sole()->jefe_ad_nombre)->toBeNull();
 });

@@ -1,18 +1,20 @@
 // resources/js/pages/software/licencias/components/Actions.tsx
 import { useState } from 'react';
-import { KeyRound, MoreHorizontal, Pencil, Power, Trash2 } from 'lucide-react';
+import { Eye, KeyRound, MoreHorizontal, Pencil, Power, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { Licencia } from '../types';
 import { useLicenciaActions } from '../hooks/use-licencia-actions';
 import LicenciaFormDialog from './LicenciaFormDialog';
+import { LicenciaDetalleDialog } from './LicenciaDetalleDialog';
 import { VerClaveDialog } from './VerClaveDialog';
 
 export default function Actions({ licencia }: { licencia: Licencia }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const [editOpen, setEditOpen] = useState(false);
     const [claveOpen, setClaveOpen] = useState(false);
+    const [detalleOpen, setDetalleOpen] = useState(false);
     const { can } = usePermissions();
     const acciones = useLicenciaActions(licencia);
 
@@ -32,6 +34,10 @@ export default function Actions({ licencia }: { licencia: Licencia }) {
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={ejecutar(() => setDetalleOpen(true))}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        Ver detalles
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={ejecutar(() => setEditOpen(true))} disabled={!can('inventario.licencias.editar')}>
                         <Pencil className="mr-2 h-4 w-4" />
                         Editar
@@ -61,6 +67,7 @@ export default function Actions({ licencia }: { licencia: Licencia }) {
             </DropdownMenu>
 
             <LicenciaFormDialog open={editOpen} onOpenChange={setEditOpen} licencia={licencia} />
+            {detalleOpen && <LicenciaDetalleDialog licencia={licencia} open={detalleOpen} onOpenChange={setDetalleOpen} />}
             {claveOpen && <VerClaveDialog licencia={licencia} open={claveOpen} onOpenChange={setClaveOpen} />}
         </>
     );

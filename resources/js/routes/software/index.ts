@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::index
- * @see app/Http/Controllers/Software/SoftwareController.php:33
+ * @see app/Http/Controllers/Software/SoftwareController.php:32
  * @route '/software/{tipo}'
  */
 export const index = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::index
- * @see app/Http/Controllers/Software/SoftwareController.php:33
+ * @see app/Http/Controllers/Software/SoftwareController.php:32
  * @route '/software/{tipo}'
  */
 index.url = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ index.url = (args: { tipo: string | number } | [tipo: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::index
- * @see app/Http/Controllers/Software/SoftwareController.php:33
+ * @see app/Http/Controllers/Software/SoftwareController.php:32
  * @route '/software/{tipo}'
  */
 index.get = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ index.get = (args: { tipo: string | number } | [tipo: string | number ] | string
 })
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::index
- * @see app/Http/Controllers/Software/SoftwareController.php:33
+ * @see app/Http/Controllers/Software/SoftwareController.php:32
  * @route '/software/{tipo}'
  */
 index.head = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ index.head = (args: { tipo: string | number } | [tipo: string | number ] | strin
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::index
- * @see app/Http/Controllers/Software/SoftwareController.php:33
+ * @see app/Http/Controllers/Software/SoftwareController.php:32
  * @route '/software/{tipo}'
  */
     const indexForm = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ index.head = (args: { tipo: string | number } | [tipo: string | number ] | strin
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::index
- * @see app/Http/Controllers/Software/SoftwareController.php:33
+ * @see app/Http/Controllers/Software/SoftwareController.php:32
  * @route '/software/{tipo}'
  */
         indexForm.get = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.head = (args: { tipo: string | number } | [tipo: string | number ] | strin
         })
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::index
- * @see app/Http/Controllers/Software/SoftwareController.php:33
+ * @see app/Http/Controllers/Software/SoftwareController.php:32
  * @route '/software/{tipo}'
  */
         indexForm.head = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -98,7 +98,7 @@ index.head = (args: { tipo: string | number } | [tipo: string | number ] | strin
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::trashed
- * @see app/Http/Controllers/Software/SoftwareController.php:43
+ * @see app/Http/Controllers/Software/SoftwareController.php:42
  * @route '/software/{tipo}/papelera'
  */
 export const trashed = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ trashed.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::trashed
- * @see app/Http/Controllers/Software/SoftwareController.php:43
+ * @see app/Http/Controllers/Software/SoftwareController.php:42
  * @route '/software/{tipo}/papelera'
  */
 trashed.url = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -141,7 +141,7 @@ trashed.url = (args: { tipo: string | number } | [tipo: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::trashed
- * @see app/Http/Controllers/Software/SoftwareController.php:43
+ * @see app/Http/Controllers/Software/SoftwareController.php:42
  * @route '/software/{tipo}/papelera'
  */
 trashed.get = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -150,7 +150,7 @@ trashed.get = (args: { tipo: string | number } | [tipo: string | number ] | stri
 })
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::trashed
- * @see app/Http/Controllers/Software/SoftwareController.php:43
+ * @see app/Http/Controllers/Software/SoftwareController.php:42
  * @route '/software/{tipo}/papelera'
  */
 trashed.head = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -160,7 +160,7 @@ trashed.head = (args: { tipo: string | number } | [tipo: string | number ] | str
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::trashed
- * @see app/Http/Controllers/Software/SoftwareController.php:43
+ * @see app/Http/Controllers/Software/SoftwareController.php:42
  * @route '/software/{tipo}/papelera'
  */
     const trashedForm = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -170,7 +170,7 @@ trashed.head = (args: { tipo: string | number } | [tipo: string | number ] | str
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::trashed
- * @see app/Http/Controllers/Software/SoftwareController.php:43
+ * @see app/Http/Controllers/Software/SoftwareController.php:42
  * @route '/software/{tipo}/papelera'
  */
         trashedForm.get = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -179,7 +179,7 @@ trashed.head = (args: { tipo: string | number } | [tipo: string | number ] | str
         })
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::trashed
- * @see app/Http/Controllers/Software/SoftwareController.php:43
+ * @see app/Http/Controllers/Software/SoftwareController.php:42
  * @route '/software/{tipo}/papelera'
  */
         trashedForm.head = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -195,7 +195,7 @@ trashed.head = (args: { tipo: string | number } | [tipo: string | number ] | str
     trashed.form = trashedForm
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::store
- * @see app/Http/Controllers/Software/SoftwareController.php:57
+ * @see app/Http/Controllers/Software/SoftwareController.php:56
  * @route '/software/{tipo}'
  */
 export const store = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -210,7 +210,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::store
- * @see app/Http/Controllers/Software/SoftwareController.php:57
+ * @see app/Http/Controllers/Software/SoftwareController.php:56
  * @route '/software/{tipo}'
  */
 store.url = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -238,7 +238,7 @@ store.url = (args: { tipo: string | number } | [tipo: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::store
- * @see app/Http/Controllers/Software/SoftwareController.php:57
+ * @see app/Http/Controllers/Software/SoftwareController.php:56
  * @route '/software/{tipo}'
  */
 store.post = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -248,7 +248,7 @@ store.post = (args: { tipo: string | number } | [tipo: string | number ] | strin
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::store
- * @see app/Http/Controllers/Software/SoftwareController.php:57
+ * @see app/Http/Controllers/Software/SoftwareController.php:56
  * @route '/software/{tipo}'
  */
     const storeForm = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -258,7 +258,7 @@ store.post = (args: { tipo: string | number } | [tipo: string | number ] | strin
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::store
- * @see app/Http/Controllers/Software/SoftwareController.php:57
+ * @see app/Http/Controllers/Software/SoftwareController.php:56
  * @route '/software/{tipo}'
  */
         storeForm.post = (args: { tipo: string | number } | [tipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -269,7 +269,7 @@ store.post = (args: { tipo: string | number } | [tipo: string | number ] | strin
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::update
- * @see app/Http/Controllers/Software/SoftwareController.php:66
+ * @see app/Http/Controllers/Software/SoftwareController.php:65
  * @route '/software/{tipo}/{software}'
  */
 export const update = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -284,7 +284,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::update
- * @see app/Http/Controllers/Software/SoftwareController.php:66
+ * @see app/Http/Controllers/Software/SoftwareController.php:65
  * @route '/software/{tipo}/{software}'
  */
 update.url = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -312,7 +312,7 @@ update.url = (args: { tipo: string | number, software: number | { id: number } }
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::update
- * @see app/Http/Controllers/Software/SoftwareController.php:66
+ * @see app/Http/Controllers/Software/SoftwareController.php:65
  * @route '/software/{tipo}/{software}'
  */
 update.put = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -322,7 +322,7 @@ update.put = (args: { tipo: string | number, software: number | { id: number } }
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::update
- * @see app/Http/Controllers/Software/SoftwareController.php:66
+ * @see app/Http/Controllers/Software/SoftwareController.php:65
  * @route '/software/{tipo}/{software}'
  */
     const updateForm = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -337,7 +337,7 @@ update.put = (args: { tipo: string | number, software: number | { id: number } }
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::update
- * @see app/Http/Controllers/Software/SoftwareController.php:66
+ * @see app/Http/Controllers/Software/SoftwareController.php:65
  * @route '/software/{tipo}/{software}'
  */
         updateForm.put = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -353,7 +353,7 @@ update.put = (args: { tipo: string | number, software: number | { id: number } }
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::destroy
- * @see app/Http/Controllers/Software/SoftwareController.php:86
+ * @see app/Http/Controllers/Software/SoftwareController.php:85
  * @route '/software/{tipo}/{software}'
  */
 export const destroy = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -368,7 +368,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::destroy
- * @see app/Http/Controllers/Software/SoftwareController.php:86
+ * @see app/Http/Controllers/Software/SoftwareController.php:85
  * @route '/software/{tipo}/{software}'
  */
 destroy.url = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -396,7 +396,7 @@ destroy.url = (args: { tipo: string | number, software: number | { id: number } 
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::destroy
- * @see app/Http/Controllers/Software/SoftwareController.php:86
+ * @see app/Http/Controllers/Software/SoftwareController.php:85
  * @route '/software/{tipo}/{software}'
  */
 destroy.delete = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -406,7 +406,7 @@ destroy.delete = (args: { tipo: string | number, software: number | { id: number
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::destroy
- * @see app/Http/Controllers/Software/SoftwareController.php:86
+ * @see app/Http/Controllers/Software/SoftwareController.php:85
  * @route '/software/{tipo}/{software}'
  */
     const destroyForm = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -421,7 +421,7 @@ destroy.delete = (args: { tipo: string | number, software: number | { id: number
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::destroy
- * @see app/Http/Controllers/Software/SoftwareController.php:86
+ * @see app/Http/Controllers/Software/SoftwareController.php:85
  * @route '/software/{tipo}/{software}'
  */
         destroyForm.delete = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -437,7 +437,7 @@ destroy.delete = (args: { tipo: string | number, software: number | { id: number
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::cambiarEstado
- * @see app/Http/Controllers/Software/SoftwareController.php:75
+ * @see app/Http/Controllers/Software/SoftwareController.php:74
  * @route '/software/{tipo}/{software}/cambiar-estado'
  */
 export const cambiarEstado = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -452,7 +452,7 @@ cambiarEstado.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::cambiarEstado
- * @see app/Http/Controllers/Software/SoftwareController.php:75
+ * @see app/Http/Controllers/Software/SoftwareController.php:74
  * @route '/software/{tipo}/{software}/cambiar-estado'
  */
 cambiarEstado.url = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -480,7 +480,7 @@ cambiarEstado.url = (args: { tipo: string | number, software: number | { id: num
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::cambiarEstado
- * @see app/Http/Controllers/Software/SoftwareController.php:75
+ * @see app/Http/Controllers/Software/SoftwareController.php:74
  * @route '/software/{tipo}/{software}/cambiar-estado'
  */
 cambiarEstado.patch = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -490,7 +490,7 @@ cambiarEstado.patch = (args: { tipo: string | number, software: number | { id: n
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::cambiarEstado
- * @see app/Http/Controllers/Software/SoftwareController.php:75
+ * @see app/Http/Controllers/Software/SoftwareController.php:74
  * @route '/software/{tipo}/{software}/cambiar-estado'
  */
     const cambiarEstadoForm = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -505,7 +505,7 @@ cambiarEstado.patch = (args: { tipo: string | number, software: number | { id: n
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::cambiarEstado
- * @see app/Http/Controllers/Software/SoftwareController.php:75
+ * @see app/Http/Controllers/Software/SoftwareController.php:74
  * @route '/software/{tipo}/{software}/cambiar-estado'
  */
         cambiarEstadoForm.patch = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -521,7 +521,7 @@ cambiarEstado.patch = (args: { tipo: string | number, software: number | { id: n
     cambiarEstado.form = cambiarEstadoForm
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::restaurar
- * @see app/Http/Controllers/Software/SoftwareController.php:95
+ * @see app/Http/Controllers/Software/SoftwareController.php:94
  * @route '/software/{tipo}/{software}/restaurar'
  */
 export const restaurar = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -536,7 +536,7 @@ restaurar.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::restaurar
- * @see app/Http/Controllers/Software/SoftwareController.php:95
+ * @see app/Http/Controllers/Software/SoftwareController.php:94
  * @route '/software/{tipo}/{software}/restaurar'
  */
 restaurar.url = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -564,7 +564,7 @@ restaurar.url = (args: { tipo: string | number, software: number | { id: number 
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::restaurar
- * @see app/Http/Controllers/Software/SoftwareController.php:95
+ * @see app/Http/Controllers/Software/SoftwareController.php:94
  * @route '/software/{tipo}/{software}/restaurar'
  */
 restaurar.patch = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -574,7 +574,7 @@ restaurar.patch = (args: { tipo: string | number, software: number | { id: numbe
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::restaurar
- * @see app/Http/Controllers/Software/SoftwareController.php:95
+ * @see app/Http/Controllers/Software/SoftwareController.php:94
  * @route '/software/{tipo}/{software}/restaurar'
  */
     const restaurarForm = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -589,7 +589,7 @@ restaurar.patch = (args: { tipo: string | number, software: number | { id: numbe
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::restaurar
- * @see app/Http/Controllers/Software/SoftwareController.php:95
+ * @see app/Http/Controllers/Software/SoftwareController.php:94
  * @route '/software/{tipo}/{software}/restaurar'
  */
         restaurarForm.patch = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -605,7 +605,7 @@ restaurar.patch = (args: { tipo: string | number, software: number | { id: numbe
     restaurar.form = restaurarForm
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/SoftwareController.php:104
+ * @see app/Http/Controllers/Software/SoftwareController.php:103
  * @route '/software/{tipo}/{software}/eliminar-definitivo'
  */
 export const eliminarDefinitivo = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -620,7 +620,7 @@ eliminarDefinitivo.definition = {
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/SoftwareController.php:104
+ * @see app/Http/Controllers/Software/SoftwareController.php:103
  * @route '/software/{tipo}/{software}/eliminar-definitivo'
  */
 eliminarDefinitivo.url = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -648,7 +648,7 @@ eliminarDefinitivo.url = (args: { tipo: string | number, software: number | { id
 
 /**
 * @see \App\Http\Controllers\Software\SoftwareController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/SoftwareController.php:104
+ * @see app/Http/Controllers/Software/SoftwareController.php:103
  * @route '/software/{tipo}/{software}/eliminar-definitivo'
  */
 eliminarDefinitivo.delete = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -658,7 +658,7 @@ eliminarDefinitivo.delete = (args: { tipo: string | number, software: number | {
 
     /**
 * @see \App\Http\Controllers\Software\SoftwareController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/SoftwareController.php:104
+ * @see app/Http/Controllers/Software/SoftwareController.php:103
  * @route '/software/{tipo}/{software}/eliminar-definitivo'
  */
     const eliminarDefinitivoForm = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -673,7 +673,7 @@ eliminarDefinitivo.delete = (args: { tipo: string | number, software: number | {
 
             /**
 * @see \App\Http\Controllers\Software\SoftwareController::eliminarDefinitivo
- * @see app/Http/Controllers/Software/SoftwareController.php:104
+ * @see app/Http/Controllers/Software/SoftwareController.php:103
  * @route '/software/{tipo}/{software}/eliminar-definitivo'
  */
         eliminarDefinitivoForm.delete = (args: { tipo: string | number, software: number | { id: number } } | [tipo: string | number, software: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

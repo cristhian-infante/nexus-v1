@@ -4,16 +4,24 @@ namespace App\Http\Controllers\Tickets;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tickets\AplicacionInternaRequest;
+use App\Http\Requests\Tickets\CoberturaTecnicoRequest;
 use App\Http\Requests\Tickets\ModuloSigaRequest;
 use App\Http\Requests\Tickets\TicketCategoriaRequest;
+use App\Http\Requests\Tickets\TicketSlaRequest;
+use App\Http\Requests\Tickets\ZonaRequest;
 use App\Models\AplicacionInterna;
 use App\Models\ModuloSiga;
+use App\Models\Sede;
 use App\Models\TicketCategoria;
+use App\Models\User;
+use App\Models\Zona;
 use App\Services\Tickets\CatalogoService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -127,6 +135,58 @@ class CatalogoController extends Controller implements HasMiddleware
         $this->service->eliminar($aplicacion);
 
         return $this->toast('Aplicación eliminada.');
+    }
+
+    // =========================================================
+    //  ZONAS Y SEDES
+    // =========================================================
+
+    public function storeZona(ZonaRequest $request): RedirectResponse
+    {
+        Zona::create($request->validated());
+
+        return $this->toast('Zona creada.');
+    }
+
+    public function updateZona(ZonaRequest $request, Zona $zona): RedirectResponse
+    {
+        $zona->update($request->validated());
+
+        return $this->toast('Zona actualizada.');
+    }
+
+    /** Sus sedes quedan sin zona (se reparten solo a técnicos que cubren todas). */
+    public function destroyZona(Zona $zona): RedirectResponse
+    {
+        $zona->delete();
+
+        return $this->toast('Zona eliminada.');
+    }
+
+    public function zonaSede(Request $request, Sede $sede): RedirectResponse
+    {
+        $datos = $request->validate(['zona_id' => ['nullable', 'integer', Rule::exists('zonas', 'id')]]);
+        $this->service->asignarZona($sede, $datos['zona_id'] ?? null);
+
+        return $this->toast("Zona de {$sede->nombre} actualizada.");
+    }
+
+    // =========================================================
+    //  TÉCNICOS Y TIEMPOS
+    // =========================================================
+
+    public function coberturaTecnico(CoberturaTecnicoRequest $request, User $tecnico): RedirectResponse
+    {
+        $this->service->guardarCobertura($tecnico, $request->validated());
+
+        return $this->toast("Cobertura de {$tecnico->name} guardada.");
+    }
+
+    public function updateSlas(TicketSlaRequest $request): RedirectResponse
+    {
+        $this->service->guardarSlas($request->validated('slas'));
+
+        return $this->toast('Tiempos de atención guardados. Aplican a los tickets nuevos y a los que cambien de prioridad.');
     }
 
     // =========================================================

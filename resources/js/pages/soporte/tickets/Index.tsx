@@ -8,6 +8,7 @@ import {
     Plus,
     UserCheck,
     UserX,
+    AlarmClock,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import tickets from '@/routes/soporte/tickets';
@@ -119,6 +120,15 @@ export default function TicketsIndex({
                       color: 'text-amber-600 bg-amber-500/10',
                       query: { vista: 'sin_asignar' },
                   },
+                  {
+                      clave: 'vencidos',
+                      titulo: 'Vencidos',
+                      ayuda: 'Pasaron su plazo de resolución',
+                      valor: resumen.vencidos ?? 0,
+                      icono: AlarmClock,
+                      color: 'text-red-600 bg-red-500/10',
+                      query: { vista: 'vencidos' },
+                  },
               ]
             : []),
         {
@@ -176,7 +186,7 @@ export default function TicketsIndex({
                 <div
                     className={cn(
                         'grid grid-cols-2 gap-3',
-                        esTi ? 'xl:grid-cols-4' : 'lg:max-w-2xl',
+                        esTi ? 'sm:grid-cols-3 xl:grid-cols-5' : 'lg:max-w-2xl',
                     )}
                 >
                     {bandejas.map((b) => {

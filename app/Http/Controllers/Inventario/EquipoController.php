@@ -10,17 +10,16 @@ use App\Http\Requests\Inventario\Equipo\UpdateChecklistSeguridadRequest;
 use App\Http\Requests\Inventario\Equipo\UpdateEquipoRequest;
 use App\Models\Equipo;
 use App\Services\Inventario\Equipos\EquipoService;
+use App\Services\Software\AsignacionLicencias;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class EquipoController extends Controller implements HasMiddleware
 {
-    public function __construct(private EquipoService $equipoService)
-    {
-    }
+    public function __construct(private EquipoService $equipoService) {}
 
     public static function middleware(): array
     {
@@ -40,21 +39,21 @@ class EquipoController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         [$query, $filters] = $this->equipoService->buildIndexQuery($request);
-        $aux               = $this->equipoService->getIndexAuxData($request);
+        $aux = $this->equipoService->getIndexAuxData($request);
 
-        $perPage     = 10;
+        $perPage = 10;
         $currentPage = $request->page ?? 1;
-        $equipos     = $query->paginate($perPage, ['*'], 'page', $currentPage);
+        $equipos = $query->paginate($perPage, ['*'], 'page', $currentPage);
 
         return Inertia::render('inventario/equipos/index', [
-            'equipos'      => $equipos,
-            'search'       => $request->input('search', ''),
-            'filters'      => $filters,
-            'fabricantes'  => $aux['fabricantes'],
-            'tipoActivos'  => $aux['tipoActivos'],
-            'modelos'      => $aux['modelos'],
-            'empresas'     => $aux['empresas'],
-            'sedes'        => $aux['sedes'],
+            'equipos' => $equipos,
+            'search' => $request->input('search', ''),
+            'filters' => $filters,
+            'fabricantes' => $aux['fabricantes'],
+            'tipoActivos' => $aux['tipoActivos'],
+            'modelos' => $aux['modelos'],
+            'empresas' => $aux['empresas'],
+            'sedes' => $aux['sedes'],
             'countDeleted' => Equipo::onlyTrashed()->count(),
         ]);
     }
@@ -80,25 +79,25 @@ class EquipoController extends Controller implements HasMiddleware
             return redirect()
                 ->route('inventario.equipos.show', $equipo->etiqueta)
                 ->with([
-                    'toast'     => [
-                        'type'    => 'success',
+                    'toast' => [
+                        'type' => 'success',
                         'message' => 'Equipo creado exitosamente.',
                     ],
-                    'equipo'    => $equipo,
+                    'equipo' => $equipo,
                     'equipo_id' => $equipo->id,
                 ]);
         } catch (\Exception $e) {
-            \Log::error('Error al crear equipo: ' . $e->getMessage());
+            \Log::error('Error al crear equipo: '.$e->getMessage());
 
             return redirect()->back()
-                ->withErrors(['error' => 'Ocurrió un error al crear el equipo: ' . $e->getMessage()])
+                ->withErrors(['error' => 'Ocurrió un error al crear el equipo: '.$e->getMessage()])
                 ->withInput();
         }
     }
 
     public function edit(Equipo $equipo)
     {
-        $data           = $this->equipoService->getFormData();
+        $data = $this->equipoService->getFormData();
         $data['equipo'] = $equipo->load([
             'tipoActivo',
             'fabricante',
@@ -120,24 +119,24 @@ class EquipoController extends Controller implements HasMiddleware
             $equipo = $this->equipoService->update((int) $id, $request);
 
             Inertia::flash('toast', [
-                'type'    => 'success',
+                'type' => 'success',
                 'message' => 'Equipo actualizado exitosamente.',
             ]);
 
             return redirect()->route('inventario.equipos.show', $equipo->etiqueta);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             Inertia::flash('toast', [
-                'type'    => 'error',
+                'type' => 'error',
                 'message' => 'El equipo no existe.',
             ]);
 
             return redirect()->route('inventario.equipos.index');
         } catch (\Exception $e) {
-            \Log::error('Error al actualizar equipo: ' . $e->getMessage());
+            \Log::error('Error al actualizar equipo: '.$e->getMessage());
 
             Inertia::flash('toast', [
-                'type'    => 'error',
-                'message' => 'Ocurrió un error al actualizar el equipo: ' . $e->getMessage(),
+                'type' => 'error',
+                'message' => 'Ocurrió un error al actualizar el equipo: '.$e->getMessage(),
             ]);
 
             return redirect()->back()->withInput();
@@ -163,8 +162,8 @@ class EquipoController extends Controller implements HasMiddleware
             'asignacionActual.persona',
             'checklist_seguridad.verificador:id,name',
             // La vista muestra solo el más reciente de cada uno
-            'mantenimientos'  => fn ($q) => $q->latest('fecha_mantenimiento'),
-            'item_compra'     => fn ($q) => $q->latest('id'),
+            'mantenimientos' => fn ($q) => $q->latest('fecha_mantenimiento'),
+            'item_compra' => fn ($q) => $q->latest('id'),
             'item_compra.compra',
             'estadoHistorial.usuario:id,name',
         ]);
@@ -172,6 +171,7 @@ class EquipoController extends Controller implements HasMiddleware
 
         return Inertia::render('inventario/equipos/show/index', [
             'equipo' => $equipo,
+            'licencias' => app(AsignacionLicencias::class)->licenciasDelEquipo($equipo),
         ]);
     }
 
@@ -182,7 +182,7 @@ class EquipoController extends Controller implements HasMiddleware
         $equipo->delete();
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Equipo eliminado exitosamente.',
         ]);
 
@@ -204,14 +204,14 @@ class EquipoController extends Controller implements HasMiddleware
             });
         }
 
-        $perPage     = 10;
+        $perPage = 10;
         $currentPage = $request->page ?? 1;
 
         $equipos = $query->paginate($perPage, ['*'], 'page', $currentPage);
 
         return Inertia::render('inventario/equipos/trashed', [
             'equipos' => $equipos,
-            'search'  => $request->search,
+            'search' => $request->search,
         ]);
     }
 
@@ -220,7 +220,7 @@ class EquipoController extends Controller implements HasMiddleware
         $equipo->restore();
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Equipo restaurado exitosamente.',
         ]);
 
@@ -232,7 +232,7 @@ class EquipoController extends Controller implements HasMiddleware
         $equipo->forceDelete();
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Equipo eliminado permanentemente.',
         ]);
 
@@ -250,7 +250,7 @@ class EquipoController extends Controller implements HasMiddleware
         $this->equipoService->toggleStatus($equipo, $validated, $request->user()->id);
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Estado del equipo actualizado.',
         ]);
 
@@ -274,7 +274,7 @@ class EquipoController extends Controller implements HasMiddleware
         $equipo->checklist_seguridad()->create([
             ...$request->validated(),
             'fecha_verificacion' => now(),
-            'verificado_por'     => auth()->id(),
+            'verificado_por' => auth()->id(),
             'creado_por' => auth()->id(),
         ]);
 
@@ -291,15 +291,15 @@ class EquipoController extends Controller implements HasMiddleware
             $checklist->update([
                 ...$request->validated(),
                 'fecha_verificacion' => now(),
-                'verificado_por'     => auth()->id(),
-                'actualizado_por'    => auth()->id(),
+                'verificado_por' => auth()->id(),
+                'actualizado_por' => auth()->id(),
             ]);
         } else {
             $equipo->checklist_seguridad()->create([
                 ...$request->validated(),
                 'fecha_verificacion' => now(),
-                'verificado_por'     => auth()->id(),
-                'creado_por'         => auth()->id(),
+                'verificado_por' => auth()->id(),
+                'creado_por' => auth()->id(),
             ]);
         }
 

@@ -6,6 +6,8 @@ import {
     Database,
     FileCheck,
     Headset,
+    ClipboardList,
+    ChartColumn,
     Settings2,
     LayoutGrid,
     Package,
@@ -38,6 +40,8 @@ import software from '@/routes/software';
 import licencias from '@/routes/licencias';
 import tickets from '@/routes/soporte/tickets';
 import soporteCatalogos from '@/routes/soporte/catalogos';
+import solicitudesRutas from '@/routes/soporte/solicitudes';
+import reportesSoporte from '@/routes/soporte/reportes';
 
 const mainNavGroup: NavGroup[] = [
     {
@@ -59,6 +63,18 @@ const mainNavGroup: NavGroup[] = [
                 href: tickets.index(),
                 icon: Headset,
                 permission: 'soporte.tickets.crear',
+            },
+            {
+                title: 'Solicitudes',
+                href: solicitudesRutas.index(),
+                icon: ClipboardList,
+                permission: 'soporte.solicitudes.crear',
+            },
+            {
+                title: 'Reportes',
+                href: reportesSoporte.index(),
+                icon: ChartColumn,
+                permission: 'soporte.reportes.ver',
             },
             {
                 title: 'Catálogos de soporte',
@@ -86,11 +102,6 @@ const mainNavGroup: NavGroup[] = [
                         title: 'Sistemas Operativos',
                         href: software.index({ tipo: 'sistemas-operativos' }),
                         permission: 'inventario.sistemas-operativos.ver',
-                    },
-                    {
-                        title: 'Antivirus',
-                        href: software.index({ tipo: 'antivirus' }),
-                        permission: 'inventario.antivirus.ver',
                     },
                     {
                         title: 'Aplicaciones',

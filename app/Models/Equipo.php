@@ -2,42 +2,28 @@
 
 namespace App\Models;
 
+use App\Enums\TipoSoftware;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\TipoActivo;
-use App\Models\Fabricante;
-use App\Models\Modelo;
-use App\Models\Software;
-use App\Enums\TipoSoftware;
 use Illuminate\Support\Collection;
-use App\Models\Empresa;
-use App\Models\Sede;
-use App\Models\Asignacion;
-use App\Models\User;
-use App\Models\Evidencia;
-use App\Models\Proveedor;
-use App\Models\ChecklistSeguridad;
-use App\Models\CompraItem;
-use App\Models\Mantenimiento;
-use App\Models\Compra;
-use App\Models\EquipoEstadoHistorial;
 
 class Equipo extends Model
 {
     use SoftDeletes;
+
     protected $table = 'equipos';
-    
+
     public function getRouteKeyName()
     {
         return 'etiqueta';
     }
-    
+
     protected $fillable = [
-        'etiqueta', 'estado', 'modalidad_adquisicion','precio_compra','precio_alquiler','archivo_adquisicion',
+        'etiqueta', 'estado', 'modalidad_adquisicion', 'precio_compra', 'precio_alquiler', 'archivo_adquisicion',
         'tipo_activo_id', 'fabricante_id', 'modelo_id', 'empresa_id', 'sede_id',
         'numero_serie', 'color', 'ip', 'mac_wifi', 'mac_ethernet',
         'nombre_pc', 'nombre_usuario_pc', 'dominio', 'os_licenciado',
@@ -63,12 +49,23 @@ class Equipo extends Model
         'deleted_at' => 'datetime',
     ];
 
-    //RELACIONES CON CATÁLOGOS
-    public function tipoActivo(): BelongsTo { return $this->belongsTo(TipoActivo::class); }
-    public function fabricante(): BelongsTo {  return $this->belongsTo(Fabricante::class); }
-    public function modelo(): BelongsTo {  return $this->belongsTo(Modelo::class); }
+    // RELACIONES CON CATÁLOGOS
+    public function tipoActivo(): BelongsTo
+    {
+        return $this->belongsTo(TipoActivo::class);
+    }
 
-    // SOFTWARE INSTALADO (tabla equipo_software): 1 sistema operativo, 0-1 antivirus, N aplicaciones
+    public function fabricante(): BelongsTo
+    {
+        return $this->belongsTo(Fabricante::class);
+    }
+
+    public function modelo(): BelongsTo
+    {
+        return $this->belongsTo(Modelo::class);
+    }
+
+    // SOFTWARE INSTALADO (tabla equipo_software): 1 sistema operativo, 0-1 antivirus (aplicación marcada), N aplicaciones
     public function software(): BelongsToMany
     {
         return $this->belongsToMany(Software::class, 'equipo_software')
@@ -88,41 +85,113 @@ class Equipo extends Model
         return $this->software->filter(fn (Software $s) => $s->tipo === $tipo)->values();
     }
 
-    public function getSistemaOperativoAttribute(): ?Software { return $this->softwareDeTipo(TipoSoftware::SistemaOperativo)->first(); }
-    public function getAntivirusAttribute(): ?Software { return $this->softwareDeTipo(TipoSoftware::Antivirus)->first(); }
-    public function getAplicacionesAttribute(): Collection { return $this->softwareDeTipo(TipoSoftware::Aplicacion); }
+    public function getSistemaOperativoAttribute(): ?Software
+    {
+        return $this->softwareDeTipo(TipoSoftware::SistemaOperativo)->first();
+    }
 
-    //RELACIONES EXISTENTES
-    public function empresa(): BelongsTo  {  return $this->belongsTo(Empresa::class)->withTrashed(); }
-    public function proveedor(): BelongsTo { return $this->belongsTo(Proveedor::class)->withTrashed(); }
-    public function sede(): BelongsTo {  return $this->belongsTo(Sede::class)->withTrashed(); }
-    public function asignaciones(): HasMany { return $this->hasMany(Asignacion::class)->orderByDesc('fecha_asignacion'); }
-    public function asignacionActual(): HasOne { return $this->hasOne(Asignacion::class)->whereNull('fecha_devolucion'); }
-    public function usuarioActual(): ?Persona { return $this->asignacionActual?->persona; }
-    public function checklist_seguridad(): HasOne { return $this->hasOne(ChecklistSeguridad::class); }
-    public function mantenimientos(): HasMany { return $this->hasMany(Mantenimiento::class); }
-    public function item_compra(): HasMany { return $this->hasMany(CompraItem::class); }
-    
-    public function creador(): BelongsTo { return $this->belongsTo(User::class, 'creado_por'); }
-    public function actualizador(): BelongsTo { return $this->belongsTo(User::class, 'actualizado_por'); }
-    public function eliminador(): BelongsTo { return $this->belongsTo(User::class, 'eliminado_por'); }
-    
+    public function getAntivirusAttribute(): ?Software
+    {
+        return $this->softwareDeTipo(TipoSoftware::Aplicacion)->first(fn (Software $s) => $s->es_antivirus);
+    }
 
-    //MÉTODO PARA AUTOCOMPLETAR DESDE MODELO
-    public function autocompletarDesdeModelo(): void {
-        if (!$this->modelo) { return; }
+    public function getAplicacionesAttribute(): Collection
+    {
+        return $this->softwareDeTipo(TipoSoftware::Aplicacion)->reject(fn (Software $s) => $s->is($this->antivirus))->values();
+    }
+
+    // RELACIONES EXISTENTES
+    public function empresa(): BelongsTo
+    {
+        return $this->belongsTo(Empresa::class)->withTrashed();
+    }
+
+    public function proveedor(): BelongsTo
+    {
+        return $this->belongsTo(Proveedor::class)->withTrashed();
+    }
+
+    public function sede(): BelongsTo
+    {
+        return $this->belongsTo(Sede::class)->withTrashed();
+    }
+
+    public function asignaciones(): HasMany
+    {
+        return $this->hasMany(Asignacion::class)->orderByDesc('fecha_asignacion');
+    }
+
+    public function asignacionActual(): HasOne
+    {
+        return $this->hasOne(Asignacion::class)->whereNull('fecha_devolucion');
+    }
+
+    public function usuarioActual(): ?Persona
+    {
+        return $this->asignacionActual?->persona;
+    }
+
+    public function checklist_seguridad(): HasOne
+    {
+        return $this->hasOne(ChecklistSeguridad::class);
+    }
+
+    public function mantenimientos(): HasMany
+    {
+        return $this->hasMany(Mantenimiento::class);
+    }
+
+    public function item_compra(): HasMany
+    {
+        return $this->hasMany(CompraItem::class);
+    }
+
+    public function creador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creado_por');
+    }
+
+    public function actualizador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actualizado_por');
+    }
+
+    public function eliminador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'eliminado_por');
+    }
+
+    // MÉTODO PARA AUTOCOMPLETAR DESDE MODELO
+    public function autocompletarDesdeModelo(): void
+    {
+        if (! $this->modelo) {
+            return;
+        }
         $especificaciones = $this->modelo->especificaciones_base ?? [];
-        if (isset($especificaciones['cpu']) && empty($this->cpu)) { $this->cpu = $especificaciones['cpu']; }
-        if (isset($especificaciones['ram_gb']) && empty($this->ram_gb)) { $this->ram_gb = $especificaciones['ram_gb']; }
-        if (isset($especificaciones['disco_duro_gb']) && empty($this->disco_duro_gb)) { $this->disco_duro_gb = $especificaciones['disco_duro_gb']; }
-        if (isset($especificaciones['ssd_gb']) && empty($this->ssd_gb)) { $this->ssd_gb = $especificaciones['ssd_gb']; }
-        if (empty($this->tipo_activo_id) && $this->modelo->tipo_activo_id) { $this->tipo_activo_id = $this->modelo->tipo_activo_id; }
-        if (empty($this->fabricante_id) && $this->modelo->fabricante_id) { $this->fabricante_id = $this->modelo->fabricante_id; }
+        if (isset($especificaciones['cpu']) && empty($this->cpu)) {
+            $this->cpu = $especificaciones['cpu'];
+        }
+        if (isset($especificaciones['ram_gb']) && empty($this->ram_gb)) {
+            $this->ram_gb = $especificaciones['ram_gb'];
+        }
+        if (isset($especificaciones['disco_duro_gb']) && empty($this->disco_duro_gb)) {
+            $this->disco_duro_gb = $especificaciones['disco_duro_gb'];
+        }
+        if (isset($especificaciones['ssd_gb']) && empty($this->ssd_gb)) {
+            $this->ssd_gb = $especificaciones['ssd_gb'];
+        }
+        if (empty($this->tipo_activo_id) && $this->modelo->tipo_activo_id) {
+            $this->tipo_activo_id = $this->modelo->tipo_activo_id;
+        }
+        if (empty($this->fabricante_id) && $this->modelo->fabricante_id) {
+            $this->fabricante_id = $this->modelo->fabricante_id;
+        }
         $this->save();
     }
 
     // OBTENER ESPECIFICACIONES COMPLETAS
-    public function getEspecificacionesCompletasAttribute(): array {
+    public function getEspecificacionesCompletasAttribute(): array
+    {
         return [
             'tipo' => $this->tipoActivo?->nombre,
             'fabricante' => $this->fabricante?->nombre,
@@ -137,21 +206,46 @@ class Equipo extends Model
     }
 
     // SCOPES
-    public function scopeActivos($query) { return $query->where('estado', 'ACTIVO'); }
-    public function scopeDisponibles($query) { return $query->whereDoesntHave('asignacionActual'); }
-    public function scopePorTipo($query, $tipoId) { return $query->where('tipo_activo_id', $tipoId); }
-    public function scopePorModelo($query, $modeloId) { return $query->where('modelo_id', $modeloId); }
-    public function scopePorEmpresa($query, $empresaId) { return $query->where('empresa_id', $empresaId); }
-    public function scopePorSede($query, $sedeId) { return $query->where('sede_id', $sedeId); }
+    public function scopeActivos($query)
+    {
+        return $query->where('estado', 'ACTIVO');
+    }
+
+    public function scopeDisponibles($query)
+    {
+        return $query->whereDoesntHave('asignacionActual');
+    }
+
+    public function scopePorTipo($query, $tipoId)
+    {
+        return $query->where('tipo_activo_id', $tipoId);
+    }
+
+    public function scopePorModelo($query, $modeloId)
+    {
+        return $query->where('modelo_id', $modeloId);
+    }
+
+    public function scopePorEmpresa($query, $empresaId)
+    {
+        return $query->where('empresa_id', $empresaId);
+    }
+
+    public function scopePorSede($query, $sedeId)
+    {
+        return $query->where('sede_id', $sedeId);
+    }
 
     // MÉTODO ASIGNAR
-    public function asignarA(Usuario $usuario, ?string $motivo = null, ?\DateTimeInterface $fecha = null): Asignacion {
+    public function asignarA(Usuario $usuario, ?string $motivo = null, ?\DateTimeInterface $fecha = null): Asignacion
+    {
         $fecha ??= now();
         $this->asignacionActual?->update([
             'fecha_devolucion' => $fecha,
             'motivo' => $motivo ?? 'Reasignación automática',
             'creado_por' => auth()->id() ?? 'system',
         ]);
+
         return $this->asignaciones()->create([
             'usuario_id' => $usuario->id,
             'fecha_asignacion' => $fecha,
@@ -162,7 +256,8 @@ class Equipo extends Model
     }
 
     // MÉTODO DAR DE BAJA
-    public function darDeBaja(string $motivo): void {
+    public function darDeBaja(string $motivo): void
+    {
         $this->update([
             'estado' => 'INACTIVO',
             'motivo_baja' => $motivo,
@@ -180,9 +275,9 @@ class Equipo extends Model
     /**
      * Todas las evidencias del equipo
      */
-    public function evidencias(): HasMany 
-    { 
-        return $this->hasMany(Evidencia::class, 'equipo_id'); 
+    public function evidencias(): HasMany
+    {
+        return $this->hasMany(Evidencia::class, 'equipo_id');
     }
 
     /**
@@ -223,8 +318,11 @@ class Equipo extends Model
 
     // === FIN RELACIONES DE EVIDENCIAS ===
 
-    //RELACION DE FIRMAS
-    public function firmas() { return $this->morphMany(Firma::class, 'firmable'); }
+    // RELACION DE FIRMAS
+    public function firmas()
+    {
+        return $this->morphMany(Firma::class, 'firmable');
+    }
 
     // Compra activa que actualmente "posee" este equipo, si existe
     public function compraActiva(?int $exceptCompraId = null)
@@ -242,17 +340,17 @@ class Equipo extends Model
     {
         return $query->whereDoesntHave('item_compra', function ($q) use ($exceptCompraId) {
             $q->whereHas('compra', fn ($c) => $c->whereIn('estado_compra', Compra::ESTADOS_ACTIVOS))
-            ->when($exceptCompraId, fn ($q2) => $q2->where('compra_id', '!=', $exceptCompraId));
+                ->when($exceptCompraId, fn ($q2) => $q2->where('compra_id', '!=', $exceptCompraId));
         });
     }
-    public function estadoHistorial(): HasMany
-{
-    return $this->hasMany(EquipoEstadoHistorial::class)->orderByDesc('fecha_cambio');
-}
 
-public function ultimoCambioEstado(): HasOne
-{
-    return $this->hasOne(EquipoEstadoHistorial::class)->latestOfMany('fecha_cambio');
-}
-    
+    public function estadoHistorial(): HasMany
+    {
+        return $this->hasMany(EquipoEstadoHistorial::class)->orderByDesc('fecha_cambio');
+    }
+
+    public function ultimoCambioEstado(): HasOne
+    {
+        return $this->hasOne(EquipoEstadoHistorial::class)->latestOfMany('fecha_cambio');
+    }
 }

@@ -10,6 +10,7 @@ import {
     IconoCategoriaCaja,
     PrioridadBadge,
 } from './badges';
+import { PlazoBadge } from './PlazoBadge';
 
 export function TicketMobileCard({ ticket }: { ticket: TicketResumen }) {
     return (
@@ -44,6 +45,10 @@ export function TicketMobileCard({ ticket }: { ticket: TicketResumen }) {
                         </span>
                     )}
                     <Fecha iso={ticket.updated_at} />
+                    {ticket.sla.estado !== 'sin_plazo' &&
+                        ticket.estado !== 'cerrado' && (
+                            <PlazoBadge sla={ticket.sla} />
+                        )}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs">
                     {ticket.asignado ? (

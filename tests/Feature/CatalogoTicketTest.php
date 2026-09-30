@@ -3,9 +3,12 @@
 use App\Enums\GrupoTicket;
 use App\Models\AplicacionInterna;
 use App\Models\ModuloSiga;
+use App\Models\Sede;
 use App\Models\Ticket;
 use App\Models\TicketCategoria;
+use App\Models\TicketSla;
 use App\Models\User;
+use App\Models\Zona;
 use Database\Seeders\TicketsSeeder;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -126,4 +129,64 @@ test('una aplicación solo puede tener como responsable a un técnico', function
     // Sin responsable: sus tickets se reparten como los demás
     $this->actingAs($this->admin)->put(route('soporte.catalogos.aplicaciones.update', $app), [...$datos, 'responsable_id' => null]);
     expect($app->fresh()->responsable_id)->toBeNull();
+});
+
+// =========================================================
+//  ZONAS, COBERTURA Y TIEMPOS (fase 3)
+// =========================================================
+
+test('los catálogos incluyen zonas, sedes, técnicos y tiempos', function () {
+    $this->actingAs($this->admin)->get(route('soporte.catalogos.index'))
+        ->assertInertia(fn ($page) => $page
+            ->has('zonas', 3)
+            ->has('slas', 4)
+            ->where('slas.0.prioridad', 'baja')
+            ->has('tecnicos', 1)
+            ->where('tecnicos.0.configurado', false));
+});
+
+test('crea zonas y asigna la zona de una sede', function () {
+    $this->actingAs($this->admin)->post(route('soporte.catalogos.zonas.store'), ['nombre' => 'Oriente'])->assertSessionHasNoErrors();
+    $oriente = Zona::where('nombre', 'Oriente')->sole();
+    $sede = Sede::create(['nombre' => 'Planta Tarapoto']);
+
+    $this->actingAs($this->admin)->patch(route('soporte.catalogos.sedes.zona', $sede), ['zona_id' => $oriente->id]);
+    expect($sede->fresh()->zona_id)->toBe($oriente->id);
+
+    $this->actingAs($this->admin)->post(route('soporte.catalogos.zonas.store'), ['nombre' => 'Norte'])->assertSessionHasErrors('nombre');
+});
+
+test('guarda la cobertura de un técnico; vacío de zonas significa todas', function () {
+    $norte = Zona::where('nombre', 'Norte')->sole();
+    $hardware = TicketCategoria::where('nombre', 'Hardware')->sole();
+
+    $this->actingAs($this->admin)->put(route('soporte.catalogos.tecnicos.cobertura', $this->tecnico), [
+        'disponible' => true,
+        'zonas' => [$norte->id],
+        'categorias' => [$hardware->id],
+    ])->assertSessionHasNoErrors();
+
+    $perfil = $this->tecnico->fresh()->perfilTecnico;
+    expect($perfil->zonas->pluck('id')->all())->toBe([$norte->id])
+        ->and($perfil->categorias->pluck('id')->all())->toBe([$hardware->id]);
+
+    $this->actingAs($this->admin)->put(route('soporte.catalogos.tecnicos.cobertura', $this->tecnico), ['disponible' => false, 'zonas' => [], 'categorias' => [$hardware->id]]);
+    expect($perfil->fresh()->disponible)->toBeFalse()->and($perfil->fresh()->zonas)->toHaveCount(0);
+
+    // Solo técnicos: un usuario que no atiende tickets no tiene cobertura
+    $this->actingAs($this->admin)
+        ->put(route('soporte.catalogos.tecnicos.cobertura', $this->admin), ['disponible' => true, 'zonas' => [], 'categorias' => []])
+        ->assertSessionHasErrors('tecnico');
+});
+
+test('edita los tiempos por prioridad y valida que la resolución no sea menor que la respuesta', function () {
+    $slas = fn (int $critica) => ['slas' => [
+        ['prioridad' => 'critica', 'horas_respuesta' => 2, 'horas_resolucion' => $critica],
+        ['prioridad' => 'alta', 'horas_respuesta' => 4, 'horas_resolucion' => 8],
+    ]];
+
+    $this->actingAs($this->admin)->put(route('soporte.catalogos.slas.update'), $slas(1))->assertSessionHasErrors('slas.0.horas_resolucion');
+
+    $this->actingAs($this->admin)->put(route('soporte.catalogos.slas.update'), $slas(6))->assertSessionHasNoErrors();
+    expect(TicketSla::where('prioridad', 'critica')->sole()->horas_resolucion)->toBe(6);
 });

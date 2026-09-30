@@ -14,9 +14,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Un solo controlador para sistemas operativos, antivirus y aplicaciones.
+ * Un solo controlador para sistemas operativos y aplicaciones (los antivirus son aplicaciones).
  * El tipo llega por la URL (/software/{tipo}) y define los permisos:
- *   /software/antivirus/...           → inventario.antivirus.*
  *   /software/sistemas-operativos/... → inventario.sistemas-operativos.*
  *   /software/aplicaciones/...        → inventario.aplicaciones.*
  */
@@ -117,7 +116,7 @@ class SoftwareController extends Controller
 
     /**
      * Valida el permiso según el tipo de la URL y que el registro pertenezca a ese tipo
-     * (evita editar un antivirus desde /software/aplicaciones/{id}).
+     * (evita editar un sistema operativo desde /software/aplicaciones/{id}).
      */
     private function autorizar(string $slug, string $accion, ?Software $software = null): TipoSoftware
     {
@@ -132,18 +131,25 @@ class SoftwareController extends Controller
     private function metaTipo(TipoSoftware $tipo): array
     {
         return [
-            'titulo'        => $tipo->etiquetaPlural(),
-            'tipoActual'    => $tipo->value,
-            'slug'          => $tipo->slug(),
-            'etiqueta'      => $tipo->etiqueta(),
+            'titulo' => $tipo->etiquetaPlural(),
+            'tipoActual' => $tipo->value,
+            'slug' => $tipo->slug(),
+            'etiqueta' => $tipo->etiqueta(),
             'arquitecturas' => Software::ARQUITECTURAS,
+            'opcionesAplicacion' => $tipo === TipoSoftware::Aplicacion ? [
+                'criticidades' => Software::CRITICIDADES,
+                'tipos' => Software::TIPOS_APLICACION,
+                'ciclosVida' => Software::CICLOS_VIDA,
+                'infraestructuras' => Software::INFRAESTRUCTURAS,
+                'despliegues' => Software::MECANISMOS_DESPLIEGUE,
+            ] : null,
         ];
     }
 
     private function toast(string $mensaje, string $tipo = 'success'): RedirectResponse
     {
         Inertia::flash('toast', [
-            'type'    => $tipo,
+            'type' => $tipo,
             'message' => $mensaje,
         ]);
 

@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 class LicenciaService
 {
+    public function __construct(private AsignacionLicencias $asignacion) {}
+
     private const POR_PAGINA = 10;
 
     // =========================================================
@@ -24,7 +26,14 @@ class LicenciaService
     {
         $query = Licencia::query()
             ->with(['software:id,tipo,nombre,nombre_mostrar,version', 'creador:id,name', 'actualizador:id,name'])
-            ->withCount('instalaciones');
+            ->withCount('instalaciones')
+            // Instalaciones del mismo software que esperan licencia (no alcanzan los puestos)
+            ->addSelect(['sin_licencia_count' => Equipo_Software::query()
+                ->selectRaw('count(*)')
+                ->whereColumn('equipo_software.software_id', 'licencias.software_id')
+                ->whereNull('equipo_software.licencia_id')
+                ->whereNull('equipo_software.deleted_at'),
+            ]);
 
         $filtros = $this->aplicarFiltros($query, $request);
 
@@ -37,10 +46,10 @@ class LicenciaService
                 ->paginate(self::POR_PAGINA)
                 ->withQueryString(),
             'countDeleted' => Licencia::onlyTrashed()->count(),
-            'search'       => $request->input('search', ''),
-            'filters'      => $filtros,
+            'search' => $request->input('search', ''),
+            'filters' => $filtros,
             // Resumen de licencias activas para las tarjetas superiores (independiente de los filtros)
-            'resumen'      => collect(Licencia::VIGENCIAS)->mapWithKeys(fn ($v) => [
+            'resumen' => collect(Licencia::VIGENCIAS)->mapWithKeys(fn ($v) => [
                 $v => Licencia::where('estado', true)->vigencia([$v])->count(),
             ]),
             ...$this->opcionesFormulario(),
@@ -56,7 +65,7 @@ class LicenciaService
 
         return [
             'licencias' => $query->orderByDesc('deleted_at')->paginate(self::POR_PAGINA)->withQueryString(),
-            'search'    => $request->input('search', ''),
+            'search' => $request->input('search', ''),
         ];
     }
 
@@ -71,9 +80,9 @@ class LicenciaService
                 ->orderBy('nombre')
                 ->get(['id', 'tipo', 'nombre', 'nombre_mostrar', 'version', 'requiere_licencia'])
                 ->map(fn (Software $s) => [
-                    'id'                => $s->id,
-                    'nombre'            => $s->nombre_completo,
-                    'tipo'              => $s->tipo->etiqueta(),
+                    'id' => $s->id,
+                    'nombre' => $s->nombre_completo,
+                    'tipo' => $s->tipo->etiqueta(),
                     'requiere_licencia' => $s->requiere_licencia,
                 ]),
             'tiposLicencia' => TipoLicencia::opciones(),
@@ -89,10 +98,10 @@ class LicenciaService
             $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->where('proveedor', 'ILIKE', "%{$search}%")
-                  ->orWhere('numero_documento', 'ILIKE', "%{$search}%")
-                  ->orWhereHas('software', fn (Builder $s) => $s
-                      ->where('nombre', 'ILIKE', "%{$search}%")
-                      ->orWhere('nombre_mostrar', 'ILIKE', "%{$search}%"));
+                    ->orWhere('numero_documento', 'ILIKE', "%{$search}%")
+                    ->orWhereHas('software', fn (Builder $s) => $s
+                        ->where('nombre', 'ILIKE', "%{$search}%")
+                        ->orWhere('nombre_mostrar', 'ILIKE', "%{$search}%"));
             });
         }
 
@@ -135,11 +144,15 @@ class LicenciaService
 
     public function crear(array $datos): Licencia
     {
-        return Licencia::create([
+        $licencia = Licencia::create([
             ...$this->normalizar($datos),
-            'creado_por'      => auth()->id(),
+            'creado_por' => auth()->id(),
             'actualizado_por' => auth()->id(),
         ]);
+
+        $this->asignacion->asignarPendientes($licencia->software_id);
+
+        return $licencia;
     }
 
     public function actualizar(Licencia $licencia, array $datos): Licencia
@@ -151,7 +164,14 @@ class LicenciaService
             unset($datos['clave']);
         }
 
+        $softwareAnterior = $licencia->software_id;
         $licencia->update([...$datos, 'actualizado_por' => auth()->id()]);
+
+        if ($licencia->software_id !== $softwareAnterior) {
+            $this->asignacion->liberarTodas($licencia);
+        }
+        // Más puestos, otra fecha o reactivada: puede tomar instalaciones que esperaban licencia
+        $this->asignacion->asignarPendientes($licencia->software_id);
 
         return $licencia;
     }
@@ -159,6 +179,10 @@ class LicenciaService
     public function cambiarEstado(Licencia $licencia): Licencia
     {
         $licencia->update(['estado' => ! $licencia->estado, 'actualizado_por' => auth()->id()]);
+
+        if ($licencia->estado) {
+            $this->asignacion->asignarPendientes($licencia->software_id);
+        }
 
         return $licencia;
     }
@@ -215,7 +239,7 @@ class LicenciaService
     {
         // Sin costo no tiene sentido guardar moneda
         if (blank($datos['costo'] ?? null)) {
-            $datos['costo']  = null;
+            $datos['costo'] = null;
             $datos['moneda'] = null;
         }
 
