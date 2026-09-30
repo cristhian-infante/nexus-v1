@@ -31,7 +31,8 @@ class StoreSolicitudRequest extends FormRequest
             'documento' => ['nullable', 'string', 'max:20'],
             'cargo' => ['nullable', 'string', 'max:150'],
             'empresa_id' => ['nullable', 'integer', Rule::exists('empresas', 'id')],
-            'area_id' => ['required', 'integer', Rule::exists('areas', 'id')->where('estado', true)],
+            // Para uno mismo el área sale del AD; solo se elige en un ingreso nuevo (o si el AD no coincide)
+            'area_id' => ['required_if:para_quien,ingreso_nuevo', 'nullable', 'integer', Rule::exists('areas', 'id')->where('estado', true)],
             'sede_id' => ['nullable', 'integer', Rule::exists('sedes', 'id')],
             'supervisor' => ['nullable', 'string', 'max:150'],
             'contacto' => ['nullable', 'string', 'max:150'],
@@ -95,7 +96,7 @@ class StoreSolicitudRequest extends FormRequest
     {
         return [
             'persona_nombre.required_if' => 'Escribe el nombre de la persona que ingresa.',
-            'area_id.required' => 'Elige el área: de ella salen quienes aprueban.',
+            'area_id.required_if' => 'Elige el área de quien ingresa: de ella salen quienes aprueban.',
             'siga.empresas.required_with' => 'Elige al menos una empresa para SIGA.',
             'siga.accesos.required_with' => 'Agrega al menos un módulo de SIGA.',
             'siga.accesos.*.modulo_siga_id.distinct' => 'Hay un módulo de SIGA repetido.',

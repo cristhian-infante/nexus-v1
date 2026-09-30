@@ -4,6 +4,7 @@ use App\Models\Persona;
 use App\Models\User;
 use App\Services\Rrhh\DatosPersonaRrhh;
 use App\Services\Rrhh\DirectorioRrhh;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -265,4 +266,25 @@ test('guarda el departamento del AD para sugerir el área en las solicitudes', f
     iniciarSesionConMicrosoft(['department' => 'Contabilidad']);
 
     expect(User::sole()->area_ad)->toBe('Contabilidad');
+});
+
+test('lee el jefe inmediato del AD al iniciar sesión, sin bloquear el ingreso si no hay', function () {
+    // Primer ingreso: con jefe. Segundo: sin jefe en el AD (Graph responde 404)
+    Http::fake(['graph.microsoft.com/v1.0/me/manager*' => Http::sequence()
+        ->push(['displayName' => 'Luis Velásquez (OSF-PAI)', 'mail' => 'Luis.Velasquez@osf.pe'])
+        ->push(['error' => ['code' => 'Request_ResourceNotFound']], 404)]);
+
+    Socialite::fake('microsoft', cuentaMicrosoft()->setToken('token-de-prueba'));
+    $this->get(route('auth.microsoft.callback'))->assertRedirect(route('dashboard'));
+
+    expect(User::sole()->jefe_ad_nombre)->toBe('Luis Velásquez')
+        ->and(User::sole()->jefe_ad_correo)->toBe('luis.velasquez@osf.pe');
+    Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer token-de-prueba'));
+
+    // Sin jefe en el AD (Graph responde 404): queda vacío y entra igual
+    auth()->logout();
+    Socialite::fake('microsoft', cuentaMicrosoft()->setToken('token-de-prueba'));
+    $this->get(route('auth.microsoft.callback'))->assertRedirect(route('dashboard'));
+
+    expect(User::sole()->jefe_ad_nombre)->toBeNull();
 });

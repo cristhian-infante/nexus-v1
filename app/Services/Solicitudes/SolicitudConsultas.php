@@ -158,6 +158,7 @@ class SolicitudConsultas
     public function formulario(User $user): array
     {
         $persona = $user->persona?->loadMissing('cargo:id,nombre');
+        $areaDelAd = Area::porNombreAproximado($user->area_ad);
 
         return [
             'areas' => Area::query()
@@ -166,7 +167,7 @@ class SolicitudConsultas
                 ->orderBy('nombre')
                 ->get()
                 ->map(fn (Area $a) => ['id' => $a->id, 'nombre' => $a->nombre, 'jefe' => $a->jefe?->name, 'gerente' => $a->gerente?->name]),
-            'areaSugerida' => Area::porNombreAproximado($user->area_ad)?->id,
+            'areaSugerida' => $areaDelAd?->id,
             'empresas' => Empresa::orderBy('razon_social')->get(['id', 'razon_social', 'abreviatura', 'aplica_siga', 'aplica_sap']),
             'sedes' => Sede::orderBy('nombre')->get(['id', 'nombre']),
             'modulosSiga' => ModuloSiga::where('estado', true)->orderBy('nombre')->get(['id', 'nombre']),
@@ -176,6 +177,8 @@ class SolicitudConsultas
                 'cargo' => $persona?->cargo?->nombre,
                 'empresa_id' => $persona?->empresa_id,
                 'sede_id' => $persona?->sede_id,
+                'area_ad' => $user->area_ad,
+                'jefe' => $user->jefe_ad_nombre,
             ],
             'opciones' => [
                 'paraQuien' => $this->opciones(Solicitud::PARA_QUIEN),

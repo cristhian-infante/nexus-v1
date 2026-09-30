@@ -3,10 +3,12 @@
 use App\Enums\EstadoSolicitud;
 use App\Models\Area;
 use App\Models\Asignacion;
+use App\Models\Cargo;
 use App\Models\Empresa;
 use App\Models\Equipo;
 use App\Models\ModuloSiga;
 use App\Models\Persona;
+use App\Models\Sede;
 use App\Models\Solicitud;
 use App\Models\User;
 use App\Notifications\SolicitudNotificacion;
@@ -289,4 +291,60 @@ test('solo quien configura administra las áreas y sus aprobadores', function ()
 
     pedir($this->empleado);
     $this->actingAs($admin)->delete(route('soporte.solicitudes.areas.destroy', $this->area))->assertSessionHasErrors('eliminar');
+});
+
+test('para uno mismo, DNI, cargo, empresa y sede salen de la ficha aunque se envíen otros', function () {
+    $cargo = Cargo::create(['nombre' => 'Analista contable']);
+    $sede = Sede::create(['nombre' => 'Oficina Surco 3']);
+    $persona = Persona::create([
+        'numero_documento' => '44556677', 'nombres' => 'Ana', 'apellidos' => 'Empleada',
+        'cargo_id' => $cargo->id, 'empresa_id' => $this->empresa->id, 'sede_id' => $sede->id,
+    ]);
+    $this->empleado->update(['persona_id' => $persona->id]);
+    $otraEmpresa = Empresa::create(['ruc' => '20100000002', 'razon_social' => 'OTRA S.A.C.', 'abreviatura' => 'OTR']);
+
+    $solicitud = pedir($this->empleado, [
+        'documento' => '99999999',
+        'cargo' => 'Gerente general',
+        'empresa_id' => $otraEmpresa->id,
+        'sede_id' => null,
+    ]);
+
+    expect($solicitud->documento)->toBe('44556677')
+        ->and($solicitud->cargo)->toBe('Analista contable')
+        ->and($solicitud->empresa_id)->toBe($this->empresa->id)
+        ->and($solicitud->sede_id)->toBe($sede->id);
+
+    // Para un ingreso nuevo sí se escriben
+    $nuevo = pedir($this->empleado, ['para_quien' => 'ingreso_nuevo', 'persona_nombre' => 'Luis Nuevo', 'documento' => '12345678', 'cargo' => 'Practicante']);
+    expect($nuevo->documento)->toBe('12345678')->and($nuevo->cargo)->toBe('Practicante');
+});
+
+test('para uno mismo el área sale del departamento del AD y el jefe inmediato del Manager', function () {
+    $otra = Area::create(['nombre' => 'Logística', 'gerente_id' => $this->gerente->id]);
+    $this->empleado->update(['area_ad' => 'CONTABILIDAD', 'jefe_ad_nombre' => 'Jorge Jefe']);
+
+    // Aunque llegue otra área, manda la del AD
+    $solicitud = pedir($this->empleado, ['area_id' => $otra->id, 'supervisor' => 'Otro']);
+
+    expect($solicitud->area_id)->toBe($this->area->id)
+        ->and($solicitud->jefe_id)->toBe($this->jefe->id)
+        ->and($solicitud->supervisor)->toBe('Jorge Jefe');
+});
+
+test('si el departamento del AD no coincide con ningún área, se pide elegirla', function () {
+    $this->empleado->update(['area_ad' => 'Área inexistente']);
+
+    $this->actingAs($this->empleado)->post(route('soporte.solicitudes.store'), [
+        'para_quien' => 'para_mi', 'canal_notificacion' => 'teams', 'correo' => ['tipo' => 'personal'],
+    ])->assertSessionHasErrors(['area_id' => 'Tu departamento en el AD (Área inexistente) no coincide con ningún área de Nexus. Elige tu área.']);
+
+    // Elegida a mano, sí pasa
+    expect(pedir($this->empleado)->area_id)->toBe($this->area->id);
+});
+
+test('un ingreso nuevo exige elegir el área', function () {
+    $this->actingAs($this->empleado)->post(route('soporte.solicitudes.store'), [
+        'para_quien' => 'ingreso_nuevo', 'persona_nombre' => 'Luis Nuevo', 'canal_notificacion' => 'teams', 'correo' => ['tipo' => 'personal'],
+    ])->assertSessionHasErrors('area_id');
 });

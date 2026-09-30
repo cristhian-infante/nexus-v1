@@ -136,6 +136,8 @@ export type SolicitudesCreateProps = {
         cargo: string | null;
         empresa_id: number | null;
         sede_id: number | null;
+        area_ad: string | null;
+        jefe: string | null;
     };
     opciones: {
         paraQuien: Opcion[];

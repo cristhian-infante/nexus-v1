@@ -6,6 +6,7 @@ import {
     ArrowRight,
     CheckCircle2,
     Plus,
+    Lock,
     Send,
     Trash2,
     User,
@@ -162,6 +163,67 @@ function Casillas({
     );
 }
 
+/** Datos de quien pide para sí mismo: vienen de su ficha de persona y no se pueden cambiar. */
+function FichaPersona({
+    yo,
+    empresa,
+    sede,
+    area,
+}: {
+    yo: SolicitudesCreateProps['yo'];
+    empresa?: string;
+    sede?: string;
+    area?: string;
+}) {
+    const datos = [
+        ['Persona', yo.nombre],
+        ['Documento de identidad', yo.documento],
+        ['Cargo', yo.cargo],
+        ['Empresa', empresa],
+        ['Sede', sede],
+        ['Área', area],
+        ['Jefe inmediato', yo.jefe],
+    ] as const;
+
+    return (
+        <div className="rounded-xl border bg-muted/30 p-4 sm:col-span-2">
+            <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-xs font-semibold">
+                    <Lock className="size-3.5 text-muted-foreground" /> Tus
+                    datos
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                    Salen de tu ficha y del AD. Si algo no es correcto, avísale
+                    a TI.
+                </p>
+            </div>
+            <dl className="grid gap-3 sm:grid-cols-2">
+                {datos.map(([etiqueta, valor]) => (
+                    <div
+                        key={etiqueta}
+                        className={
+                            etiqueta === 'Persona' ? 'sm:col-span-2' : undefined
+                        }
+                    >
+                        <dt className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+                            {etiqueta}
+                        </dt>
+                        <dd
+                            className={
+                                valor
+                                    ? 'text-sm font-medium'
+                                    : 'text-sm text-muted-foreground italic'
+                            }
+                        >
+                            {valor || 'Sin registrar'}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </div>
+    );
+}
+
 export default function SolicitudesCreate({
     areas,
     areaSugerida,
@@ -224,7 +286,11 @@ export default function SolicitudesCreate({
         setActivos((a) =>
             a.includes(b) ? a.filter((x) => x !== b) : [...a, b],
         );
-    const area = areas.find((a) => String(a.id) === data.area_id);
+    const areaDelAd = areas.find((a) => a.id === areaSugerida);
+    const area =
+        data.para_quien === 'para_mi' && areaDelAd
+            ? areaDelAd
+            : areas.find((a) => String(a.id) === data.area_id);
     const esNuevo = data.para_quien === 'ingreso_nuevo';
 
     const cambiarPara = (valor: string) => {
@@ -388,81 +454,102 @@ export default function SolicitudesCreate({
                                         </Campo>
                                     </>
                                 ) : (
+                                    <FichaPersona
+                                        yo={yo}
+                                        area={areaDelAd?.nombre}
+                                        empresa={
+                                            empresas.find(
+                                                (x) => x.id === yo.empresa_id,
+                                            )?.razon_social
+                                        }
+                                        sede={
+                                            sedes.find(
+                                                (x) => x.id === yo.sede_id,
+                                            )?.nombre
+                                        }
+                                    />
+                                )}
+                                {/* Para uno mismo estos datos salen de la ficha y no se editan */}
+                                {esNuevo && (
+                                    <>
+                                        <Campo
+                                            label="Documento de identidad"
+                                            error={e.documento}
+                                        >
+                                            <Input
+                                                value={data.documento}
+                                                onChange={(ev) =>
+                                                    setData(
+                                                        'documento',
+                                                        ev.target.value,
+                                                    )
+                                                }
+                                                maxLength={20}
+                                            />
+                                        </Campo>
+                                        <Campo label="Cargo" error={e.cargo}>
+                                            <Input
+                                                value={data.cargo}
+                                                onChange={(ev) =>
+                                                    setData(
+                                                        'cargo',
+                                                        ev.target.value,
+                                                    )
+                                                }
+                                                maxLength={150}
+                                            />
+                                        </Campo>
+                                        <Campo
+                                            label="Empresa donde labora"
+                                            error={e.empresa_id}
+                                        >
+                                            <Selector
+                                                valor={data.empresa_id}
+                                                onCambiar={(v) =>
+                                                    setData('empresa_id', v)
+                                                }
+                                                placeholder="Elige la empresa"
+                                                vacio="Sin especificar"
+                                                opciones={empresas.map((x) => ({
+                                                    value: String(x.id),
+                                                    label: x.razon_social,
+                                                }))}
+                                            />
+                                        </Campo>
+                                        <Campo label="Sede" error={e.sede_id}>
+                                            <Selector
+                                                valor={data.sede_id}
+                                                onCambiar={(v) =>
+                                                    setData('sede_id', v)
+                                                }
+                                                placeholder="Elige la sede"
+                                                vacio="Sin especificar"
+                                                opciones={sedes.map((x) => ({
+                                                    value: String(x.id),
+                                                    label: x.nombre,
+                                                }))}
+                                            />
+                                        </Campo>
+                                    </>
+                                )}
+                                {esNuevo && (
                                     <Campo
-                                        label="Persona"
-                                        className="sm:col-span-2"
+                                        label="Jefe inmediato de quien ingresa (opcional)"
+                                        error={e.supervisor}
                                     >
-                                        <Input value={yo.nombre} disabled />
+                                        <Input
+                                            value={data.supervisor}
+                                            onChange={(ev) =>
+                                                setData(
+                                                    'supervisor',
+                                                    ev.target.value,
+                                                )
+                                            }
+                                            maxLength={150}
+                                            placeholder="Para coordinar la entrega; no aprueba la solicitud"
+                                        />
                                     </Campo>
                                 )}
-                                <Campo
-                                    label="Documento de identidad"
-                                    error={e.documento}
-                                >
-                                    <Input
-                                        value={data.documento}
-                                        onChange={(ev) =>
-                                            setData(
-                                                'documento',
-                                                ev.target.value,
-                                            )
-                                        }
-                                        maxLength={20}
-                                    />
-                                </Campo>
-                                <Campo label="Cargo" error={e.cargo}>
-                                    <Input
-                                        value={data.cargo}
-                                        onChange={(ev) =>
-                                            setData('cargo', ev.target.value)
-                                        }
-                                        maxLength={150}
-                                    />
-                                </Campo>
-                                <Campo
-                                    label="Empresa donde labora"
-                                    error={e.empresa_id}
-                                >
-                                    <Selector
-                                        valor={data.empresa_id}
-                                        onCambiar={(v) =>
-                                            setData('empresa_id', v)
-                                        }
-                                        placeholder="Elige la empresa"
-                                        vacio="Sin especificar"
-                                        opciones={empresas.map((x) => ({
-                                            value: String(x.id),
-                                            label: x.razon_social,
-                                        }))}
-                                    />
-                                </Campo>
-                                <Campo label="Sede" error={e.sede_id}>
-                                    <Selector
-                                        valor={data.sede_id}
-                                        onCambiar={(v) => setData('sede_id', v)}
-                                        placeholder="Elige la sede"
-                                        vacio="Sin especificar"
-                                        opciones={sedes.map((x) => ({
-                                            value: String(x.id),
-                                            label: x.nombre,
-                                        }))}
-                                    />
-                                </Campo>
-                                <Campo
-                                    label="Supervisor directo"
-                                    error={e.supervisor}
-                                >
-                                    <Input
-                                        value={data.supervisor}
-                                        onChange={(ev) =>
-                                            setData(
-                                                'supervisor',
-                                                ev.target.value,
-                                            )
-                                        }
-                                        maxLength={150}
-                                    />
-                                </Campo>
                                 <Campo
                                     label="Celular o correo alternativo"
                                     error={e.contacto}
@@ -478,17 +565,35 @@ export default function SolicitudesCreate({
                             </div>
 
                             <div className="grid gap-4 rounded-xl border border-dashed bg-muted/20 p-4 sm:grid-cols-2">
-                                <Campo label="Área" error={e.area_id}>
-                                    <Selector
-                                        valor={data.area_id}
-                                        onCambiar={(v) => setData('area_id', v)}
-                                        placeholder="Elige el área"
-                                        opciones={areas.map((a) => ({
-                                            value: String(a.id),
-                                            label: a.nombre,
-                                        }))}
-                                    />
-                                </Campo>
+                                {(esNuevo || !areaDelAd) && (
+                                    <Campo
+                                        label={
+                                            esNuevo
+                                                ? 'Área de quien ingresa'
+                                                : 'Tu área'
+                                        }
+                                        error={e.area_id}
+                                    >
+                                        {!esNuevo && (
+                                            <p className="text-[11px] text-amber-600">
+                                                {yo.area_ad
+                                                    ? `Tu departamento en el AD (${yo.area_ad}) no coincide con ningún área: elígela.`
+                                                    : 'No encontramos tu área en el AD: elígela.'}
+                                            </p>
+                                        )}
+                                        <Selector
+                                            valor={data.area_id}
+                                            onCambiar={(v) =>
+                                                setData('area_id', v)
+                                            }
+                                            placeholder="Elige el área"
+                                            opciones={areas.map((a) => ({
+                                                value: String(a.id),
+                                                label: a.nombre,
+                                            }))}
+                                        />
+                                    </Campo>
+                                )}
                                 <Campo
                                     label="¿Cómo te avisamos?"
                                     error={e.canal_notificacion}

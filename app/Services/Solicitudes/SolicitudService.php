@@ -37,7 +37,7 @@ class SolicitudService
      */
     public function crear(array $datos, User $user): Solicitud
     {
-        $area = Area::with(['jefe', 'gerente'])->findOrFail($datos['area_id']);
+        $area = $this->areaDeLaSolicitud($datos, $user);
 
         if (! $area->gerente_id) {
             throw ValidationException::withMessages([
@@ -46,6 +46,11 @@ class SolicitudService
         }
 
         [$estado, $jefeId, $autoaprobada] = $this->recorrido($area, $user);
+
+        // Para uno mismo, los datos de la persona salen de su ficha: no se pueden cambiar al pedir
+        if ($datos['para_quien'] === 'para_mi') {
+            $datos = [...$datos, ...$this->datosDePersona($user)];
+        }
 
         for ($intento = 1; ; $intento++) {
             try {
@@ -188,6 +193,46 @@ class SolicitudService
     }
 
     // =========================================================
+
+    /**
+     * DNI, cargo, empresa y sede de quien pide (su ficha de persona) y su jefe inmediato (del AD).
+     *
+     * @return array{documento: string|null, cargo: string|null, empresa_id: int|null, sede_id: int|null, supervisor: string|null}
+     */
+    private function datosDePersona(User $user): array
+    {
+        $persona = $user->persona?->loadMissing('cargo:id,nombre');
+
+        return [
+            'documento' => $persona?->numero_documento,
+            'cargo' => $persona?->cargo?->nombre,
+            'empresa_id' => $persona?->empresa_id,
+            'sede_id' => $persona?->sede_id,
+            'supervisor' => $user->jefe_ad_nombre,
+        ];
+    }
+
+    /**
+     * Área que decide quién aprueba. Para uno mismo sale del departamento del AD, como en el
+     * helpdesk; solo si no coincide con ningún área configurada se acepta la que eligió la persona.
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    private function areaDeLaSolicitud(array $datos, User $user): Area
+    {
+        $area = $datos['para_quien'] === 'para_mi' ? Area::porNombreAproximado($user->area_ad) : null;
+        $area ??= ! empty($datos['area_id']) ? Area::find($datos['area_id']) : null;
+
+        if (! $area) {
+            throw ValidationException::withMessages([
+                'area_id' => $user->area_ad
+                    ? "Tu departamento en el AD ({$user->area_ad}) no coincide con ningún área de Nexus. Elige tu área."
+                    : 'No encontramos tu área en el AD. Elige tu área.',
+            ]);
+        }
+
+        return $area->loadMissing(['jefe', 'gerente']);
+    }
 
     /**
      * Estado inicial, jefe que aprueba y si nace aprobada.
