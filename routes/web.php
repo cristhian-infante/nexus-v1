@@ -243,6 +243,10 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::delete('{licencia}', 'destroy')->name('destroy');
             Route::patch('{licencia}/cambiar-estado', 'toggleStatus')->name('cambiar-estado');
             Route::get('{licencia}/clave', 'revelarClave')->name('clave');
+            Route::get('{licencia}/equipos', 'equipos')->name('equipos');
+            Route::get('{licencia}/equipos/candidatos', 'candidatos')->name('equipos.candidatos');
+            Route::post('{licencia}/equipos', 'asignarEquipos')->name('equipos.asignar');
+            Route::delete('{licencia}/equipos/{equipo}', 'liberarEquipo')->name('equipos.liberar');
             Route::patch('{licencia}/restaurar', 'restore')->name('restaurar')->withTrashed();
             Route::delete('{licencia}/eliminar-definitivo', 'forceDelete')->name('eliminar-definitivo')->withTrashed();
         });

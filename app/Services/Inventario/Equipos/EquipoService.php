@@ -13,6 +13,7 @@ use App\Models\Modelo;
 use App\Models\Sede;
 use App\Models\Software;
 use App\Models\TipoActivo;
+use App\Services\Software\AsignacionLicencias;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -75,6 +76,8 @@ class EquipoService
         Equipo_Software::onlyTrashed()->where('equipo_id', $equipo->id)->forceDelete();
 
         $equipo->software()->sync($ids);
+
+        app(AsignacionLicencias::class)->asignarAEquipo($equipo);
     }
 
     /**

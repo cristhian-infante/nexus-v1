@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import type { Licencia, LicenciasPageProps } from '../types';
 import { formatCosto, nombreSoftware } from './Columns';
+import { EquiposDeLicencia } from './EquiposDeLicencia';
 import {
     formatFecha,
     PuestosUso,
@@ -208,6 +209,8 @@ export function LicenciaDetalleDialog({
                         </div>
                     )}
                 </dl>
+
+                <EquiposDeLicencia licencia={licencia} />
 
                 {licencia.documento_url ? (
                     <VisorDocumento

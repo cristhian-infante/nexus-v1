@@ -1,12 +1,14 @@
 // resources/js/pages/inventario/equipos/components/show/EspecificacionesTecnicas.tsx
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Cpu, HardDrive, Server, Network, User, Monitor, Shield, Wifi, Laptop, AppWindow } from 'lucide-react';
+import { Cpu, HardDrive, Server, Network, User, Monitor, Shield, Wifi, Laptop, AppWindow, KeyRound } from 'lucide-react';
 import ToggleSi from '@/components/ui/ToggleSi';
 import { Badge } from '@/components/ui/badge';
-import { Equipo } from '../../types';
+import { VigenciaBadge, formatFecha } from '@/pages/software/licencias/components/vigencia';
+import { Equipo, LicenciaDeSoftware } from '../../types';
 
 interface EspecificacionesTecnicasProps {
     equipo: Equipo;
+    licencias?: LicenciaDeSoftware[];
 }
 
 function InfoRow({ label, value, icon: Icon }: { label: string; value: React.ReactNode; icon?: any }) {
@@ -25,7 +27,7 @@ function InfoRow({ label, value, icon: Icon }: { label: string; value: React.Rea
     );
 }
 
-export default function EspecificacionesTecnicas({ equipo }: EspecificacionesTecnicasProps) {
+export default function EspecificacionesTecnicas({ equipo, licencias = [] }: EspecificacionesTecnicasProps) {
     const modelo = equipo.modelo;
     const sistemaOperativo = equipo.sistema_operativo;
     const antivirus = equipo.antivirus;
@@ -129,6 +131,35 @@ export default function EspecificacionesTecnicas({ equipo }: EspecificacionesTec
                         <span className="text-xs text-muted-foreground">Sin aplicaciones registradas</span>
                     )}
                 </div>
+
+                {licencias.length > 0 && (
+                    <div className="mt-3 pt-2 border-t border-border">
+                        <div className="flex items-center gap-1.5 mb-2">
+                            <KeyRound className="h-3.5 w-3.5 text-muted-foreground" />
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                                Licencias en uso
+                            </span>
+                        </div>
+                        <div className="space-y-1.5">
+                            {licencias.map((l) => (
+                                <div key={l.software} className="flex items-center justify-between gap-2 text-xs">
+                                    <span className="truncate font-medium">{l.software}</span>
+                                    {l.licencia ? (
+                                        <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+                                            {l.licencia.tipo}
+                                            {l.licencia.fecha_vencimiento && ` · vence ${formatFecha(l.licencia.fecha_vencimiento)}`}
+                                            <VigenciaBadge vigencia={l.licencia.vigencia} className="text-[10px]" />
+                                        </span>
+                                    ) : (
+                                        <Badge variant="outline" className="shrink-0 border-amber-300 bg-amber-50 text-[10px] text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+                                            Sin licencia
+                                        </Badge>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </CardContent>
         </Card>
     );

@@ -34,7 +34,16 @@ export const getColumns = (tiposLicencia: Opcion[]): ColumnDef<Licencia>[] => {
         {
             id: 'puestos',
             header: 'Puestos',
-            cell: ({ row }) => <PuestosUso usados={row.original.instalaciones_count ?? 0} total={row.original.cantidad_puestos} />,
+            cell: ({ row }) => (
+                <div>
+                    <PuestosUso usados={row.original.instalaciones_count ?? 0} total={row.original.cantidad_puestos} />
+                    {(row.original.sin_licencia_count ?? 0) > 0 && (
+                        <div className="mt-1 text-xs text-amber-600" title="Equipos con este software instalado y sin licencia">
+                            {row.original.sin_licencia_count} sin licencia
+                        </div>
+                    )}
+                </div>
+            ),
         },
         {
             id: 'vigencia',
