@@ -259,6 +259,51 @@ export interface DashboardProps {
     estadisticas: Estadisticas;
     usuario: UsuarioDashboard | null;
     permisos: PermisosDashboard;   // ✅ NUEVO
+    panel: PanelDashboard;
+}
+
+/** Tickets que se listan en el dashboard (PanelResumen::listaTickets). */
+export interface TicketResumen {
+    id: number;
+    codigo: string;
+    titulo: string;
+    estado: string;
+    estado_label: string;
+    prioridad: string;
+    prioridad_label: string;
+    categoria: string | null;
+    vence_resolucion_at: string | null;
+    actualizado_at: string | null;
+}
+
+/** Bloques de mesa de ayuda, solicitudes y licencias (App\Services\PanelResumen). */
+export interface PanelDashboard {
+    acciones: { crear_ticket: boolean; crear_solicitud: boolean };
+    mios: {
+        tickets_activos: number;
+        tickets_esperando_respuesta: number;
+        tickets_por_confirmar: number;
+        solicitudes_en_curso: number;
+        solicitudes_por_aprobar: number;
+        tickets: TicketResumen[];
+        solicitudes: { id: number; codigo: string; persona: string; estado: string; estado_label: string; creada_at: string | null }[];
+    };
+    soporte: {
+        abiertos: number;
+        sin_asignar: number;
+        vencidos: number;
+        mis_asignados: number;
+        creados_hoy: number;
+        resueltos_semana: number;
+        cola: TicketResumen[];
+    } | null;
+    solicitudesTi: { por_atender: number; en_atencion: number } | null;
+    licencias: {
+        por_vencer: number;
+        vencidas: number;
+        instalaciones_sin_licencia: number;
+        proximas: { id: number; software: string; fecha_vencimiento: string | null; dias_para_vencer: number | null; vigencia: string }[];
+    } | null;
 }
 
 export interface DashboardShowProps {

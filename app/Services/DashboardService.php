@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardService
 {
+    public function __construct(private PanelResumen $panel) {}
+
     /**
      * Roles que ven el inventario global.
      */
@@ -53,6 +55,7 @@ class DashboardService
             'permisos' => [
                 'ver_inventario_global' => $puedeVerGlobal,
             ],
+            'panel' => $this->panel->para($user),
         ];
     }
 
@@ -84,7 +87,7 @@ class DashboardService
      */
     private function datosUsuario(User $user): ?array
     {
-        if (!$user->persona) {
+        if (! $user->persona) {
             return null;
         }
 
@@ -206,13 +209,13 @@ class DashboardService
     private function distribucionPorTipo($conteoPorTipoYEstado): array
     {
         return [
-            'equipos_disponibles_por_tipo'   => $this->extraerEstado($conteoPorTipoYEstado, 'DISPONIBLE'),
-            'equipos_asignados_por_tipo'     => $this->extraerEstado($conteoPorTipoYEstado, 'ASIGNADO'),
-            'equipos_reservados_por_tipo'    => $this->extraerEstado($conteoPorTipoYEstado, 'RESERVADO'),
+            'equipos_disponibles_por_tipo' => $this->extraerEstado($conteoPorTipoYEstado, 'DISPONIBLE'),
+            'equipos_asignados_por_tipo' => $this->extraerEstado($conteoPorTipoYEstado, 'ASIGNADO'),
+            'equipos_reservados_por_tipo' => $this->extraerEstado($conteoPorTipoYEstado, 'RESERVADO'),
             'equipos_mantenimiento_por_tipo' => $this->extraerEstado($conteoPorTipoYEstado, 'EN_MANTENIMIENTO'),
-            'equipos_reparacion_por_tipo'    => $this->extraerEstado($conteoPorTipoYEstado, 'EN_REPARACION'),
-            'equipos_inoperativos_por_tipo'  => $this->extraerEstado($conteoPorTipoYEstado, 'INOPERATIVO'),
-            'equipos_inactivos_por_tipo'     => $this->extraerEstado($conteoPorTipoYEstado, 'INACTIVO'),
+            'equipos_reparacion_por_tipo' => $this->extraerEstado($conteoPorTipoYEstado, 'EN_REPARACION'),
+            'equipos_inoperativos_por_tipo' => $this->extraerEstado($conteoPorTipoYEstado, 'INOPERATIVO'),
+            'equipos_inactivos_por_tipo' => $this->extraerEstado($conteoPorTipoYEstado, 'INACTIVO'),
         ];
     }
 
@@ -226,6 +229,7 @@ class DashboardService
             $fila = $filas->firstWhere('estado', $estado);
             $resultado[$tipo] = $fila ? (int) $fila->total : 0;
         }
+
         return $resultado;
     }
 

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { StatsCards } from './components/StatsCards';
 import { DistribucionPorTipo } from './components/DistribucionPorTipo';
 import { EquiposList } from './components/EquiposList';
+import { AccionesRapidas, LicenciasResumen, MesaDeAyuda, MisSolicitudes, MisTickets, Pendientes } from './components/PanelSoporte';
 import type { DashboardProps } from './types';
 import { Package, Sparkles, Briefcase, Mail } from 'lucide-react';
 import { useState } from 'react';
@@ -33,6 +34,7 @@ export default function Dashboard({
     },
     usuario = null,
     permisos = { ver_inventario_global: false },
+    panel,
 }: DashboardProps) {
     const [tipoFiltro, setTipoFiltro] = useState<string | null>(null);
 
@@ -103,6 +105,9 @@ export default function Dashboard({
                                 <p className="pt-1 text-xs capitalize text-muted-foreground/80">
                                     {fechaHoy}
                                 </p>
+                                <div className="pt-2">
+                                    <AccionesRapidas panel={panel} />
+                                </div>
                             </div>
                         </div>
 
@@ -124,6 +129,18 @@ export default function Dashboard({
                         </div>
                     </div>
                 </div>
+
+                {/* ========== PENDIENTES, MESA DE AYUDA, SOLICITUDES Y LICENCIAS ========== */}
+                <Pendientes panel={panel} />
+
+                <MesaDeAyuda panel={panel} />
+
+                <div className="grid gap-4 lg:grid-cols-2">
+                    <MisTickets panel={panel} />
+                    <MisSolicitudes panel={panel} />
+                </div>
+
+                <LicenciasResumen panel={panel} />
 
                 {/* ========== BLOQUE SOLO PARA ROLES TI/ADMIN ========== */}
                 {esInventarioGlobal && (
