@@ -42,6 +42,20 @@ return [
         'fields' => ['faxNumber', 'companyName', 'employeeType', 'accountEnabled'],
     ],
 
+    // Correo por Microsoft Graph (MAIL_MAILER=graph). Usa la app de Entra del login salvo que se
+    // indique otra; la app necesita el permiso de APLICACIÓN Mail.Send con consentimiento de admin.
+    'graph_mail' => [
+        'sender' => env('GRAPH_MAIL_SENDER'),
+        'client_id' => env('GRAPH_MAIL_CLIENT_ID', env('MICROSOFT_CLIENT_ID')),
+        'client_secret' => env('GRAPH_MAIL_CLIENT_SECRET', env('MICROSOFT_CLIENT_SECRET')),
+        'tenant' => env('GRAPH_MAIL_TENANT_ID', env('MICROSOFT_TENANT_ID')),
+    ],
+
+    // Avisos de la mesa de ayuda a un canal de Teams (Workflows: "cuando se recibe una solicitud webhook")
+    'teams' => [
+        'webhook' => env('TEAMS_WEBHOOK_URL'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

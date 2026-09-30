@@ -2,17 +2,22 @@
 
 namespace App\Providers;
 
+use App\Events\NotificacionRecibida;
+use App\Mail\GraphTransport;
 use App\Models\Acta;
+use App\Models\User;
 use App\Policies\ActaPolicy;
 use App\Services\Rrhh\DirectorioRrhh;
 use App\Services\Rrhh\DirectorioRrhhNoConfigurado;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -41,6 +46,19 @@ class AppServiceProvider extends ServiceProvider
 
         // Antes se registraba dentro del listener de Login (solo en la petición de inicio de sesión)
         Gate::policy(Acta::class, ActaPolicy::class);
+
+        // Correo por Microsoft Graph (MAIL_MAILER=graph)
+        Mail::extend('graph', fn () => new GraphTransport(config('services.graph_mail')));
+
+        // Campana en tiempo real: cada notificación guardada avisa al navegador del usuario, después de
+        // responder y sin romper nada si Reverb no está disponible
+        Event::listen(function (NotificationSent $event) {
+            if ($event->channel !== 'database' || ! $event->notifiable instanceof User) {
+                return;
+            }
+            $aviso = new NotificacionRecibida($event->notifiable->id, method_exists($event->notification, 'toArray') ? $event->notification->toArray($event->notifiable) : []);
+            defer(fn () => rescue(fn () => event($aviso)));
+        });
 
         // Proveedor comunitario de Socialite para Microsoft Entra ID
         Event::listen(function (SocialiteWasCalled $event) {

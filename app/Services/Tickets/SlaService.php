@@ -36,6 +36,8 @@ class SlaService
 
         $ticket->vence_respuesta_at = $inicio->copy()->addHours($sla->horas_respuesta);
         $ticket->vence_resolucion_at = $inicio->copy()->addHours($sla->horas_resolucion);
+        // Plazo nuevo: si vuelve a vencer, se avisa de nuevo
+        $ticket->aviso_vencimiento_at = null;
     }
 
     /** Detiene o reanuda el reloj según el estado nuevo. */
@@ -144,6 +146,7 @@ class SlaService
         $pausa = (int) $ticket->pausado_desde->diffInSeconds(now());
         $ticket->segundos_en_pausa += $pausa;
         $ticket->vence_resolucion_at = $this->correr($ticket->vence_resolucion_at, $pausa);
+        $ticket->aviso_vencimiento_at = null;
         if ($ticket->primera_respuesta_at === null) {
             $ticket->vence_respuesta_at = $this->correr($ticket->vence_respuesta_at, $pausa);
         }

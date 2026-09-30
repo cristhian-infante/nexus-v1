@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Mesa de ayuda: recordatorio y cierre de los tickets resueltos que nadie confirmó
 Schedule::command('tickets:cerrar-resueltos')->dailyAt('02:00')->withoutOverlapping();
+
+// Mesa de ayuda: aviso de los tickets que pasaron su plazo de resolución
+Schedule::command('tickets:avisar-vencidos')->everyFifteenMinutes()->withoutOverlapping();

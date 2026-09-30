@@ -38,6 +38,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $vence_resolucion_at
  * @property Carbon|null $pausado_desde
  * @property int $segundos_en_pausa
+ * @property Carbon|null $aviso_vencimiento_at
  * @property Carbon|null $recordatorio_cierre_at
  * @property bool $cerrado_por_silencio
  * @property-read string $codigo
@@ -70,6 +71,7 @@ class Ticket extends Model
         'vence_resolucion_at',
         'pausado_desde',
         'segundos_en_pausa',
+        'aviso_vencimiento_at',
         'recordatorio_cierre_at',
         'cerrado_por_silencio',
     ];
@@ -102,6 +104,7 @@ class Ticket extends Model
             'vence_resolucion_at' => 'datetime',
             'pausado_desde' => 'datetime',
             'segundos_en_pausa' => 'integer',
+            'aviso_vencimiento_at' => 'datetime',
             'recordatorio_cierre_at' => 'datetime',
             'cerrado_por_silencio' => 'boolean',
         ];

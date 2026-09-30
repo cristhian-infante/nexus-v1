@@ -1,6 +1,7 @@
 import UploadController from './UploadController'
 import Auth from './Auth'
 import DashboardController from './DashboardController'
+import NotificacionController from './NotificacionController'
 import Seguridad from './Seguridad'
 import Organizacion from './Organizacion'
 import Inventario from './Inventario'
@@ -13,6 +14,7 @@ const Controllers = {
     UploadController: Object.assign(UploadController, UploadController),
 Auth: Object.assign(Auth, Auth),
 DashboardController: Object.assign(DashboardController, DashboardController),
+NotificacionController: Object.assign(NotificacionController, NotificacionController),
 Seguridad: Object.assign(Seguridad, Seguridad),
 Organizacion: Object.assign(Organizacion, Organizacion),
 Inventario: Object.assign(Inventario, Inventario),

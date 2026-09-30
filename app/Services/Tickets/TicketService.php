@@ -37,6 +37,7 @@ class TicketService
     public function __construct(
         protected SlaService $sla,
         protected AsignacionAutomatica $asignacionAutomatica,
+        protected TicketNotificador $notificador,
     ) {}
 
     // =========================================================
@@ -297,6 +298,7 @@ class TicketService
 
                 // Fuera de la transacción: un intento que se revirtió no debe avisar nada
                 TicketActualizado::avisar($ticket, 'creado', $user);
+                $this->notificador->creado($ticket, $user);
 
                 return $ticket;
             } catch (UniqueConstraintViolationException $e) {
@@ -316,6 +318,9 @@ class TicketService
     public function gestionar(Ticket $ticket, array $datos, User $user): Ticket
     {
         return DB::transaction(function () use ($ticket, $datos, $user) {
+            $estadoAntes = $ticket->estado;
+            $asignadoAntes = $ticket->asignado_id;
+
             $solucion = trim((string) ($datos['solucion'] ?? ''));
             if ($solucion !== '' && $solucion !== $ticket->solucion) {
                 $this->registrar($ticket, $user, 'solucion', null, blank($ticket->solucion) ? 'Registrada' : 'Actualizada');
@@ -361,6 +366,10 @@ class TicketService
             $ticket->save();
 
             TicketActualizado::avisar($ticket, 'gestionado', $user);
+            if ($ticket->asignado_id && $ticket->asignado_id !== $asignadoAntes) {
+                $this->notificador->asignado($ticket, $user);
+            }
+            $this->notificador->estadoCambiado($ticket, $estadoAntes, $user);
 
             return $ticket;
         });
@@ -370,10 +379,14 @@ class TicketService
     public function asignarA(Ticket $ticket, ?int $tecnicoId, User $user): Ticket
     {
         return DB::transaction(function () use ($ticket, $tecnicoId, $user) {
+            $asignadoAntes = $ticket->asignado_id;
             $this->asignar($ticket, $tecnicoId, $user);
             $ticket->save();
 
             TicketActualizado::avisar($ticket, 'asignado', $user);
+            if ($ticket->asignado_id && $ticket->asignado_id !== $asignadoAntes) {
+                $this->notificador->asignado($ticket, $user);
+            }
 
             return $ticket;
         });
@@ -390,6 +403,7 @@ class TicketService
             $ticket->save();
 
             TicketActualizado::avisar($ticket, 'tomado', $user);
+            $this->notificador->tomado($ticket, $user);
 
             return $ticket;
         });
@@ -427,6 +441,7 @@ class TicketService
             $ticket->touch();
 
             TicketActualizado::avisar($ticket, $esInterno ? 'nota_interna' : 'comentado', $user);
+            $this->notificador->comentado($ticket, $user, $comentario->cuerpo, $esInterno);
 
             return $comentario;
         });
@@ -440,6 +455,7 @@ class TicketService
             $ticket->save();
 
             TicketActualizado::avisar($ticket, 'confirmado', $user);
+            $this->notificador->confirmado($ticket, $user);
 
             return $ticket;
         });
@@ -457,6 +473,7 @@ class TicketService
             $ticket->save();
 
             TicketActualizado::avisar($ticket, 'confirmado', null);
+            $this->notificador->cerradoPorSilencio($ticket);
 
             return $ticket;
         });
@@ -468,6 +485,7 @@ class TicketService
         $ticket->recordatorio_cierre_at = now();
         $ticket->save();
         $this->registrar($ticket, null, 'recordatorio', null, 'Se pidió confirmar la solución');
+        $this->notificador->recordatorio($ticket);
 
         return $ticket;
     }
@@ -487,6 +505,7 @@ class TicketService
             ]);
 
             TicketActualizado::avisar($ticket, 'reabierto', $user);
+            $this->notificador->reabierto($ticket, $user, $motivo);
 
             return $ticket;
         });

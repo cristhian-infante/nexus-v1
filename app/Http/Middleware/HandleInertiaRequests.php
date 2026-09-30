@@ -44,32 +44,35 @@ class HandleInertiaRequests extends Middleware
 
             'auth' => [
                 'user' => $user ? [
-                    'id'                   => $user->id,
-                    'name'                 => $user->name,
-                    'email'                => $user->email,
-                    'email_verified_at'    => $user->email_verified_at,
-                    'estado'               => $user->estado,
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'email_verified_at' => $user->email_verified_at,
+                    'estado' => $user->estado,
                     'must_change_password' => $user->must_change_password,
-                    'persona_id'           => $user->persona_id,
+                    'persona_id' => $user->persona_id,
                     // ✅ Persona cargada bajo demanda
-                    'persona'              => $user->persona
+                    'persona' => $user->persona
                         ? [
-                            'id'               => $user->persona->id,
-                            'tipo_documento'   => $user->persona->tipo_documento,
+                            'id' => $user->persona->id,
+                            'tipo_documento' => $user->persona->tipo_documento,
                             'numero_documento' => $user->persona->numero_documento,
-                            'nombres'          => $user->persona->nombres,
-                            'apellidos'        => $user->persona->apellidos,
-                            'correo'           => $user->persona->correo,
-                            'departamento'     => $user->persona->departamento,
-                            'ciudad'           => $user->persona->ciudad,
-                            'pais'             => $user->persona->pais,
-                            'empresa'          => $user->persona->empresa?->razon_social,
-                            'sede'             => $user->persona->sede?->nombre,
-                            'cargo'            => $user->persona->cargo?->nombre,
+                            'nombres' => $user->persona->nombres,
+                            'apellidos' => $user->persona->apellidos,
+                            'correo' => $user->persona->correo,
+                            'departamento' => $user->persona->departamento,
+                            'ciudad' => $user->persona->ciudad,
+                            'pais' => $user->persona->pais,
+                            'empresa' => $user->persona->empresa?->razon_social,
+                            'sede' => $user->persona->sede?->nombre,
+                            'cargo' => $user->persona->cargo?->nombre,
                         ]
                         : null,
                 ] : null,
             ],
+
+            // Contador de la campana (se calcula solo si hay sesión)
+            'notificacionesSinLeer' => fn () => $user?->unreadNotifications()->count() ?? 0,
 
             'permissions' => $user
                 ? $user->getAllPermissions()->pluck('name')
@@ -80,9 +83,9 @@ class HandleInertiaRequests extends Middleware
 
             'empresa' => [
                 'nombre' => config('empresa.nombre-path'),
-                'ruc'    => config('empresa.ruc-path'),
-                'logo'   => config('empresa.logo-path'),
-                'fondo'  => config('empresa.fondo-path'),
+                'ruc' => config('empresa.ruc-path'),
+                'logo' => config('empresa.logo-path'),
+                'fondo' => config('empresa.fondo-path'),
             ],
         ];
     }

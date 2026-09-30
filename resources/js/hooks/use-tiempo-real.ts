@@ -89,7 +89,12 @@ export function useTiempoReal<TPayload>({
             return () => {
                 clearTimeout(temporizador);
                 conexion?.unbind('state_change', alCambiar);
-                canales.forEach((canal) => cliente.leave(canal));
+                // stopListening y no leave: otros componentes (p. ej. la campana) comparten el canal
+                canales.forEach((canal) =>
+                    cliente
+                        .private(canal)
+                        .stopListening(`.${evento}`, alLlegar),
+                );
             };
         } catch {
             setConectado(false);

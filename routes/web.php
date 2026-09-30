@@ -12,6 +12,7 @@ use App\Http\Controllers\Inventario\FabricanteController;
 use App\Http\Controllers\Inventario\FirmaUsuarioController;
 use App\Http\Controllers\Inventario\ModeloController;
 use App\Http\Controllers\Inventario\TipoActivoController;
+use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\Operaciones\CompraController;
 use App\Http\Controllers\Operaciones\SolicitudController;
 use App\Http\Controllers\Operaciones\TipoCambioController;
@@ -51,6 +52,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ============================================================
 Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Campana de notificaciones (cabecera)
+    Route::prefix('notificaciones')->name('notificaciones.')->controller(NotificacionController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('leer-todas', 'marcarTodas')->name('leer-todas');
+        Route::post('{notificacion}/leer', 'marcarLeida')->name('leer')->whereUuid('notificacion');
+    });
     Route::get('dashboard/equipos/{equipo}', [DashboardController::class, 'showEquipo'])->name('dashboard.equipos.show');
 
     Route::prefix('seguridad')->name('seguridad.')->group(function () {
