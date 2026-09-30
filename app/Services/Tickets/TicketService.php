@@ -19,6 +19,7 @@ use App\Models\TicketCategoria;
 use App\Models\TicketComentario;
 use App\Models\TicketHistorial;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -32,6 +33,11 @@ class TicketService
 
     /** Reintentos si dos tickets del mismo grupo toman el mismo correlativo a la vez. */
     private const REINTENTOS_NUMERO = 5;
+
+    public function __construct(
+        protected SlaService $sla,
+        protected AsignacionAutomatica $asignacionAutomatica,
+    ) {}
 
     // =========================================================
     //  LECTURA
@@ -134,6 +140,9 @@ class TicketService
                 ] : null,
                 'creador_correo' => $ticket->creador?->email,
                 'resuelto_at' => $ticket->resuelto_at?->toIso8601String(),
+                'sla_detalle' => $this->sla->estado($ticket),
+                'cierre_automatico_at' => $this->fechaCierreAutomatico($ticket)?->toIso8601String(),
+                'cerrado_por_silencio' => $ticket->cerrado_por_silencio,
                 'cerrado_at' => $ticket->cerrado_at?->toIso8601String(),
                 'adjuntos' => $ticket->adjuntos()->whereNull('comentario_id')->get()
                     ->map(fn (TicketAdjunto $a) => $this->adjunto($a))->values(),
@@ -272,7 +281,14 @@ class TicketService
                     $this->registrar($ticket, $user, 'creado', null, $ticket->codigo);
                     if ($ticket->asignado_id) {
                         $this->registrar($ticket, null, 'asignado', null, $aplicacion->responsable?->name);
+                    } elseif ($tecnico = $this->asignacionAutomatica->elegirTecnico($ticket)) {
+                        // Reparto por zona, categoría y carga; si nadie coincide, queda para el Jefe
+                        $ticket->asignado_id = $tecnico->id;
+                        $this->registrar($ticket, null, 'asignado', null, $tecnico->name);
                     }
+
+                    $this->sla->calcularPlazos($ticket);
+                    $ticket->save();
 
                     $this->guardarAdjuntos($ticket, $user, $archivos);
 
@@ -336,6 +352,7 @@ class TicketService
                 if ($prioridad !== $ticket->prioridad) {
                     $this->registrar($ticket, $user, 'prioridad', $ticket->prioridad->etiqueta(), $prioridad->etiqueta());
                     $ticket->prioridad = $prioridad;
+                    $this->sla->calcularPlazos($ticket);
                 }
             }
 
@@ -397,6 +414,10 @@ class TicketService
 
             $this->guardarAdjuntos($ticket, $user, $archivos, $comentario);
 
+            if (! $esInterno && $ticket->creador_id !== $user->id) {
+                $this->sla->registrarPrimeraRespuesta($ticket);
+            }
+
             // Si TI esperaba al usuario y este responde, el ticket vuelve a atención
             if (! $esInterno && $ticket->creador_id === $user->id && $ticket->estado === EstadoTicket::EsperandoUsuario) {
                 $this->cambiarEstado($ticket, EstadoTicket::EnProgreso, $user);
@@ -422,6 +443,33 @@ class TicketService
 
             return $ticket;
         });
+    }
+
+    /**
+     * Cierre por silencio (tickets:cerrar-resueltos): quien reportó no confirmó a tiempo.
+     * Lo hace el sistema, por eso el historial queda sin usuario.
+     */
+    public function cerrarPorSilencio(Ticket $ticket): Ticket
+    {
+        return DB::transaction(function () use ($ticket) {
+            $this->cambiarEstado($ticket, EstadoTicket::Cerrado, null);
+            $ticket->cerrado_por_silencio = true;
+            $ticket->save();
+
+            TicketActualizado::avisar($ticket, 'confirmado', null);
+
+            return $ticket;
+        });
+    }
+
+    /** Primer paso del cierre por silencio: se deja constancia del recordatorio. */
+    public function registrarRecordatorioCierre(Ticket $ticket): Ticket
+    {
+        $ticket->recordatorio_cierre_at = now();
+        $ticket->save();
+        $this->registrar($ticket, null, 'recordatorio', null, 'Se pidió confirmar la solución');
+
+        return $ticket;
     }
 
     /** El problema sigue: vuelve a atención con el motivo como comentario, para no dar otra vuelta a ciegas. */
@@ -456,6 +504,7 @@ class TicketService
         }
 
         $ticket->estado = $nuevo;
+        $this->sla->alCambiarEstado($ticket, $anterior, $nuevo);
 
         if ($nuevo === EstadoTicket::Resuelto) {
             $ticket->resuelto_at = now();
@@ -466,6 +515,8 @@ class TicketService
         } else {
             $ticket->resuelto_at = null;
             $ticket->cerrado_at = null;
+            $ticket->recordatorio_cierre_at = null;
+            $ticket->cerrado_por_silencio = false;
         }
 
         $this->registrar($ticket, $user, 'estado', $anterior->etiqueta(), $nuevo->etiqueta());
@@ -482,6 +533,21 @@ class TicketService
         $ticket->unsetRelation('asignado');
 
         $this->registrar($ticket, $user, 'asignado', $anterior, $tecnicoId ? User::find($tecnicoId)?->name : null);
+    }
+
+    /**
+     * Cuándo se cerrará solo un ticket resuelto que nadie confirma (ver tickets:cerrar-resueltos).
+     */
+    private function fechaCierreAutomatico(Ticket $ticket): ?CarbonInterface
+    {
+        if ($ticket->estado !== EstadoTicket::Resuelto || ! $ticket->resuelto_at) {
+            return null;
+        }
+
+        $porPlazo = $ticket->resuelto_at->copy()->addDays((int) config('tickets.cierre.dias_cierre'));
+        $porAviso = $ticket->recordatorio_cierre_at?->copy()->addDays((int) config('tickets.cierre.dias_gracia'));
+
+        return $porAviso && $porAviso->gt($porPlazo) ? $porAviso : $porPlazo;
     }
 
     private function vincularEquipo(Ticket $ticket, ?int $equipoId, User $user): void
@@ -551,7 +617,7 @@ class TicketService
             'estado' => $lista('estado', ['activos', ...array_column(EstadoTicket::cases(), 'value')]),
             'prioridad' => $lista('prioridad', array_column(PrioridadTicket::cases(), 'value')),
             'grupo' => $lista('grupo', array_column(GrupoTicket::cases(), 'value')),
-            'vista' => in_array($request->input('vista'), ['asignados', 'sin_asignar', 'reportados'], true) ? $request->input('vista') : null,
+            'vista' => in_array($request->input('vista'), ['asignados', 'sin_asignar', 'reportados', 'vencidos'], true) ? $request->input('vista') : null,
         ];
 
         if ($filtros['search'] !== '') {
@@ -591,6 +657,7 @@ class TicketService
             'asignados' => $query->where('asignado_id', $user->id),
             'sin_asignar' => $query->whereNull('asignado_id')->activos(),
             'reportados' => $query->where('creador_id', $user->id),
+            'vencidos' => $query->vencidos(),
             default => null,
         };
 
@@ -612,6 +679,7 @@ class TicketService
         if ($user->can('soporte.tickets.ver-todos')) {
             $contadores['asignados'] = $base()->activos()->where('asignado_id', $user->id)->count();
             $contadores['sin_asignar'] = $base()->activos()->whereNull('asignado_id')->count();
+            $contadores['vencidos'] = $base()->vencidos()->count();
         }
 
         return $contadores;
@@ -640,6 +708,7 @@ class TicketService
             'created_at' => $ticket->created_at?->toIso8601String(),
             'updated_at' => $ticket->updated_at?->toIso8601String(),
             'respuestas_count' => $ticket->respuestas_count ?? null,
+            'sla' => $this->sla->estado($ticket)['resolucion'],
         ];
     }
 

@@ -5,6 +5,7 @@ import { MessageSquare } from 'lucide-react';
 import tickets from '@/routes/soporte/tickets';
 import type { Tecnico, TicketResumen } from '../types';
 import { AsignarMenu } from './AsignarMenu';
+import { PlazoBadge } from './PlazoBadge';
 import {
     AvatarPersona,
     EstadoBadge,
@@ -62,10 +63,16 @@ export const getColumns = (
         id: 'estado',
         header: 'Estado',
         cell: ({ row }) => (
-            <EstadoBadge
-                estado={row.original.estado}
-                etiqueta={row.original.estado_etiqueta}
-            />
+            <div className="flex flex-col items-start gap-1">
+                <EstadoBadge
+                    estado={row.original.estado}
+                    etiqueta={row.original.estado_etiqueta}
+                />
+                {row.original.sla.estado !== 'sin_plazo' &&
+                    row.original.estado !== 'cerrado' && (
+                        <PlazoBadge sla={row.original.sla} />
+                    )}
+            </div>
         ),
     },
     {

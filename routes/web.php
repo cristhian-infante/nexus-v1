@@ -284,7 +284,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
     // Catálogos de la mesa de ayuda (permiso soporte.catalogos.gestionar en el controlador)
     Route::prefix('soporte/catalogos')
         ->name('soporte.catalogos.')
-        ->where(['categoria' => '[0-9]+', 'modulo' => '[0-9]+', 'aplicacion' => '[0-9]+'])
+        ->where(['categoria' => '[0-9]+', 'modulo' => '[0-9]+', 'aplicacion' => '[0-9]+', 'zona' => '[0-9]+', 'sede' => '[0-9]+', 'tecnico' => '[0-9]+'])
         ->controller(CatalogoController::class)
         ->group(function () {
             Route::get('/', 'index')->name('index');
@@ -303,6 +303,14 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::put('aplicaciones/{aplicacion}', 'updateAplicacion')->name('aplicaciones.update');
             Route::patch('aplicaciones/{aplicacion}/cambiar-estado', 'toggleAplicacion')->name('aplicaciones.cambiar-estado');
             Route::delete('aplicaciones/{aplicacion}', 'destroyAplicacion')->name('aplicaciones.destroy');
+
+            Route::post('zonas', 'storeZona')->name('zonas.store');
+            Route::put('zonas/{zona}', 'updateZona')->name('zonas.update');
+            Route::delete('zonas/{zona}', 'destroyZona')->name('zonas.destroy');
+            Route::patch('sedes/{sede}/zona', 'zonaSede')->name('sedes.zona');
+
+            Route::put('tecnicos/{tecnico}', 'coberturaTecnico')->name('tecnicos.cobertura');
+            Route::put('tiempos', 'updateSlas')->name('slas.update');
         });
 
 });

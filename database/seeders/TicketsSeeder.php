@@ -5,7 +5,10 @@ namespace Database\Seeders;
 use App\Enums\GrupoTicket;
 use App\Enums\PreguntaCategoria;
 use App\Models\ModuloSiga;
+use App\Models\Sede;
 use App\Models\TicketCategoria;
+use App\Models\TicketSla;
+use App\Models\Zona;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -74,6 +77,21 @@ class TicketsSeeder extends Seeder
         'Tesorería & Pagos',
     ];
 
+    /** Tiempos iniciales por prioridad, los del helpdesk: [prioridad, horas respuesta, horas resolución] */
+    private const SLAS = [
+        ['critica', 1, 4],
+        ['alta', 4, 8],
+        ['media', 8, 24],
+        ['baja', 24, 72],
+    ];
+
+    /** Zonas de cobertura y sus sedes (mapeo del helpdesk). Las sedes que falten se asignan desde Nexus. */
+    private const ZONAS_SEDES = [
+        'Norte' => ['Planta ABC', 'Oficina Piura (Colinas)', 'Oficina Piura (PLX)', 'Planta Cetus', 'Muelle Cólan', 'Planta Altair', 'Planta Frinor', 'Tienda Piura'],
+        'Centro' => ['Oficina Surco', 'Planta PDP', 'Muelle PDP', 'Oficina Callao', 'Planta Diamante', 'Otros'],
+        'Sur' => ['Planta Matarani'],
+    ];
+
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -101,6 +119,19 @@ class TicketsSeeder extends Seeder
 
         foreach (self::MODULOS_SIGA as $modulo) {
             ModuloSiga::firstOrCreate(['nombre' => $modulo]);
+        }
+
+        foreach (self::SLAS as [$prioridad, $horasRespuesta, $horasResolucion]) {
+            TicketSla::firstOrCreate(['prioridad' => $prioridad], [
+                'horas_respuesta' => $horasRespuesta,
+                'horas_resolucion' => $horasResolucion,
+            ]);
+        }
+
+        foreach (self::ZONAS_SEDES as $nombreZona => $sedes) {
+            $zona = Zona::firstOrCreate(['nombre' => $nombreZona]);
+            // Solo las sedes sin zona: no se pisa lo que TI ya haya decidido
+            Sede::whereIn('nombre', $sedes)->whereNull('zona_id')->update(['zona_id' => $zona->id]);
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

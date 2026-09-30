@@ -7,8 +7,13 @@ use App\Enums\PreguntaCategoria;
 use App\Enums\PrioridadTicket;
 use App\Models\AplicacionInterna;
 use App\Models\ModuloSiga;
+use App\Models\PerfilTecnico;
+use App\Models\Sede;
+use App\Models\Ticket;
 use App\Models\TicketCategoria;
+use App\Models\TicketSla;
 use App\Models\User;
+use App\Models\Zona;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
@@ -25,6 +30,8 @@ class CatalogoService
      */
     public function listar(): array
     {
+        $slas = TicketSla::all()->keyBy(fn (TicketSla $sla) => $sla->prioridad->value);
+
         return [
             'categorias' => TicketCategoria::query()
                 ->withCount('tickets')
@@ -68,6 +75,19 @@ class CatalogoService
                     'estado' => $a->estado,
                     'tickets_count' => $a->tickets_count,
                 ]),
+            'zonas' => Zona::query()->withCount('sedes')->orderBy('nombre')->get(['id', 'nombre']),
+            'sedes' => Sede::query()->orderBy('nombre')->get(['id', 'nombre', 'zona_id']),
+            'tecnicos' => $this->tecnicos(),
+            'slas' => collect(PrioridadTicket::cases())->map(function (PrioridadTicket $prioridad) use ($slas) {
+                $sla = $slas->get($prioridad->value);
+
+                return [
+                    'prioridad' => $prioridad->value,
+                    'etiqueta' => $prioridad->etiqueta(),
+                    'horas_respuesta' => $sla?->horas_respuesta,
+                    'horas_resolucion' => $sla?->horas_resolucion,
+                ];
+            })->values(),
             'opciones' => [
                 'grupos' => GrupoTicket::opciones(),
                 'preguntas' => PreguntaCategoria::opciones(),
@@ -111,6 +131,73 @@ class CatalogoService
         $registro->update(['estado' => ! $registro->estado]);
 
         return $registro;
+    }
+
+    /**
+     * Cobertura de un técnico para la asignación automática.
+     *
+     * @param  array{disponible: bool, zonas: list<int>, categorias: list<int>}  $datos
+     */
+    public function guardarCobertura(User $tecnico, array $datos): PerfilTecnico
+    {
+        if (! $tecnico->can('soporte.tickets.atender')) {
+            throw ValidationException::withMessages(['tecnico' => 'El usuario no atiende tickets.']);
+        }
+
+        $perfil = PerfilTecnico::updateOrCreate(['user_id' => $tecnico->id], ['disponible' => $datos['disponible']]);
+        $perfil->zonas()->sync($datos['zonas']);
+        $perfil->categorias()->sync($datos['categorias']);
+
+        return $perfil;
+    }
+
+    /**
+     * @param  list<array{prioridad: string, horas_respuesta: int, horas_resolucion: int}>  $slas
+     */
+    public function guardarSlas(array $slas): void
+    {
+        foreach ($slas as $sla) {
+            TicketSla::updateOrCreate(['prioridad' => $sla['prioridad']], [
+                'horas_respuesta' => $sla['horas_respuesta'],
+                'horas_resolucion' => $sla['horas_resolucion'],
+            ]);
+        }
+    }
+
+    public function asignarZona(Sede $sede, ?int $zonaId): void
+    {
+        $sede->update(['zona_id' => $zonaId]);
+    }
+
+    /**
+     * Técnicos con su cobertura y su carga actual (tickets en atención).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function tecnicos(): array
+    {
+        $tecnicos = User::permission('soporte.tickets.atender')
+            ->where('estado', true)
+            ->with(['perfilTecnico.zonas:id', 'perfilTecnico.categorias:id'])
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
+
+        $carga = Ticket::query()->activos()
+            ->whereIn('asignado_id', $tecnicos->pluck('id'))
+            ->selectRaw('asignado_id, count(*) as total')
+            ->groupBy('asignado_id')
+            ->pluck('total', 'asignado_id');
+
+        return $tecnicos->map(fn (User $u) => [
+            'id' => $u->id,
+            'name' => $u->name,
+            'email' => $u->email,
+            'configurado' => $u->perfilTecnico !== null,
+            'disponible' => $u->perfilTecnico?->disponible ?? true,
+            'zonas' => $u->perfilTecnico?->zonas->pluck('id')->values() ?? [],
+            'categorias' => $u->perfilTecnico?->categorias->pluck('id')->values() ?? [],
+            'carga' => (int) ($carga[$u->id] ?? 0),
+        ])->all();
     }
 
     public function eliminar(Model $registro): void

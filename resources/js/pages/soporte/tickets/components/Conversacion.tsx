@@ -3,6 +3,7 @@ import { Form } from '@inertiajs/react';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
     ArrowDown,
+    BellRing,
     CircleCheckBig,
     CircleDot,
     Eye,
@@ -89,6 +90,7 @@ const EVENTOS: Record<string, LucideIcon> = {
     asignado: UserPlus,
     solucion: CircleCheckBig,
     equipo: Monitor,
+    recordatorio: BellRing,
 };
 
 function textoEvento(h: Historial): string {
@@ -101,6 +103,8 @@ function textoEvento(h: Historial): string {
             return h.valor_nuevo
                 ? `asignó el ticket a ${h.valor_nuevo}`
                 : 'quitó la asignación';
+        case 'recordatorio':
+            return 'pidió confirmar la solución';
         case 'equipo':
             return h.valor_nuevo
                 ? `vinculó el equipo ${h.valor_nuevo}`

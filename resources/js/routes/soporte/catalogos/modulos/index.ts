@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::store
- * @see app/Http/Controllers/Tickets/CatalogoController.php:76
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:84
  * @route '/soporte/catalogos/modulos-siga'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::store
- * @see app/Http/Controllers/Tickets/CatalogoController.php:76
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:84
  * @route '/soporte/catalogos/modulos-siga'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::store
- * @see app/Http/Controllers/Tickets/CatalogoController.php:76
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:84
  * @route '/soporte/catalogos/modulos-siga'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::store
- * @see app/Http/Controllers/Tickets/CatalogoController.php:76
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:84
  * @route '/soporte/catalogos/modulos-siga'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::store
- * @see app/Http/Controllers/Tickets/CatalogoController.php:76
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:84
  * @route '/soporte/catalogos/modulos-siga'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::update
- * @see app/Http/Controllers/Tickets/CatalogoController.php:83
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:91
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
 export const update = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -71,7 +71,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::update
- * @see app/Http/Controllers/Tickets/CatalogoController.php:83
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:91
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
 update.url = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ update.url = (args: { modulo: number | { id: number } } | [modulo: number | { id
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::update
- * @see app/Http/Controllers/Tickets/CatalogoController.php:83
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:91
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
 update.put = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -114,7 +114,7 @@ update.put = (args: { modulo: number | { id: number } } | [modulo: number | { id
 
     /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::update
- * @see app/Http/Controllers/Tickets/CatalogoController.php:83
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:91
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
     const updateForm = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -129,7 +129,7 @@ update.put = (args: { modulo: number | { id: number } } | [modulo: number | { id
 
             /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::update
- * @see app/Http/Controllers/Tickets/CatalogoController.php:83
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:91
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
         updateForm.put = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -145,7 +145,7 @@ update.put = (args: { modulo: number | { id: number } } | [modulo: number | { id
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::cambiarEstado
- * @see app/Http/Controllers/Tickets/CatalogoController.php:90
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:98
  * @route '/soporte/catalogos/modulos-siga/{modulo}/cambiar-estado'
  */
 export const cambiarEstado = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -160,7 +160,7 @@ cambiarEstado.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::cambiarEstado
- * @see app/Http/Controllers/Tickets/CatalogoController.php:90
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:98
  * @route '/soporte/catalogos/modulos-siga/{modulo}/cambiar-estado'
  */
 cambiarEstado.url = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -193,7 +193,7 @@ cambiarEstado.url = (args: { modulo: number | { id: number } } | [modulo: number
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::cambiarEstado
- * @see app/Http/Controllers/Tickets/CatalogoController.php:90
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:98
  * @route '/soporte/catalogos/modulos-siga/{modulo}/cambiar-estado'
  */
 cambiarEstado.patch = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -203,7 +203,7 @@ cambiarEstado.patch = (args: { modulo: number | { id: number } } | [modulo: numb
 
     /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::cambiarEstado
- * @see app/Http/Controllers/Tickets/CatalogoController.php:90
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:98
  * @route '/soporte/catalogos/modulos-siga/{modulo}/cambiar-estado'
  */
     const cambiarEstadoForm = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -218,7 +218,7 @@ cambiarEstado.patch = (args: { modulo: number | { id: number } } | [modulo: numb
 
             /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::cambiarEstado
- * @see app/Http/Controllers/Tickets/CatalogoController.php:90
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:98
  * @route '/soporte/catalogos/modulos-siga/{modulo}/cambiar-estado'
  */
         cambiarEstadoForm.patch = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -234,7 +234,7 @@ cambiarEstado.patch = (args: { modulo: number | { id: number } } | [modulo: numb
     cambiarEstado.form = cambiarEstadoForm
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::destroy
- * @see app/Http/Controllers/Tickets/CatalogoController.php:95
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:103
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
 export const destroy = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -249,7 +249,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::destroy
- * @see app/Http/Controllers/Tickets/CatalogoController.php:95
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:103
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
 destroy.url = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -282,7 +282,7 @@ destroy.url = (args: { modulo: number | { id: number } } | [modulo: number | { i
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::destroy
- * @see app/Http/Controllers/Tickets/CatalogoController.php:95
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:103
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
 destroy.delete = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -292,7 +292,7 @@ destroy.delete = (args: { modulo: number | { id: number } } | [modulo: number | 
 
     /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::destroy
- * @see app/Http/Controllers/Tickets/CatalogoController.php:95
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:103
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
     const destroyForm = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -307,7 +307,7 @@ destroy.delete = (args: { modulo: number | { id: number } } | [modulo: number | 
 
             /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::destroy
- * @see app/Http/Controllers/Tickets/CatalogoController.php:95
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:103
  * @route '/soporte/catalogos/modulos-siga/{modulo}'
  */
         destroyForm.delete = (args: { modulo: number | { id: number } } | [modulo: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

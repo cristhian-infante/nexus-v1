@@ -2,9 +2,13 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import categorias from './categorias'
 import modulos from './modulos'
 import aplicaciones from './aplicaciones'
+import zonas from './zonas'
+import sedes from './sedes'
+import tecnicos from './tecnicos'
+import slas from './slas'
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::index
- * @see app/Http/Controllers/Tickets/CatalogoController.php:37
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:45
  * @route '/soporte/catalogos'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -19,7 +23,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::index
- * @see app/Http/Controllers/Tickets/CatalogoController.php:37
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:45
  * @route '/soporte/catalogos'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -28,7 +32,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::index
- * @see app/Http/Controllers/Tickets/CatalogoController.php:37
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:45
  * @route '/soporte/catalogos'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +41,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::index
- * @see app/Http/Controllers/Tickets/CatalogoController.php:37
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:45
  * @route '/soporte/catalogos'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +51,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::index
- * @see app/Http/Controllers/Tickets/CatalogoController.php:37
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:45
  * @route '/soporte/catalogos'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -57,7 +61,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::index
- * @see app/Http/Controllers/Tickets/CatalogoController.php:37
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:45
  * @route '/soporte/catalogos'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -66,7 +70,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Tickets\CatalogoController::index
- * @see app/Http/Controllers/Tickets/CatalogoController.php:37
+ * @see app/Http/Controllers/Tickets/CatalogoController.php:45
  * @route '/soporte/catalogos'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -85,6 +89,10 @@ const catalogos = {
 categorias: Object.assign(categorias, categorias),
 modulos: Object.assign(modulos, modulos),
 aplicaciones: Object.assign(aplicaciones, aplicaciones),
+zonas: Object.assign(zonas, zonas),
+sedes: Object.assign(sedes, sedes),
+tecnicos: Object.assign(tecnicos, tecnicos),
+slas: Object.assign(slas, slas),
 }
 
 export default catalogos
