@@ -172,9 +172,12 @@ export function LicenciaDetalleDialog({
                         />
                     </Dato>
                     <Dato label="Proveedor">{licencia.proveedor}</Dato>
-                    <Dato label="N° factura / orden">
-                        {licencia.numero_documento}
-                    </Dato>
+                    {/* Solo licencias antiguas: ahora la factura/orden se registra como enlace */}
+                    {licencia.numero_documento && (
+                        <Dato label="N° factura / orden">
+                            {licencia.numero_documento}
+                        </Dato>
+                    )}
                     <Dato label="Costo">{formatCosto(licencia)}</Dato>
                     <Dato label="Adquisición">
                         {licencia.fecha_adquisicion &&
