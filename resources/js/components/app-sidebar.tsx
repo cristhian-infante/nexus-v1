@@ -6,6 +6,7 @@ import {
     Database,
     FileCheck,
     Headset,
+    ClipboardList,
     Settings2,
     LayoutGrid,
     Package,
@@ -38,6 +39,7 @@ import software from '@/routes/software';
 import licencias from '@/routes/licencias';
 import tickets from '@/routes/soporte/tickets';
 import soporteCatalogos from '@/routes/soporte/catalogos';
+import solicitudesRutas from '@/routes/soporte/solicitudes';
 
 const mainNavGroup: NavGroup[] = [
     {
@@ -59,6 +61,12 @@ const mainNavGroup: NavGroup[] = [
                 href: tickets.index(),
                 icon: Headset,
                 permission: 'soporte.tickets.crear',
+            },
+            {
+                title: 'Solicitudes',
+                href: solicitudesRutas.index(),
+                icon: ClipboardList,
+                permission: 'soporte.solicitudes.crear',
             },
             {
                 title: 'Catálogos de soporte',

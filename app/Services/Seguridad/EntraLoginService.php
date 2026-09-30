@@ -42,7 +42,7 @@ class EntraLoginService
 
             $this->aplicarRoles($user, $cuenta);
 
-            $user->forceFill(['entra_ultimo_login_at' => now()])->save();
+            $user->forceFill(['entra_ultimo_login_at' => now(), 'area_ad' => $cuenta->departamento])->save();
 
             return $user;
         });

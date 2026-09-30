@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -15,7 +16,7 @@ class Evidencia extends Model
         'equipo_id',
         'asignacion_id',
         'acta_id',              // ← NUEVO
-        'solicitud_infra_id',
+        'solicitud_id',
         'tipo_evento',
         'categoria',
         'disco',
@@ -47,9 +48,10 @@ class Evidencia extends Model
         return $this->belongsTo(Acta::class);
     }
 
-    public function solicitudInfra()
+    /** Solicitud de la que nació (la vincula TI al atenderla). */
+    public function solicitud(): BelongsTo
     {
-        return $this->belongsTo(SolicitudInfra::class);
+        return $this->belongsTo(Solicitud::class);
     }
 
     // ─── ACCESORES ──────────────────────────────────────────

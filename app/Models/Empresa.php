@@ -9,7 +9,9 @@ class Empresa extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['ruc', 'razon_social', 'abreviatura', 'es_matriz'];
+    protected $fillable = ['ruc', 'razon_social', 'abreviatura', 'es_matriz', 'aplica_siga', 'aplica_sap'];
+
+    protected $casts = ['aplica_siga' => 'boolean', 'aplica_sap' => 'boolean'];
 
     /**
      * Logo por abreviatura (archivos en public/images/logos, los mismos del login).

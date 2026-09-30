@@ -39,7 +39,7 @@ return [
         // Tenant de la organización: solo cuentas del holding pueden entrar (no "common")
         'tenant' => env('MICROSOFT_TENANT_ID'),
         // Campos extra de /me: el DNI está en faxNumber; employeeType marca las cuentas genéricas
-        'fields' => ['faxNumber', 'companyName', 'employeeType', 'accountEnabled'],
+        'fields' => ['faxNumber', 'companyName', 'employeeType', 'accountEnabled', 'department'],
     ],
 
     // Correo por Microsoft Graph (MAIL_MAILER=graph). Usa la app de Entra del login salvo que se

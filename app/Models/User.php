@@ -51,6 +51,7 @@ class User extends Authenticatable
         'estado',
         'must_change_password',
         'password_changed_at',
+        'area_ad',
         'creado_por',
         'actualizado_por',
         'eliminado_por',

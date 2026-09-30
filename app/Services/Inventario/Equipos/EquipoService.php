@@ -28,16 +28,16 @@ class EquipoService
     public function getFormData(): array
     {
         return [
-            'tipoActivos'        => TipoActivo::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
-            'fabricantes'        => Fabricante::with('tipoActivos:id,nombre')->select('id', 'nombre')
-                                        ->where('estado', true)->orderBy('nombre')->get(),
-            'modelos'            => Modelo::select('id', 'nombre', 'fabricante_id', 'tipo_activo_id')
-                                        ->where('estado', true)->orderBy('nombre')->get(),
-            'empresas'           => Empresa::select('id', 'razon_social')->where('estado', true)->orderBy('razon_social')->get(),
-            'sedes'              => Sede::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
+            'tipoActivos' => TipoActivo::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
+            'fabricantes' => Fabricante::with('tipoActivos:id,nombre')->select('id', 'nombre')
+                ->where('estado', true)->orderBy('nombre')->get(),
+            'modelos' => Modelo::select('id', 'nombre', 'fabricante_id', 'tipo_activo_id')
+                ->where('estado', true)->orderBy('nombre')->get(),
+            'empresas' => Empresa::select('id', 'razon_social')->where('estado', true)->orderBy('razon_social')->get(),
+            'sedes' => Sede::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
             'sistemasOperativos' => $this->opcionesSoftware(TipoSoftware::SistemaOperativo),
-            'antivirus'          => $this->opcionesSoftware(TipoSoftware::Antivirus),
-            'aplicaciones'       => $this->opcionesSoftware(TipoSoftware::Aplicacion),
+            'antivirus' => $this->opcionesSoftware(TipoSoftware::Antivirus),
+            'aplicaciones' => $this->opcionesSoftware(TipoSoftware::Aplicacion),
         ];
     }
 
@@ -113,10 +113,10 @@ class EquipoService
         $filterMap = [
             'fabricante_id' => 'fabricante_id',
             'tipo_activo_id' => 'tipo_activo_id',
-            'modelo_id'     => 'modelo_id',
-            'empresa_id'    => 'empresa_id',
-            'sede_id'       => 'sede_id',
-            'estado'        => 'estado',
+            'modelo_id' => 'modelo_id',
+            'empresa_id' => 'empresa_id',
+            'sede_id' => 'sede_id',
+            'estado' => 'estado',
         ];
 
         // Todos los filtros son de selección múltiple (llegan como "3,7" o como array)
@@ -131,6 +131,7 @@ class EquipoService
             // Si seleccionó todos los estados, equivale a no filtrar
             if ($column === 'estado' && count($valores) >= count(Equipo::ESTADOS)) {
                 $filters[$param] = $valores;
+
                 continue;
             }
 
@@ -199,21 +200,21 @@ class EquipoService
             ->limit(self::MAX_ETIQUETAS)
             ->get()
             ->map(fn (Equipo $e) => [
-                'etiqueta'     => $e->etiqueta,
+                'etiqueta' => $e->etiqueta,
                 'numero_serie' => $e->numero_serie,
-                'tipo'         => $e->tipoActivo?->nombre,
-                'modelo'       => trim(($e->fabricante?->nombre ?? '') . ' ' . ($e->modelo?->nombre ?? '')) ?: null,
-                'empresa'      => $e->empresa ? [
+                'tipo' => $e->tipoActivo?->nombre,
+                'modelo' => trim(($e->fabricante?->nombre ?? '').' '.($e->modelo?->nombre ?? '')) ?: null,
+                'empresa' => $e->empresa ? [
                     'razon_social' => $e->empresa->razon_social,
-                    'logo_url'     => $e->empresa->logo_url,
+                    'logo_url' => $e->empresa->logo_url,
                 ] : null,
             ]);
 
         return [
-            'equipos'   => $equipos,
-            'total'     => $total,
+            'equipos' => $equipos,
+            'total' => $total,
             'recortado' => $total > self::MAX_ETIQUETAS,
-            'maximo'    => self::MAX_ETIQUETAS,
+            'maximo' => self::MAX_ETIQUETAS,
         ];
     }
 
@@ -236,17 +237,18 @@ class EquipoService
             fn ($v) => $v !== '' && $v !== '__toggle_all__'
         )));
     }
+
     /**
      * Datos auxiliares para el index (filtros dependientes).
      */
     public function getIndexAuxData(Request $request): array
     {
         $tipoActivos = TipoActivo::select('id', 'nombre')->orderBy('nombre')->get();
-        $empresas    = Empresa::select('id', 'razon_social')->orderBy('razon_social')->get();
-        $sedes       = Sede::select('id', 'nombre')->orderBy('nombre')->get();
+        $empresas = Empresa::select('id', 'razon_social')->orderBy('razon_social')->get();
+        $sedes = Sede::select('id', 'nombre')->orderBy('nombre')->get();
 
         // Filtros dependientes: fabricantes según los tipos elegidos; modelos según tipos y fabricantes
-        $tiposElegidos       = $this->valoresFiltro($request, 'tipo_activo_id');
+        $tiposElegidos = $this->valoresFiltro($request, 'tipo_activo_id');
         $fabricantesElegidos = $this->valoresFiltro($request, 'fabricante_id');
 
         $fabricantesQuery = Fabricante::select('id', 'nombre')->orderBy('nombre');
@@ -267,9 +269,9 @@ class EquipoService
         return [
             'fabricantes' => $fabricantes,
             'tipoActivos' => $tipoActivos,
-            'modelos'     => $modelos,
-            'empresas'    => $empresas,
-            'sedes'       => $sedes,
+            'modelos' => $modelos,
+            'empresas' => $empresas,
+            'sedes' => $sedes,
         ];
     }
 
@@ -280,29 +282,29 @@ class EquipoService
     {
         return DB::transaction(function () use ($request) {
             $equipo = Equipo::create([
-                'etiqueta'              => $request->etiqueta,
-                'estado'                => $request->estado ?? 'DISPONIBLE',
-                'tipo_activo_id'        => $request->tipo_activo_id,
-                'fabricante_id'         => $request->fabricante_id,
-                'modelo_id'             => $request->modelo_id,
-                'empresa_id'            => $request->empresa_id,
-                'sede_id'               => $request->sede_id,
-                'numero_serie'          => $request->numero_serie,
-                'color'                 => $request->color,
-                'ip'                    => $request->ip,
-                'mac_wifi'              => $request->mac_wifi,
-                'mac_ethernet'          => $request->mac_ethernet,
-                'nombre_pc'             => $request->nombre_pc,
-                'nombre_usuario_pc'     => $request->nombre_usuario_pc,
-                'dominio'               => $request->dominio,
-                'os_licenciado'         => $request->boolean('os_licenciado'),
-                'vpn'                   => $request->vpn,
-                'tipo_acceso_remoto'    => $request->tipo_acceso_remoto,
-                'codigo_acceso_remoto'  => $request->codigo_acceso_remoto,
-                'ultimo_mantenimiento'  => $request->ultimo_mantenimiento,
-                'notas_condicion'       => $request->notas_condicion,
-                'creado_por'            => auth()->id(),
-                'actualizado_por'       => auth()->id(),
+                'etiqueta' => $request->etiqueta,
+                'estado' => $request->estado ?? 'DISPONIBLE',
+                'tipo_activo_id' => $request->tipo_activo_id,
+                'fabricante_id' => $request->fabricante_id,
+                'modelo_id' => $request->modelo_id,
+                'empresa_id' => $request->empresa_id,
+                'sede_id' => $request->sede_id,
+                'numero_serie' => $request->numero_serie,
+                'color' => $request->color,
+                'ip' => $request->ip,
+                'mac_wifi' => $request->mac_wifi,
+                'mac_ethernet' => $request->mac_ethernet,
+                'nombre_pc' => $request->nombre_pc,
+                'nombre_usuario_pc' => $request->nombre_usuario_pc,
+                'dominio' => $request->dominio,
+                'os_licenciado' => $request->boolean('os_licenciado'),
+                'vpn' => $request->vpn,
+                'tipo_acceso_remoto' => $request->tipo_acceso_remoto,
+                'codigo_acceso_remoto' => $request->codigo_acceso_remoto,
+                'ultimo_mantenimiento' => $request->ultimo_mantenimiento,
+                'notas_condicion' => $request->notas_condicion,
+                'creado_por' => auth()->id(),
+                'actualizado_por' => auth()->id(),
             ]);
 
             $this->sincronizarSoftware($equipo, $request);
@@ -322,31 +324,31 @@ class EquipoService
         }
 
         foreach ($request->file('evidencias') as $index => $file) {
-            $categoria   = $request->input("evidencias.$index.categoria", 'OTRO');
+            $categoria = $request->input("evidencias.$index.categoria", 'OTRO');
             $tipo_evento = 'REGISTRO_INICIAL';
-            $notas       = $request->input("evidencias.$index.notas", null);
+            $notas = $request->input("evidencias.$index.notas", null);
 
-            $year     = date('Y');
-            $filename = $equipo->etiqueta . '_' . $tipo_evento . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
-            $path     = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipo_evento}/{$filename}";
+            $year = date('Y');
+            $filename = $equipo->etiqueta.'_'.$tipo_evento.'_'.Str::uuid().'.'.$file->getClientOriginalExtension();
+            $path = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipo_evento}/{$filename}";
 
             Storage::disk('uploads')->put($path, file_get_contents($file));
 
             Evidencia::create([
-                'equipo_id'          => $equipo->id,
-                'asignacion_id'      => null,
-                'solicitud_infra_id' => null,
-                'tipo_evento'        => $tipo_evento,
-                'categoria'          => $categoria,
-                'disco'              => 'uploads',
-                'ruta_archivo'       => $path,
-                'nombre_original'    => $file->getClientOriginalName(),
-                'mime_type'          => $file->getMimeType(),
-                'tamano_bytes'       => $file->getSize(),
-                'hash_sha256'        => hash_file('sha256', $file->getRealPath()),
-                'notas'              => $notas,
-                'creado_por'         => auth()->id(),
-                'actualizado_por'    => auth()->id(),
+                'equipo_id' => $equipo->id,
+                'asignacion_id' => null,
+                'solicitud_id' => null,
+                'tipo_evento' => $tipo_evento,
+                'categoria' => $categoria,
+                'disco' => 'uploads',
+                'ruta_archivo' => $path,
+                'nombre_original' => $file->getClientOriginalName(),
+                'mime_type' => $file->getMimeType(),
+                'tamano_bytes' => $file->getSize(),
+                'hash_sha256' => hash_file('sha256', $file->getRealPath()),
+                'notas' => $notas,
+                'creado_por' => auth()->id(),
+                'actualizado_por' => auth()->id(),
             ]);
         }
     }
@@ -360,28 +362,28 @@ class EquipoService
             $equipo = Equipo::findOrFail($id);
 
             $equipo->update([
-                'etiqueta'              => $request->etiqueta,
-                'estado'                => $request->estado,
-                'tipo_activo_id'        => $request->tipo_activo_id,
-                'fabricante_id'         => $request->fabricante_id,
-                'modelo_id'             => $request->modelo_id,
-                'empresa_id'            => $request->empresa_id,
-                'sede_id'               => $request->sede_id,
-                'numero_serie'          => $request->numero_serie,
-                'color'                 => $request->color,
-                'ip'                    => $request->ip,
-                'mac_wifi'              => $request->mac_wifi,
-                'mac_ethernet'          => $request->mac_ethernet,
-                'nombre_pc'             => $request->nombre_pc,
-                'nombre_usuario_pc'     => $request->nombre_usuario_pc,
-                'dominio'               => $request->dominio,
-                'os_licenciado'         => $request->boolean('os_licenciado'),
-                'vpn'                   => $request->vpn,
-                'tipo_acceso_remoto'    => $request->tipo_acceso_remoto,
-                'codigo_acceso_remoto'  => $request->codigo_acceso_remoto,
-                'ultimo_mantenimiento'  => $request->ultimo_mantenimiento,
-                'notas_condicion'       => $request->notas_condicion,
-                'actualizado_por'       => auth()->id(),
+                'etiqueta' => $request->etiqueta,
+                'estado' => $request->estado,
+                'tipo_activo_id' => $request->tipo_activo_id,
+                'fabricante_id' => $request->fabricante_id,
+                'modelo_id' => $request->modelo_id,
+                'empresa_id' => $request->empresa_id,
+                'sede_id' => $request->sede_id,
+                'numero_serie' => $request->numero_serie,
+                'color' => $request->color,
+                'ip' => $request->ip,
+                'mac_wifi' => $request->mac_wifi,
+                'mac_ethernet' => $request->mac_ethernet,
+                'nombre_pc' => $request->nombre_pc,
+                'nombre_usuario_pc' => $request->nombre_usuario_pc,
+                'dominio' => $request->dominio,
+                'os_licenciado' => $request->boolean('os_licenciado'),
+                'vpn' => $request->vpn,
+                'tipo_acceso_remoto' => $request->tipo_acceso_remoto,
+                'codigo_acceso_remoto' => $request->codigo_acceso_remoto,
+                'ultimo_mantenimiento' => $request->ultimo_mantenimiento,
+                'notas_condicion' => $request->notas_condicion,
+                'actualizado_por' => auth()->id(),
             ]);
 
             $this->sincronizarSoftware($equipo, $request);
@@ -445,16 +447,16 @@ class EquipoService
             $estadoAnterior = $equipo->estado;
 
             $equipo->update([
-                'estado'          => $validated['estado'],
+                'estado' => $validated['estado'],
                 'actualizado_por' => $userId,
             ]);
 
             $equipo->estadoHistorial()->create([
                 'estado_anterior' => $estadoAnterior,
-                'estado_nuevo'    => $validated['estado'],
-                'motivo'          => $validated['motivo'] ?? null,
-                'usuario_id'      => $userId,
-                'fecha_cambio'    => now(),
+                'estado_nuevo' => $validated['estado'],
+                'motivo' => $validated['motivo'] ?? null,
+                'usuario_id' => $userId,
+                'fecha_cambio' => now(),
             ]);
         });
     }
@@ -473,39 +475,39 @@ class EquipoService
             return ['etiqueta' => '', 'ultima' => ''];
         }
 
-        $ultimaEmpresa          = '';
+        $ultimaEmpresa = '';
         $etiquetaGeneradaEmpresa = '';
 
         if ($empresaId) {
             $empresa = Empresa::find($empresaId);
             if ($empresa) {
-                $prefijoEmpresa = $empresa->abreviatura . $tipo->abreviatura;
-                $ultima = Equipo::where('etiqueta', 'like', $prefijoEmpresa . '%')
+                $prefijoEmpresa = $empresa->abreviatura.$tipo->abreviatura;
+                $ultima = Equipo::where('etiqueta', 'like', $prefijoEmpresa.'%')
                     ->orderBy('id', 'desc')
                     ->first();
 
                 if ($ultima) {
                     $ultimaEmpresa = $ultima->etiqueta;
-                    $numero        = (int) substr($ultima->etiqueta, strlen($prefijoEmpresa));
-                    $siguiente     = $numero + 1;
+                    $numero = (int) substr($ultima->etiqueta, strlen($prefijoEmpresa));
+                    $siguiente = $numero + 1;
                 } else {
                     $siguiente = 1;
                 }
 
-                $etiquetaGeneradaEmpresa = $prefijoEmpresa . str_pad($siguiente, 4, '0', STR_PAD_LEFT);
+                $etiquetaGeneradaEmpresa = $prefijoEmpresa.str_pad($siguiente, 4, '0', STR_PAD_LEFT);
             }
         }
 
         if ($empresaId) {
             return [
                 'etiqueta' => $etiquetaGeneradaEmpresa,
-                'ultima'   => $ultimaEmpresa,
+                'ultima' => $ultimaEmpresa,
             ];
         }
 
         return [
-            'etiqueta'       => '',
-            'ultima'         => '',
+            'etiqueta' => '',
+            'ultima' => '',
             'ultima_empresa' => $ultimaEmpresa,
         ];
     }

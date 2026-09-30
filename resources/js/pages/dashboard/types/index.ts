@@ -9,7 +9,7 @@ export interface PermisosDashboard {
 
 export interface Asignacion {
     id: number;
-    solicitud_infra_id: number | null;
+    solicitud_id: number | null;
     equipo_id: number;
     persona_id: number;
     fecha_asignacion: string;

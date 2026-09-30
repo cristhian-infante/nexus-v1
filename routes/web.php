@@ -14,7 +14,6 @@ use App\Http\Controllers\Inventario\ModeloController;
 use App\Http\Controllers\Inventario\TipoActivoController;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\Operaciones\CompraController;
-use App\Http\Controllers\Operaciones\SolicitudController;
 use App\Http\Controllers\Operaciones\TipoCambioController;
 use App\Http\Controllers\Operaciones\VacacionesController;
 use App\Http\Controllers\Organizacion\PersonaController;
@@ -22,6 +21,8 @@ use App\Http\Controllers\Seguridad\RoleController;
 use App\Http\Controllers\Seguridad\UsuariosController;
 use App\Http\Controllers\Software\LicenciaController;
 use App\Http\Controllers\Software\SoftwareController;
+use App\Http\Controllers\Solicitudes\AreaController;
+use App\Http\Controllers\Solicitudes\SolicitudController;
 use App\Http\Controllers\Tickets\CatalogoController;
 use App\Http\Controllers\Tickets\TicketController;
 use App\Http\Controllers\UploadController;
@@ -206,7 +207,6 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         // ============================================
         // SOLICITUDES
         // ============================================
-        Route::resource('solicitudes', SolicitudController::class)->names('solicitudes');
         // ============================================
         // VACACIONES
         // ============================================
@@ -287,6 +287,34 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::post('{ticket}/confirmar', 'confirmar')->name('confirmar');
             Route::post('{ticket}/reabrir', 'reabrir')->name('reabrir');
             Route::get('{ticket}/adjuntos/{adjunto}', 'descargarAdjunto')->name('adjuntos.show');
+        });
+
+    // ============================================
+    // MESA DE AYUDA - SOLICITUDES DE ACCESOS Y EQUIPOS
+    // Los permisos dependen de la solicitud: se validan en SolicitudPolicy
+    // ============================================
+    Route::prefix('soporte/solicitudes')
+        ->name('soporte.solicitudes.')
+        ->where(['solicitud' => '[0-9]+', 'asignacion' => '[0-9]+', 'area' => '[0-9]+'])
+        ->group(function () {
+            Route::get('areas', [AreaController::class, 'index'])->name('areas.index');
+            Route::post('areas', [AreaController::class, 'store'])->name('areas.store');
+            Route::put('areas/{area}', [AreaController::class, 'update'])->name('areas.update');
+            Route::delete('areas/{area}', [AreaController::class, 'destroy'])->name('areas.destroy');
+
+            Route::controller(SolicitudController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('nueva', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{solicitud}', 'show')->name('show');
+                Route::post('{solicitud}/aprobar', 'aprobar')->name('aprobar');
+                Route::post('{solicitud}/rechazar', 'rechazar')->name('rechazar');
+                Route::post('{solicitud}/cancelar', 'cancelar')->name('cancelar');
+                Route::post('{solicitud}/tomar', 'tomar')->name('tomar');
+                Route::post('{solicitud}/completar', 'completar')->name('completar');
+                Route::post('{solicitud}/asignaciones/{asignacion}', 'vincularAsignacion')->name('asignaciones.vincular');
+                Route::delete('{solicitud}/asignaciones/{asignacion}', 'desvincularAsignacion')->name('asignaciones.desvincular');
+            });
         });
 
     // Catálogos de la mesa de ayuda (permiso soporte.catalogos.gestionar en el controlador)

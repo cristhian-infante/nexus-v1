@@ -260,3 +260,9 @@ test('la pantalla de login oculta el formulario de contraseña salvo en /login?l
         ->where('microsoftHabilitado', false)
         ->where('mostrarLoginLocal', true));
 });
+
+test('guarda el departamento del AD para sugerir el área en las solicitudes', function () {
+    iniciarSesionConMicrosoft(['department' => 'Contabilidad']);
+
+    expect(User::sole()->area_ad)->toBe('Contabilidad');
+});

@@ -8,12 +8,16 @@ import {
     BellRing,
     CheckCheck,
     CircleCheck,
+    CircleX,
+    ClipboardCheck,
+    ClipboardList,
     Hand,
     Inbox,
     Lock,
     type LucideIcon,
     MessageCircleQuestion,
     MessageSquare,
+    PartyPopper,
     RotateCcw,
     UserCheck,
     UserX,
@@ -55,6 +59,10 @@ const ICONOS: Record<string, LucideIcon> = {
     'bell-ring': BellRing,
     archive: Archive,
     'alarm-clock': AlarmClock,
+    'clipboard-check': ClipboardCheck,
+    'clipboard-list': ClipboardList,
+    'circle-x': CircleX,
+    'party-popper': PartyPopper,
 };
 
 const relativo = new Intl.RelativeTimeFormat('es-PE', { numeric: 'auto' });
