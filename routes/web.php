@@ -300,6 +300,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         ->group(function () {
             Route::get('areas', [AreaController::class, 'index'])->name('areas.index');
             Route::post('areas', [AreaController::class, 'store'])->name('areas.store');
+            Route::post('areas/sincronizar-ad', [AreaController::class, 'sincronizarAd'])->name('areas.sincronizar-ad');
             Route::put('areas/{area}', [AreaController::class, 'update'])->name('areas.update');
             Route::delete('areas/{area}', [AreaController::class, 'destroy'])->name('areas.destroy');
 

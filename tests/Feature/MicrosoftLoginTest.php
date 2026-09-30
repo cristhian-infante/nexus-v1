@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Area;
 use App\Models\Persona;
 use App\Models\User;
 use App\Services\Rrhh\DatosPersonaRrhh;
@@ -262,10 +263,20 @@ test('la pantalla de login oculta el formulario de contraseña salvo en /login?l
         ->where('mostrarLoginLocal', true));
 });
 
-test('guarda el departamento del AD para sugerir el área en las solicitudes', function () {
-    iniciarSesionConMicrosoft(['department' => 'Contabilidad']);
+test('guarda el departamento del AD y crea su área con el mismo nombre si no existe', function () {
+    Area::create(['nombre' => 'Contabilidad']);
 
-    expect(User::sole()->area_ad)->toBe('Contabilidad');
+    iniciarSesionConMicrosoft(['department' => 'CONTABILIDAD']);
+
+    expect(User::sole()->area_ad)->toBe('CONTABILIDAD')
+        ->and(Area::count())->toBe(1);
+
+    auth()->logout();
+    iniciarSesionConMicrosoft(['department' => 'Gestión Humana']);
+
+    $nueva = Area::where('nombre', 'Gestión Humana')->sole();
+    expect($nueva->jefe_id)->toBeNull()
+        ->and($nueva->gerente_id)->toBeNull();
 });
 
 test('lee el jefe inmediato del AD al iniciar sesión, sin bloquear el ingreso si no hay', function () {

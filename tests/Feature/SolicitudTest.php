@@ -293,6 +293,24 @@ test('solo quien configura administra las áreas y sus aprobadores', function ()
     $this->actingAs($admin)->delete(route('soporte.solicitudes.areas.destroy', $this->area))->assertSessionHasErrors('eliminar');
 });
 
+test('trae del AD las áreas que faltan, sin duplicar las que ya existen aunque estén desactivadas', function () {
+    $admin = User::factory()->create();
+    $admin->givePermissionTo('soporte.solicitudes.configurar');
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+    Area::create(['nombre' => 'Logística', 'estado' => false]);
+    User::factory()->create(['area_ad' => 'CONTABILIDAD']);
+    User::factory()->create(['area_ad' => 'Logistica']);
+    User::factory()->count(2)->create(['area_ad' => 'Tecnologías de la Información']);
+
+    $this->actingAs($this->empleado)->post(route('soporte.solicitudes.areas.sincronizar-ad'))->assertForbidden();
+
+    $this->actingAs($admin)->post(route('soporte.solicitudes.areas.sincronizar-ad'))->assertRedirect();
+
+    expect(Area::pluck('nombre')->sort()->values()->all())
+        ->toBe(['Contabilidad', 'Logística', 'Tecnologías de la Información']);
+});
+
 test('para uno mismo, DNI, cargo, empresa y sede salen de la ficha aunque se envíen otros', function () {
     $cargo = Cargo::create(['nombre' => 'Analista contable']);
     $sede = Sede::create(['nombre' => 'Oficina Surco 3']);

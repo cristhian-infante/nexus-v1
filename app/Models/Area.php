@@ -66,6 +66,36 @@ class Area extends Model
         return static::where('estado', true)->get()->first(fn (Area $a) => self::normalizar($a->nombre) === $clave);
     }
 
+    /**
+     * Área con el nombre del departamento del AD, tal como viene escrito. Si no existe se crea sin
+     * aprobadores, para que TI solo tenga que ponerle jefe y gerente. Una desactivada no se vuelve a crear.
+     */
+    public static function desdeDepartamento(?string $departamento): ?self
+    {
+        $nombre = str($departamento ?? '')->squish()->limit(150, '')->toString();
+        if (self::normalizar($nombre) === '') {
+            return null;
+        }
+
+        return static::get()->first(fn (Area $a) => self::normalizar($a->nombre) === self::normalizar($nombre))
+            ?? static::create(['nombre' => $nombre]);
+    }
+
+    /**
+     * Crea las áreas de todos los departamentos del AD que traen los usuarios y todavía no existen.
+     *
+     * @return int Cuántas áreas se crearon
+     */
+    public static function sincronizarConAd(): int
+    {
+        $antes = static::count();
+
+        User::query()->whereNotNull('area_ad')->distinct()->pluck('area_ad')
+            ->each(fn (string $departamento) => static::desdeDepartamento($departamento));
+
+        return static::count() - $antes;
+    }
+
     private static function normalizar(?string $texto): string
     {
         return (string) str($texto ?? '')->ascii()->lower()->replaceMatches('/[^a-z0-9]+/', ' ')->squish();

@@ -2,6 +2,7 @@
 
 namespace App\Services\Seguridad;
 
+use App\Models\Area;
 use App\Models\Persona;
 use App\Models\User;
 use App\Services\Rrhh\DatosPersonaRrhh;
@@ -78,6 +79,7 @@ class EntraLoginService
             $this->aplicarRoles($user, $cuenta);
 
             $user->forceFill(['entra_ultimo_login_at' => now(), 'area_ad' => $cuenta->departamento])->save();
+            Area::desdeDepartamento($cuenta->departamento);
 
             return $user;
         });

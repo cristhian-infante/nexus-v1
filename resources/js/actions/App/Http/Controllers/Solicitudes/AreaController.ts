@@ -133,8 +133,63 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     store.form = storeForm
 /**
+* @see \App\Http\Controllers\Solicitudes\AreaController::sincronizarAd
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:59
+ * @route '/soporte/solicitudes/areas/sincronizar-ad'
+ */
+export const sincronizarAd = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: sincronizarAd.url(options),
+    method: 'post',
+})
+
+sincronizarAd.definition = {
+    methods: ["post"],
+    url: '/soporte/solicitudes/areas/sincronizar-ad',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Solicitudes\AreaController::sincronizarAd
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:59
+ * @route '/soporte/solicitudes/areas/sincronizar-ad'
+ */
+sincronizarAd.url = (options?: RouteQueryOptions) => {
+    return sincronizarAd.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Solicitudes\AreaController::sincronizarAd
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:59
+ * @route '/soporte/solicitudes/areas/sincronizar-ad'
+ */
+sincronizarAd.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: sincronizarAd.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Solicitudes\AreaController::sincronizarAd
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:59
+ * @route '/soporte/solicitudes/areas/sincronizar-ad'
+ */
+    const sincronizarAdForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: sincronizarAd.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Solicitudes\AreaController::sincronizarAd
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:59
+ * @route '/soporte/solicitudes/areas/sincronizar-ad'
+ */
+        sincronizarAdForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: sincronizarAd.url(options),
+            method: 'post',
+        })
+    
+    sincronizarAd.form = sincronizarAdForm
+/**
 * @see \App\Http\Controllers\Solicitudes\AreaController::update
- * @see app/Http/Controllers/Solicitudes/AreaController.php:58
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:70
  * @route '/soporte/solicitudes/areas/{area}'
  */
 export const update = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +204,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::update
- * @see app/Http/Controllers/Solicitudes/AreaController.php:58
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:70
  * @route '/soporte/solicitudes/areas/{area}'
  */
 update.url = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +237,7 @@ update.url = (args: { area: number | { id: number } } | [area: number | { id: nu
 
 /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::update
- * @see app/Http/Controllers/Solicitudes/AreaController.php:58
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:70
  * @route '/soporte/solicitudes/areas/{area}'
  */
 update.put = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +247,7 @@ update.put = (args: { area: number | { id: number } } | [area: number | { id: nu
 
     /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::update
- * @see app/Http/Controllers/Solicitudes/AreaController.php:58
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:70
  * @route '/soporte/solicitudes/areas/{area}'
  */
     const updateForm = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +262,7 @@ update.put = (args: { area: number | { id: number } } | [area: number | { id: nu
 
             /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::update
- * @see app/Http/Controllers/Solicitudes/AreaController.php:58
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:70
  * @route '/soporte/solicitudes/areas/{area}'
  */
         updateForm.put = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +278,7 @@ update.put = (args: { area: number | { id: number } } | [area: number | { id: nu
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::destroy
- * @see app/Http/Controllers/Solicitudes/AreaController.php:65
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:77
  * @route '/soporte/solicitudes/areas/{area}'
  */
 export const destroy = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +293,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::destroy
- * @see app/Http/Controllers/Solicitudes/AreaController.php:65
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:77
  * @route '/soporte/solicitudes/areas/{area}'
  */
 destroy.url = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +326,7 @@ destroy.url = (args: { area: number | { id: number } } | [area: number | { id: n
 
 /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::destroy
- * @see app/Http/Controllers/Solicitudes/AreaController.php:65
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:77
  * @route '/soporte/solicitudes/areas/{area}'
  */
 destroy.delete = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +336,7 @@ destroy.delete = (args: { area: number | { id: number } } | [area: number | { id
 
     /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::destroy
- * @see app/Http/Controllers/Solicitudes/AreaController.php:65
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:77
  * @route '/soporte/solicitudes/areas/{area}'
  */
     const destroyForm = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +351,7 @@ destroy.delete = (args: { area: number | { id: number } } | [area: number | { id
 
             /**
 * @see \App\Http\Controllers\Solicitudes\AreaController::destroy
- * @see app/Http/Controllers/Solicitudes/AreaController.php:65
+ * @see app/Http/Controllers/Solicitudes/AreaController.php:77
  * @route '/soporte/solicitudes/areas/{area}'
  */
         destroyForm.delete = (args: { area: number | { id: number } } | [area: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -310,6 +365,6 @@ destroy.delete = (args: { area: number | { id: number } } | [area: number | { id
         })
     
     destroy.form = destroyForm
-const AreaController = { index, store, update, destroy }
+const AreaController = { index, store, sincronizarAd, update, destroy }
 
 export default AreaController

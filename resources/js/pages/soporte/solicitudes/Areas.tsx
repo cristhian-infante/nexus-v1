@@ -8,6 +8,7 @@ import {
     ChevronsUpDown,
     Pencil,
     Plus,
+    RefreshCw,
     Trash2,
     TriangleAlert,
 } from 'lucide-react';
@@ -288,6 +289,7 @@ export default function Areas({
     usuarios: Usuario[];
 }) {
     const [editando, setEditando] = useState<AreaConfig | 'nueva' | null>(null);
+    const [sincronizando, setSincronizando] = useState(false);
     const confirmar = useConfirmStore((s) => s.confirm);
     const sinGerente = areas.filter((a) => a.estado && !a.gerente_id).length;
 
@@ -335,15 +337,42 @@ export default function Areas({
                             <p className="text-sm text-muted-foreground">
                                 Primero aprueba el jefe y luego el gerente. Si
                                 el área no tiene jefe, va directo al gerente.
+                                Las áreas se crean solas con el departamento del
+                                AD de cada usuario.
                             </p>
                         </div>
                     </div>
-                    <Button
-                        onClick={() => setEditando('nueva')}
-                        className="shadow-sm"
-                    >
-                        <Plus className="mr-1.5 h-4 w-4" /> Nueva área
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            disabled={sincronizando}
+                            onClick={() =>
+                                router.post(
+                                    solicitudes.areas.sincronizarAd().url,
+                                    {},
+                                    {
+                                        preserveScroll: true,
+                                        onStart: () => setSincronizando(true),
+                                        onFinish: () => setSincronizando(false),
+                                    },
+                                )
+                            }
+                            title="Crea las áreas que faltan con los departamentos del AD de los usuarios"
+                        >
+                            {sincronizando ? (
+                                <Spinner className="mr-1.5" />
+                            ) : (
+                                <RefreshCw className="mr-1.5 h-4 w-4" />
+                            )}
+                            Traer del AD
+                        </Button>
+                        <Button
+                            onClick={() => setEditando('nueva')}
+                            className="shadow-sm"
+                        >
+                            <Plus className="mr-1.5 h-4 w-4" /> Nueva área
+                        </Button>
+                    </div>
                 </div>
 
                 {sinGerente > 0 && (

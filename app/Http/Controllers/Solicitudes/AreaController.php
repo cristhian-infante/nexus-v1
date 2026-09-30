@@ -55,6 +55,18 @@ class AreaController extends Controller implements HasMiddleware
         return $this->toast('Área creada.');
     }
 
+    /** Crea las áreas que faltan con los departamentos del AD de los usuarios. */
+    public function sincronizarAd(): RedirectResponse
+    {
+        $creadas = Area::sincronizarConAd();
+
+        return $this->toast(match ($creadas) {
+            0 => 'Todos los departamentos del AD ya tienen su área.',
+            1 => 'Se creó 1 área desde el AD. Ponle su jefe y gerente.',
+            default => "Se crearon {$creadas} áreas desde el AD. Ponles su jefe y gerente.",
+        });
+    }
+
     public function update(AreaRequest $request, Area $area): RedirectResponse
     {
         $area->update($request->validated());
