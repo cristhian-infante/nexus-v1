@@ -4,12 +4,15 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -41,6 +44,31 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::authenticateUsing($this->autenticarConContrasena(...));
+    }
+
+    /**
+     * Login con contraseña. Con el login de Microsoft habilitado, solo las cuentas de
+     * emergencia (ENTRA_CUENTAS_EMERGENCIA) pueden usarlo; el resto entra con Microsoft.
+     */
+    private function autenticarConContrasena(Request $request): ?User
+    {
+        $correo = Str::lower((string) $request->input(Fortify::username()));
+
+        if (config('entra.login_habilitado') && ! in_array($correo, config('entra.cuentas_emergencia'), true)) {
+            throw ValidationException::withMessages([
+                Fortify::username() => 'Inicia sesión con tu cuenta de Microsoft.',
+            ]);
+        }
+
+        $user = User::whereRaw('LOWER(email) = ?', [$correo])->first();
+
+        // Las cuentas creadas por Microsoft no tienen contraseña local
+        if ($user && $user->password !== null && Hash::check((string) $request->input('password'), $user->password)) {
+            return $user;
+        }
+
+        return null;
     }
 
     /**
@@ -51,6 +79,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
+            'microsoftHabilitado' => (bool) config('entra.login_habilitado'),
+            // El formulario de contraseña queda oculto salvo en /login?local=1 (cuentas de emergencia)
+            'mostrarLoginLocal' => ! config('entra.login_habilitado') || $request->boolean('local'),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [

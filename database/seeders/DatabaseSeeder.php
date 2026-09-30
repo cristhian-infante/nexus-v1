@@ -3,12 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB; 
-use Database\Seeders\PermisosSeeder;
-use Database\Seeders\RolesSeeder;
-use Database\Seeders\DataFinalSeeder;
-use Database\Seeders\UsuarioAdminSeeder;
-use Database\Seeders\AsignarRolesUsuariosSeeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,10 +12,12 @@ class DatabaseSeeder extends Seeder
         // Primero los seeders de permisos y roles (no se truncan)
         $this->call(PermisosSeeder::class);
         $this->call(RolesSeeder::class);
-        
+        // Mesa de ayuda (aditivo: va después de RolesSeeder, que sincroniza y quitaría estos permisos)
+        $this->call(TicketsSeeder::class);
+
         // Luego los datos
         $this->call(DataFinalSeeder::class);
-        
+
         // Finalmente configurar el usuario admin
         $this->call(UsuarioAdminSeeder::class);
         $this->call(AsignarRolesUsuariosSeeder::class);
@@ -30,7 +27,7 @@ class DatabaseSeeder extends Seeder
         // después de insertar datos con IDs manuales.
         // ------------------------------------------------------------------
         if (DB::getDriverName() === 'pgsql') {
-            $sql = <<<SQL
+            $sql = <<<'SQL'
 DO $$
 DECLARE
     r RECORD;

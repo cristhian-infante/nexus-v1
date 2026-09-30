@@ -28,6 +28,20 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Inicio de sesión con Microsoft Entra ID (Socialite + socialiteproviders/microsoft).
+    | Los datos de la app los entrega TI al registrar Nexus en Entra ("App registrations").
+    */
+    'microsoft' => [
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'redirect' => env('MICROSOFT_REDIRECT_URI'),
+        // Tenant de la organización: solo cuentas del holding pueden entrar (no "common")
+        'tenant' => env('MICROSOFT_TENANT_ID'),
+        // Campos extra de /me: el DNI está en faxNumber; employeeType marca las cuentas genéricas
+        'fields' => ['faxNumber', 'companyName', 'employeeType', 'accountEnabled'],
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
