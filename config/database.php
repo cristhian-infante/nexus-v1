@@ -32,6 +32,22 @@ return [
 
     'connections' => [
 
+        // Base del helpdesk anterior (Django), solo lectura: la usa `php artisan helpdesk:importar`.
+        // PostgreSQL en el servidor; también acepta la copia SQLite (HELPDESK_DB_CONNECTION=sqlite).
+        'helpdesk' => [
+            'driver' => env('HELPDESK_DB_CONNECTION', 'pgsql'),
+            'host' => env('HELPDESK_DB_HOST', '127.0.0.1'),
+            'port' => env('HELPDESK_DB_PORT', '5432'),
+            'database' => env('HELPDESK_DB_DATABASE', 'helpdesk'),
+            'username' => env('HELPDESK_DB_USERNAME', ''),
+            'password' => env('HELPDESK_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
+            'foreign_key_constraints' => false,
+        ],
+
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
