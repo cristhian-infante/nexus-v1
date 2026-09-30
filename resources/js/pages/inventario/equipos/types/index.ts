@@ -131,7 +131,7 @@ export interface Modelo {
  */
 export interface SoftwareInstalado {
     id: number;
-    tipo: 'sistema_operativo' | 'antivirus' | 'aplicacion';
+    tipo: 'sistema_operativo' | 'aplicacion';
     nombre: string;
     nombre_mostrar: string | null;
     version: string;

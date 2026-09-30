@@ -2,19 +2,16 @@
 
 namespace App\Enums;
 
-
 enum TipoSoftware: string
 {
     case SistemaOperativo = 'sistema_operativo';
-    case Antivirus        = 'antivirus';
-    case Aplicacion       = 'aplicacion';
+    case Aplicacion = 'aplicacion';
 
     public function etiqueta(): string
     {
         return match ($this) {
             self::SistemaOperativo => 'Sistema operativo',
-            self::Antivirus        => 'Antivirus',
-            self::Aplicacion       => 'Aplicación',
+            self::Aplicacion => 'Aplicación',
         };
     }
 
@@ -22,8 +19,7 @@ enum TipoSoftware: string
     {
         return match ($this) {
             self::SistemaOperativo => 'Sistemas operativos',
-            self::Antivirus        => 'Antivirus',
-            self::Aplicacion       => 'Aplicaciones',
+            self::Aplicacion => 'Aplicaciones',
         };
     }
 
@@ -34,8 +30,7 @@ enum TipoSoftware: string
     {
         return match ($this) {
             self::SistemaOperativo => 'sistemas-operativos',
-            self::Antivirus        => 'antivirus',
-            self::Aplicacion       => 'aplicaciones',
+            self::Aplicacion => 'aplicaciones',
         };
     }
 

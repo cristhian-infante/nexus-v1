@@ -1,5 +1,5 @@
 // resources/js/pages/software/Index.tsx
-// Una sola página para sistemas operativos, antivirus y aplicaciones (según /software/{tipo})
+// Una sola página para sistemas operativos y aplicaciones (según /software/{tipo}); los antivirus son aplicaciones
 
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
@@ -31,7 +31,7 @@ export default function SoftwareIndex({ items, countDeleted, search }: Props) {
     usePermissionGuard();
     const { can } = usePermissions();
     const isMobile = useIsMobile();
-    const { titulo, slug, etiqueta, permiso } = useTipoSoftware();
+    const { titulo, slug, etiqueta, permiso, opcionesAplicacion } = useTipoSoftware();
 
     const [createOpen, setCreateOpen] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
@@ -94,7 +94,7 @@ export default function SoftwareIndex({ items, countDeleted, search }: Props) {
                     desktopComponent={
                         <DataTableWithPagination
                             key={refreshKey}
-                            columns={Column({ onUpdate: handleRefresh })}
+                            columns={Column({ onUpdate: handleRefresh, opcionesAplicacion })}
                             pagination={items}
                             search={search}
                             searchPlaceholder={placeholder}

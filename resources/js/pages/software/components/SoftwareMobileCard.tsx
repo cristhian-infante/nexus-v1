@@ -31,6 +31,11 @@ export function SoftwareMobileCard({ item, onUpdate }: Props) {
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                         <h4 className="truncate text-sm font-semibold">{item.nombre_mostrar || item.nombre}</h4>
+                        {item.es_antivirus && (
+                            <Badge variant="secondary" className="shrink-0 text-[10px]">
+                                Antivirus
+                            </Badge>
+                        )}
                         <Badge variant={isActive ? 'default' : 'destructive'} className="shrink-0">
                             {isActive ? 'Activo' : 'Inactivo'}
                         </Badge>

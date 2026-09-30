@@ -104,11 +104,6 @@ const mainNavGroup: NavGroup[] = [
                         permission: 'inventario.sistemas-operativos.ver',
                     },
                     {
-                        title: 'Antivirus',
-                        href: software.index({ tipo: 'antivirus' }),
-                        permission: 'inventario.antivirus.ver',
-                    },
-                    {
                         title: 'Aplicaciones',
                         href: software.index({ tipo: 'aplicaciones' }),
                         permission: 'inventario.aplicaciones.ver',

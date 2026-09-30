@@ -36,18 +36,19 @@ class EquipoService
             'empresas' => Empresa::select('id', 'razon_social')->where('estado', true)->orderBy('razon_social')->get(),
             'sedes' => Sede::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
             'sistemasOperativos' => $this->opcionesSoftware(TipoSoftware::SistemaOperativo),
-            'antivirus' => $this->opcionesSoftware(TipoSoftware::Antivirus),
-            'aplicaciones' => $this->opcionesSoftware(TipoSoftware::Aplicacion),
+            'antivirus' => $this->opcionesSoftware(TipoSoftware::Aplicacion, esAntivirus: true),
+            'aplicaciones' => $this->opcionesSoftware(TipoSoftware::Aplicacion, esAntivirus: false),
         ];
     }
 
     /**
      * Opciones activas del catálogo de software para los selects del formulario.
      */
-    protected function opcionesSoftware(TipoSoftware $tipo)
+    protected function opcionesSoftware(TipoSoftware $tipo, ?bool $esAntivirus = null)
     {
         return Software::select('id', 'nombre', 'nombre_mostrar', 'version')
             ->where('tipo', $tipo)
+            ->when($esAntivirus !== null, fn ($q) => $q->where('es_antivirus', $esAntivirus))
             ->where('estado', true)
             ->orderBy('nombre')
             ->orderBy('version')

@@ -1,11 +1,10 @@
 // resources/js/pages/software/hooks/use-tipo-software.ts
 import { usePage } from '@inertiajs/react';
-import { AppWindow, Monitor, Shield } from 'lucide-react';
+import { AppWindow, Monitor } from 'lucide-react';
 import type { SlugSoftware, TipoMeta, TipoSoftware } from '../types';
 
-const ICONOS: Record<TipoSoftware, typeof Shield> = {
+const ICONOS: Record<TipoSoftware, typeof Monitor> = {
     sistema_operativo: Monitor,
-    antivirus: Shield,
     aplicacion: AppWindow,
 };
 
@@ -16,7 +15,7 @@ export const permisoSoftware = (slug: SlugSoftware, accion: string) => `inventar
  * (columnas, cards, dialogs) no necesitan recibir el tipo por props.
  */
 export function useTipoSoftware() {
-    const { titulo, tipoActual, slug, etiqueta, arquitecturas } = usePage<TipoMeta>().props;
+    const { titulo, tipoActual, slug, etiqueta, arquitecturas, opcionesAplicacion } = usePage<TipoMeta>().props;
 
     return {
         titulo,
@@ -24,6 +23,7 @@ export function useTipoSoftware() {
         slug,
         etiqueta,
         arquitecturas,
+        opcionesAplicacion,
         Icono: ICONOS[tipoActual],
         permiso: (accion: string) => permisoSoftware(slug, accion),
     };
