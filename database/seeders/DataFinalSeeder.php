@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Console\Commands\ConvertirXlsxACsv;
+use App\Enums\TipoSoftware;
+use App\Models\Software;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -549,8 +551,10 @@ class DataFinalSeeder extends Seeder
                 // $r[17] (antivirus_id) y $r[21] (sistema_operativo_id) ya no se usan:
                 // el software del equipo se importa desde la hoja equipo_software
                 'vpn' => $this->n($r[18]),
-                'tipo_acceso_remoto' => $this->n($r[19]),
-                'codigo_acceso_remoto' => $this->n($r[20]),
+                // Columnas 19 (herramienta) y 20 (código): un solo acceso remoto por fila en la hoja
+                'accesos_remotos' => $this->n($r[19]) || $this->n($r[20])
+                    ? json_encode([['herramienta' => $this->n($r[19]) ?? 'Otro', 'codigo' => (string) $this->n($r[20])]])
+                    : null,
                 'ultimo_mantenimiento' => $this->fecha($r[22]),
                 'notas_condicion' => $this->n($r[23]),
                 'created_at' => now(),
@@ -645,13 +649,15 @@ class DataFinalSeeder extends Seeder
             // id,tipo,nombre,nombre_mostrar,version,fabricante,arquitectura,descripcion,requiere_licencia,estado
             $version = trim((string) ($this->n($r[4]) ?? ''));
             // Los antivirus son aplicaciones marcadas (ya no existe el tipo "antivirus")
-            $esAntivirus = $this->n($r[1]) === 'antivirus';
+            $tipoHoja = $this->tipoSoftware($r[1], $this->i($r[0]));
+            $esAntivirus = $tipoHoja === 'antivirus';
             $fila = [
                 'id' => $this->i($r[0]),
-                'tipo' => $esAntivirus ? 'aplicacion' : $this->n($r[1]),
+                'tipo' => $esAntivirus ? 'aplicacion' : $tipoHoja,
                 'es_antivirus' => $esAntivirus,
                 'nombre' => $this->n($r[2]),
-                'nombre_mostrar' => $this->n($r[3]),
+                // Siempre nombre + versión (la columna nombre_mostrar de la hoja ya no se usa)
+                'nombre_mostrar' => Software::nombreParaMostrar($this->n($r[2]), in_array(strtoupper($version), ['N/A', 'NA', '-'], true) ? '' : $version),
                 // La columna no admite NULL: "sin versión" se guarda como '' (N/A también)
                 'version' => in_array(strtoupper($version), ['N/A', 'NA', '-'], true) ? '' : $version,
                 'fabricante' => $this->n($r[5]),
@@ -680,6 +686,24 @@ class DataFinalSeeder extends Seeder
             DB::table('software')->insert($chunk);
         }
         $this->command->info('✅ '.count($filas).' softwares insertados.');
+    }
+
+    /**
+     * Tipo de software de la hoja, sin importar tildes, mayúsculas ni espacios: "Aplicación",
+     * "aplicacion", "Sistema Operativo"… Los antivirus se devuelven aparte (son aplicaciones marcadas).
+     */
+    protected function tipoSoftware($valor, ?int $id): string
+    {
+        $clave = str((string) $this->n($valor))->ascii()->lower()->replaceMatches('/[^a-z]+/', '_')->trim('_')->toString();
+
+        return match ($clave) {
+            'aplicacion', 'aplicaciones', 'app' => TipoSoftware::Aplicacion->value,
+            'sistema_operativo', 'sistemas_operativos', 'so' => TipoSoftware::SistemaOperativo->value,
+            'antivirus' => 'antivirus',
+            default => throw new \RuntimeException(
+                "Hoja software, fila con id {$id}: el tipo \"{$valor}\" no existe. Usa sistema_operativo, aplicacion o antivirus."
+            ),
+        };
     }
 
     protected function importarEquipoSoftware(?string $sheet): void

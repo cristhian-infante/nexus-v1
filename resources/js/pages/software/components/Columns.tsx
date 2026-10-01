@@ -52,19 +52,19 @@ const columnasAplicacion = (opciones: OpcionesAplicacion): ColumnDef<Software>[]
         },
     },
     {
+        accessorKey: 'tipo_aplicacion',
+        header: 'Tipo',
+        cell: ({ row }) => {
+            const tipo = row.original.tipo_aplicacion;
+            return tipo ? <span className="text-sm">{opciones.tipos[tipo] ?? tipo}</span> : <span className="text-xs text-muted-foreground">—</span>;
+        },
+    },
+    {
         accessorKey: 'ciclo_vida',
         header: 'Ciclo de vida',
         cell: ({ row }) => {
-            const { ciclo_vida, tipo_aplicacion } = row.original;
-            if (!ciclo_vida && !tipo_aplicacion) return <span className="text-xs text-muted-foreground">—</span>;
-            return (
-                <div className="flex flex-col text-xs">
-                    {ciclo_vida && <span>{opciones.ciclosVida[ciclo_vida] ?? ciclo_vida}</span>}
-                    {tipo_aplicacion && (
-                        <span className="text-muted-foreground">{opciones.tipos[tipo_aplicacion] ?? tipo_aplicacion}</span>
-                    )}
-                </div>
-            );
+            const ciclo = row.original.ciclo_vida;
+            return ciclo ? <span className="text-sm">{opciones.ciclosVida[ciclo] ?? ciclo}</span> : <span className="text-xs text-muted-foreground">—</span>;
         },
     },
 ];
@@ -82,16 +82,13 @@ export const Column = ({
         cell: ({ row }) => (
             <div className="flex flex-col">
                 <span className="flex items-center gap-1.5 font-medium">
-                    {row.original.nombre}
+                    {row.original.nombre_mostrar || row.original.nombre}
                     {row.original.es_antivirus && (
                         <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-[10px]">
                             <Shield className="size-3" /> Antivirus
                         </Badge>
                     )}
                 </span>
-                {row.original.nombre_mostrar && (
-                    <span className="text-xs text-muted-foreground">{row.original.nombre_mostrar}</span>
-                )}
             </div>
         ),
     },
