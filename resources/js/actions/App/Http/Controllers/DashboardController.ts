@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\DashboardController::showEquipo
- * @see app/Http/Controllers/DashboardController.php:26
+ * @see app/Http/Controllers/DashboardController.php:28
  * @route '/dashboard/equipos/{equipo}'
  */
 export const showEquipo = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ showEquipo.definition = {
 
 /**
 * @see \App\Http\Controllers\DashboardController::showEquipo
- * @see app/Http/Controllers/DashboardController.php:26
+ * @see app/Http/Controllers/DashboardController.php:28
  * @route '/dashboard/equipos/{equipo}'
  */
 showEquipo.url = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -122,7 +122,7 @@ showEquipo.url = (args: { equipo: string | number } | [equipo: string | number ]
 
 /**
 * @see \App\Http\Controllers\DashboardController::showEquipo
- * @see app/Http/Controllers/DashboardController.php:26
+ * @see app/Http/Controllers/DashboardController.php:28
  * @route '/dashboard/equipos/{equipo}'
  */
 showEquipo.get = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -131,7 +131,7 @@ showEquipo.get = (args: { equipo: string | number } | [equipo: string | number ]
 })
 /**
 * @see \App\Http\Controllers\DashboardController::showEquipo
- * @see app/Http/Controllers/DashboardController.php:26
+ * @see app/Http/Controllers/DashboardController.php:28
  * @route '/dashboard/equipos/{equipo}'
  */
 showEquipo.head = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -141,7 +141,7 @@ showEquipo.head = (args: { equipo: string | number } | [equipo: string | number 
 
     /**
 * @see \App\Http\Controllers\DashboardController::showEquipo
- * @see app/Http/Controllers/DashboardController.php:26
+ * @see app/Http/Controllers/DashboardController.php:28
  * @route '/dashboard/equipos/{equipo}'
  */
     const showEquipoForm = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -151,7 +151,7 @@ showEquipo.head = (args: { equipo: string | number } | [equipo: string | number 
 
             /**
 * @see \App\Http\Controllers\DashboardController::showEquipo
- * @see app/Http/Controllers/DashboardController.php:26
+ * @see app/Http/Controllers/DashboardController.php:28
  * @route '/dashboard/equipos/{equipo}'
  */
         showEquipoForm.get = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -160,7 +160,7 @@ showEquipo.head = (args: { equipo: string | number } | [equipo: string | number 
         })
             /**
 * @see \App\Http\Controllers\DashboardController::showEquipo
- * @see app/Http/Controllers/DashboardController.php:26
+ * @see app/Http/Controllers/DashboardController.php:28
  * @route '/dashboard/equipos/{equipo}'
  */
         showEquipoForm.head = (args: { equipo: string | number } | [equipo: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

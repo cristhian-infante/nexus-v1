@@ -52,8 +52,7 @@ export interface Equipo {
     dominio: string | null;
     os_licenciado: boolean;
     vpn: string | null;
-    tipo_acceso_remoto: string | null;
-    codigo_acceso_remoto: string | null;
+    accesos_remotos: { herramienta: string; codigo: string }[] | null;
     ultimo_mantenimiento: string | null;
     notas_condicion: string | null;
     created_at: string;
@@ -260,6 +259,32 @@ export interface DashboardProps {
     usuario: UsuarioDashboard | null;
     permisos: PermisosDashboard;   // ✅ NUEVO
     panel: PanelDashboard;
+    detalleEstado: DetalleEstado | null;
+}
+
+/** Tabla del estado elegido en las tarjetas del inventario (DashboardService::equiposPorEstado). */
+export interface DetalleEstado {
+    estado: string;
+    busqueda: string;
+    equipos: {
+        data: {
+            id: number;
+            etiqueta: string;
+            tipo: string | null;
+            fabricante: string | null;
+            modelo: string | null;
+            numero_serie: string | null;
+            nombre_pc: string | null;
+            sede: string | null;
+            usuario: string | null;
+            asignado_desde: string | null;
+        }[];
+        current_page: number;
+        last_page: number;
+        from: number | null;
+        to: number | null;
+        total: number;
+    };
 }
 
 /** Tickets que se listan en el dashboard (PanelResumen::listaTickets). */
