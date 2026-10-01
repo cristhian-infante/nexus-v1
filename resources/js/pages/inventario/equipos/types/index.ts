@@ -23,8 +23,7 @@ export interface Equipo {
     dominio: string;
     os_licenciado: boolean;
     vpn: string;
-    tipo_acceso_remoto: string;
-    codigo_acceso_remoto: string;
+    accesos_remotos: AccesoRemoto[] | null;
     ultimo_mantenimiento: string;
     notas_condicion: string;
     motivo_baja: string;
@@ -239,8 +238,7 @@ export interface Activo {
     dominio: string | null;
     os_licenciado: boolean;
     vpn: string;
-    tipo_acceso_remoto: string | null;
-    codigo_acceso_remoto: string | null;
+    accesos_remotos: AccesoRemoto[] | null;
     ultimo_mantenimiento: string | null;
     notas_condicion: string | null;
     created_at: string;
@@ -263,3 +261,19 @@ export interface Activo {
     asignaciones: Asignacion[];
     asignacion_actual: Asignacion;
 }
+
+/** Herramienta de soporte remoto del equipo con su código (Equipo::HERRAMIENTAS_REMOTAS). */
+export interface AccesoRemoto {
+    herramienta: string;
+    codigo: string;
+}
+
+export const HERRAMIENTAS_REMOTAS: Record<string, string> = {
+    Anydesk: 'AnyDesk',
+    Rustdesk: 'RustDesk',
+    Teamviewer: 'TeamViewer',
+    Otro: 'Otro',
+};
+
+/** "AnyDesk · 123 456 789" */
+export const textoAccesoRemoto = (a: AccesoRemoto) => `${HERRAMIENTAS_REMOTAS[a.herramienta] ?? a.herramienta} · ${a.codigo}`;

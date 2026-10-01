@@ -4,7 +4,7 @@ import { Cpu, HardDrive, Server, Network, User, Monitor, Shield, Wifi, Laptop, A
 import ToggleSi from '@/components/ui/ToggleSi';
 import { Badge } from '@/components/ui/badge';
 import { VigenciaBadge, formatFecha } from '@/pages/software/licencias/components/vigencia';
-import { Equipo, LicenciaDeSoftware } from '../../types';
+import { Equipo, LicenciaDeSoftware, textoAccesoRemoto } from '../../types';
 
 interface EspecificacionesTecnicasProps {
     equipo: Equipo;
@@ -103,9 +103,13 @@ export default function EspecificacionesTecnicas({ equipo, licencias = [] }: Esp
                             <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
                                 Acceso remoto
                             </span>
-                            <span className="truncate text-xs text-foreground font-medium" title={equipo.codigo_acceso_remoto ?? undefined}>
-                                {equipo.tipo_acceso_remoto
-                                    ? `${equipo.tipo_acceso_remoto}${equipo.codigo_acceso_remoto ? ` · ${equipo.codigo_acceso_remoto}` : ''}`
+                            <span className="flex min-w-0 flex-col items-end text-xs text-foreground font-medium">
+                                {equipo.accesos_remotos?.length
+                                    ? equipo.accesos_remotos.map((a) => (
+                                          <span key={a.herramienta} className="truncate font-mono" title={textoAccesoRemoto(a)}>
+                                              {textoAccesoRemoto(a)}
+                                          </span>
+                                      ))
                                     : <span className="text-muted-foreground">-</span>}
                             </span>
                         </div>

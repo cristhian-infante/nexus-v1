@@ -27,7 +27,7 @@ class Equipo extends Model
         'tipo_activo_id', 'fabricante_id', 'modelo_id', 'empresa_id', 'sede_id',
         'numero_serie', 'color', 'ip', 'mac_wifi', 'mac_ethernet',
         'nombre_pc', 'nombre_usuario_pc', 'dominio', 'os_licenciado',
-        'vpn', 'tipo_acceso_remoto', 'codigo_acceso_remoto',
+        'vpn', 'accesos_remotos',
         'ultimo_mantenimiento', 'notas_condicion',
         'motivo_baja',
         'creado_por', 'actualizado_por', 'eliminado_por',
@@ -43,7 +43,17 @@ class Equipo extends Model
         'INACTIVO',
     ];
 
+    /** Herramientas de soporte remoto: valor guardado => nombre visible */
+    public const HERRAMIENTAS_REMOTAS = [
+        'Anydesk' => 'AnyDesk',
+        'Rustdesk' => 'RustDesk',
+        'Teamviewer' => 'TeamViewer',
+        'Otro' => 'Otro',
+    ];
+
     protected $casts = [
+        // [{herramienta: 'Anydesk', codigo: '123 456 789'}, ...]
+        'accesos_remotos' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',

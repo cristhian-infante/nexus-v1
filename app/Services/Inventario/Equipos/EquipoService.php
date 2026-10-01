@@ -58,6 +58,22 @@ class EquipoService
     }
 
     /**
+     * Herramientas remotas con su código, sin filas vacías; null si no hay ninguna.
+     *
+     * @return list<array{herramienta: string, codigo: string}>|null
+     */
+    protected function accesosRemotos(Request $request): ?array
+    {
+        $accesos = collect($request->input('accesos_remotos', []))
+            ->filter(fn ($a) => filled($a['herramienta'] ?? null) && filled($a['codigo'] ?? null))
+            ->map(fn ($a) => ['herramienta' => $a['herramienta'], 'codigo' => trim($a['codigo'])])
+            ->values()
+            ->all();
+
+        return $accesos ?: null;
+    }
+
+    /**
      * Reemplaza el software instalado del equipo (equipo_software) con lo enviado en el formulario.
      * Los Form Requests ya validaron que cada id sea del tipo correcto.
      * sync() conserva licencia_id y fecha_instalacion de lo que ya estaba instalado.
@@ -303,8 +319,7 @@ class EquipoService
                 'dominio' => $request->dominio,
                 'os_licenciado' => $request->boolean('os_licenciado'),
                 'vpn' => $request->vpn,
-                'tipo_acceso_remoto' => $request->tipo_acceso_remoto,
-                'codigo_acceso_remoto' => $request->codigo_acceso_remoto,
+                'accesos_remotos' => $this->accesosRemotos($request),
                 'ultimo_mantenimiento' => $request->ultimo_mantenimiento,
                 'notas_condicion' => $request->notas_condicion,
                 'creado_por' => auth()->id(),
@@ -383,8 +398,7 @@ class EquipoService
                 'dominio' => $request->dominio,
                 'os_licenciado' => $request->boolean('os_licenciado'),
                 'vpn' => $request->vpn,
-                'tipo_acceso_remoto' => $request->tipo_acceso_remoto,
-                'codigo_acceso_remoto' => $request->codigo_acceso_remoto,
+                'accesos_remotos' => $this->accesosRemotos($request),
                 'ultimo_mantenimiento' => $request->ultimo_mantenimiento,
                 'notas_condicion' => $request->notas_condicion,
                 'actualizado_por' => auth()->id(),
