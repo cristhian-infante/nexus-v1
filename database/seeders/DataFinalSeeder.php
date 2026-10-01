@@ -341,14 +341,18 @@ class DataFinalSeeder extends Seeder
             return;
         }
         $filas = [];
+        // bcrypt es lento a propósito y la hoja repite la misma clave inicial: se cifra una vez por clave.
+        // Son claves temporales: must_change_password obliga a cambiarlas al entrar.
+        $hashes = [];
         foreach ($this->filas($sheet) as $r) {
             // id,name,email,password,estado
             $email = $this->n($r[2]);
+            $clave = $this->n($r[3]) ?? 'Alpha#3000';
             $filas[] = [
                 'id' => $this->i($r[0]),
                 'name' => $this->n($r[1]) ?? 'Sin nombre',
                 'email' => $email, // puede ser null: la columna es unique()->nullable() en tu migración
-                'password' => bcrypt($this->n($r[3]) ?? 'Alpha#3000'),
+                'password' => $hashes[$clave] ??= bcrypt($clave),
                 'estado' => $this->b($r[4], true),
                 'persona_id' => $this->i($r[5]),
                 'must_change_password' => true,
@@ -571,15 +575,16 @@ class DataFinalSeeder extends Seeder
 
         foreach ($this->filas($sheet) as $r) {
             $totalFilas++;
-            // id,equipo_id,persona_id,fecha_asignacion,entregado_por,motivo_asignacion,
-            // fecha_devolucion,recibido_por,motivo_devolucion,observaciones,Columna1(etiqueta),Columna2(dni),Columna3
-            $equipoId = $this->i($r[2]);
+            // id,equipo_id,persona_id,fecha_asignacion,entregado_por,motivo_asignacion,fecha_devolucion,
+            // fecha_devolucion_estimada,recibido_por,motivo_devolucion,observaciones,precio_reposicion,
+            // moneda_reposicion,tipo_asignacion (la hoja ya no trae solicitud_infra_id)
+            $equipoId = $this->i($r[1]);
             if (! in_array($equipoId, $this->idsValidos['equipos'] ?? [], true)) {
                 continue;
             }
 
             // Extraer el ID de persona de "267 ASIGNACION" → 267
-            $personaIdStr = $this->n($r[3]) ?? null;
+            $personaIdStr = $this->n($r[2]) ?? null;
             $personaId = null;
             $personaOriginal = null;
 
@@ -600,20 +605,19 @@ class DataFinalSeeder extends Seeder
             }
 
             $filas[] = [
-                'solicitud_infra_id' => $this->i($r[1]),
                 'equipo_id' => $equipoId,
                 'persona_id' => $personaId, // Puede ser NULL
-                'fecha_asignacion' => $this->fecha($r[4]) ?? '1970-01-01 00:00:00',
-                'entregado_por' => $this->i($r[5]),
-                'motivo_asignacion' => $this->n($r[6]) ?? 'ASIGNACION INICIAL',
-                'fecha_devolucion' => $this->fecha($r[7]),
-                'fecha_devolucion_estimada' => $this->fecha($r[8]),
-                'recibido_por' => $this->i($r[9]),
-                'motivo_devolucion' => $this->n($r[10]),
-                'observaciones' => trim(($this->n($r[11]) ?? '').' [Importado]'),
-                'precio_reposicion' => $this->i($r[12]),
-                'moneda_reposicion' => $this->n($r[13]),
-                'tipo_asignacion' => $this->n($r[14]),
+                'fecha_asignacion' => $this->fecha($r[3]) ?? '1970-01-01 00:00:00',
+                'entregado_por' => $this->i($r[4]),
+                'motivo_asignacion' => $this->n($r[5]) ?? 'ASIGNACION INICIAL',
+                'fecha_devolucion' => $this->fecha($r[6]),
+                'fecha_devolucion_estimada' => $this->fecha($r[7]),
+                'recibido_por' => $this->i($r[8]),
+                'motivo_devolucion' => $this->n($r[9]),
+                'observaciones' => trim(($this->n($r[10]) ?? '').' [Importado]'),
+                'precio_reposicion' => $this->i($r[11]),
+                'moneda_reposicion' => $this->n($r[12]),
+                'tipo_asignacion' => $this->n($r[13]),
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
@@ -686,8 +690,8 @@ class DataFinalSeeder extends Seeder
         $filas = [];
         foreach ($this->filas($sheet) as $r) {
             // id,equipo_id,software_id,created_at,updated_at,deleted_at,creado_por,actualizado_por,eliminado_por,fecha_instalacion,fecha_caducidad,version
+            // El id no lo referencia nadie: la base lo genera (la hoja puede traerlo vacío)
             $filas[] = [
-                'id' => $this->i($r[0]),
                 'equipo_id' => $this->i($r[1]),
                 'software_id' => $this->i($r[2]),
                 'licencia_id' => $this->i($r[3]),
