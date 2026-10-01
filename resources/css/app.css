@@ -196,6 +196,39 @@
     }
 }
 
+/*
+ * Scroll del menú lateral: fino, del color del sidebar y casi invisible hasta pasar el mouse.
+ * La barra nativa del navegador (ancha y clara) desentonaba con el fondo oscuro.
+ */
+[data-sidebar='content'] {
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--sidebar-foreground) 18%, transparent) transparent;
+    scrollbar-gutter: stable;
+}
+
+[data-sidebar='content']:hover {
+    scrollbar-color: color-mix(in oklab, var(--sidebar-foreground) 35%, transparent) transparent;
+}
+
+[data-sidebar='content']::-webkit-scrollbar {
+    width: 6px;
+}
+
+[data-sidebar='content']::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+[data-sidebar='content']::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: color-mix(in oklab, var(--sidebar-foreground) 18%, transparent);
+}
+
+[data-sidebar='content']:hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--sidebar-foreground) 35%, transparent);
+}
+
 /** animacion de escaner **/
 @keyframes scanLine {
     0% {
