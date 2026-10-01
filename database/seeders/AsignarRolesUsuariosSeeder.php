@@ -18,7 +18,7 @@ class AsignarRolesUsuariosSeeder extends Seeder
         'lzavalaga@oceanocorp.com'      => 'Gerente TI',
         'luis.velasquez@osf.pe'         => 'Coordinador Infraestructura',
         'joan.espinoza@osf.pe'          => 'Analista Infraestructura',
-        'cristhian.infante@osf.pe'      => 'Asistente Infraestructura',
+        'cristhian.infante@osf.pe'      => 'Super Administrador',
     ];
 
     protected string $rolPorDefecto = 'Empleado';
