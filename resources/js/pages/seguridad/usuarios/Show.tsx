@@ -1,12 +1,14 @@
 // resources/js/pages/seguridad/usuarios/Show.tsx
 
-import { Head, Link, router } from "@inertiajs/react";
+import { useState } from "react";
+import { Head, Link } from "@inertiajs/react";
 import { dashboard } from "@/routes";
 import seguridad from "@/routes/seguridad";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Usuario } from "./types";
+import UsuarioFormDialog from "./components/Dialogs/UsuarioFormDialog";
 
 // Cards
 import { UsuarioHeader } from "./components/show/UsuarioHeader";
@@ -17,10 +19,20 @@ import { AuditoriaCard } from "./components/show/AuditoriaCard";
 
 interface Props {
     usuario: Usuario;
+    // Catálogos del formulario: solo llegan si se puede editar
+    roles?: React.ComponentProps<typeof UsuarioFormDialog>['roles'];
+    empresas?: React.ComponentProps<typeof UsuarioFormDialog>['empresas'];
+    sedes?: React.ComponentProps<typeof UsuarioFormDialog>['sedes'];
+    cargos?: React.ComponentProps<typeof UsuarioFormDialog>['cargos'];
 }
 
-export default function UsuarioShow({ usuario }: Props) {
+export default function UsuarioShow({ usuario, roles = [], empresas = [], sedes = [], cargos = [] }: Props) {
     const { can } = usePermissions();
+    const puedeEditar = can('seguridad.usuarios.editar');
+    // /seguridad/usuarios/{id}/edit llega aquí con ?editar=1 y abre el formulario
+    const [editando, setEditando] = useState(
+        () => puedeEditar && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('editar'),
+    );
 
     return (
         <>
@@ -35,11 +47,8 @@ export default function UsuarioShow({ usuario }: Props) {
                         </Button>
                     </Link>
 
-                    {can('seguridad.usuarios.editar') && (
-                        <Button
-                            size="sm"
-                            onClick={() => router.visit(seguridad.usuarios.index())}
-                        >
+                    {puedeEditar && (
+                        <Button size="sm" onClick={() => setEditando(true)}>
                             <Pencil className="mr-2 size-4" />
                             Editar
                         </Button>
@@ -61,6 +70,18 @@ export default function UsuarioShow({ usuario }: Props) {
 
                 <RolesCard roles={usuario.roles ?? []} />
             </div>
+
+            {puedeEditar && (
+                <UsuarioFormDialog
+                    open={editando}
+                    onOpenChange={setEditando}
+                    usuario={usuario}
+                    roles={roles}
+                    empresas={empresas}
+                    sedes={sedes}
+                    cargos={cargos}
+                />
+            )}
         </>
     );
 }

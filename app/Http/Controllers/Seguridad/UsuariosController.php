@@ -9,9 +9,9 @@ use App\Http\Requests\Seguridad\Usuarios\UpdateUsuarioRequest;
 use App\Models\User;
 use App\Services\Seguridad\UsuarioService;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
 
 class UsuariosController extends Controller implements HasMiddleware
@@ -46,7 +46,7 @@ class UsuariosController extends Controller implements HasMiddleware
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'ILIKE', "%{$search}%")
-                ->orWhere('email', 'ILIKE', "%{$search}%");
+                    ->orWhere('email', 'ILIKE', "%{$search}%");
             });
         }
 
@@ -54,9 +54,9 @@ class UsuariosController extends Controller implements HasMiddleware
         $countDeleted = User::onlyTrashed()->count();
 
         return Inertia::render('seguridad/usuarios/Index', [   // ✅ Mayúscula
-            'usuarios'     => $usuarios,
+            'usuarios' => $usuarios,
             'countDeleted' => $countDeleted,
-            'search'       => $request->search,
+            'search' => $request->search,
             ...$this->service->datosParaFormulario(),          // ✅ ESTO FALTABA
         ]);
     }
@@ -66,23 +66,21 @@ class UsuariosController extends Controller implements HasMiddleware
         return Inertia::render('seguridad/usuarios/Create', $this->service->datosParaFormulario());
     }
 
-    public function show(User $usuario)
+    public function show(Request $request, User $usuario)
     {
         $usuario->load(['persona.empresa', 'persona.sede', 'persona.cargo', 'roles', 'creador', 'actualizador']);
 
         return Inertia::render('seguridad/usuarios/Show', [    // ✅ Mayúscula
             'usuario' => $usuario,
+            // El botón "Editar" abre el mismo formulario que la tabla: necesita sus catálogos
+            ...($request->user()->can('seguridad.usuarios.editar') ? $this->service->datosParaFormulario() : []),
         ]);
     }
 
+    /** No hay página de edición: se edita en el formulario del detalle, que se abre solo con ?editar=1. */
     public function edit(User $usuario)
     {
-        $usuario->load(['persona', 'roles']);
-
-        return Inertia::render('seguridad/usuarios/Edit', [    // ✅ Mayúscula
-            'usuario' => $usuario,
-            ...$this->service->datosParaFormulario(),
-        ]);
+        return to_route('seguridad.usuarios.show', ['usuario' => $usuario, 'editar' => 1]);
     }
 
     public function trashed(Request $request)
@@ -93,7 +91,7 @@ class UsuariosController extends Controller implements HasMiddleware
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'ILIKE', "%{$search}%")
-                ->orWhere('email', 'ILIKE', "%{$search}%");
+                    ->orWhere('email', 'ILIKE', "%{$search}%");
             });
         }
 
@@ -101,7 +99,7 @@ class UsuariosController extends Controller implements HasMiddleware
 
         return Inertia::render('seguridad/usuarios/Trashed', [  // ✅ Mayúscula
             'usuarios' => $usuarios,
-            'search'   => $request->search,
+            'search' => $request->search,
         ]);
     }
 
@@ -114,6 +112,7 @@ class UsuariosController extends Controller implements HasMiddleware
         $this->service->crear($request->validated(), $request->user()->id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Usuario creado correctamente.']);
+
         return to_route('seguridad.usuarios.index');
     }
 
@@ -122,7 +121,9 @@ class UsuariosController extends Controller implements HasMiddleware
         $this->service->actualizar($usuario, $request->validated(), $request->user()->id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Usuario actualizado correctamente.']);
-        return to_route('seguridad.usuarios.index');
+
+        // Vuelve a donde se editó: la lista o el detalle del usuario
+        return back();
     }
 
     public function destroy(User $usuario)
@@ -130,6 +131,7 @@ class UsuariosController extends Controller implements HasMiddleware
         $this->service->eliminar($usuario, auth()->id());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Usuario enviado a la papelera.']);
+
         return back();
     }
 
@@ -139,6 +141,7 @@ class UsuariosController extends Controller implements HasMiddleware
         $this->service->restaurar($usuario);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Usuario restaurado.']);
+
         return back();
     }
 
@@ -148,17 +151,19 @@ class UsuariosController extends Controller implements HasMiddleware
         $this->service->eliminarDefinitivo($usuario);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Usuario eliminado definitivamente.']);
+
         return back();
     }
 
     public function toggleStatus(User $usuario)
     {
         $usuario->update([
-            'estado'        => !$usuario->estado,
-            'actualizado_por'  => auth()->id(),
+            'estado' => ! $usuario->estado,
+            'actualizado_por' => auth()->id(),
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Estado actualizado.']);
+
         return back();
     }
 
@@ -168,6 +173,7 @@ class UsuariosController extends Controller implements HasMiddleware
         $usuario->syncRoles($roles);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Roles actualizados.']);
+
         return back();
     }
 }
