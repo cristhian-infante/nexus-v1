@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::trashed
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:88
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:86
  * @route '/seguridad/usuarios/papelera'
  */
 export const trashed = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ trashed.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::trashed
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:88
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:86
  * @route '/seguridad/usuarios/papelera'
  */
 trashed.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ trashed.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::trashed
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:88
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:86
  * @route '/seguridad/usuarios/papelera'
  */
 trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ trashed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::trashed
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:88
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:86
  * @route '/seguridad/usuarios/papelera'
  */
 trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::trashed
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:88
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:86
  * @route '/seguridad/usuarios/papelera'
  */
     const trashedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::trashed
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:88
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:86
  * @route '/seguridad/usuarios/papelera'
  */
         trashedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::trashed
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:88
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:86
  * @route '/seguridad/usuarios/papelera'
  */
         trashedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     trashed.form = trashedForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::toggleStatus
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:154
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:158
  * @route '/seguridad/usuarios/{usuario}/cambiar-estado'
  */
 export const toggleStatus = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -94,7 +94,7 @@ toggleStatus.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::toggleStatus
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:154
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:158
  * @route '/seguridad/usuarios/{usuario}/cambiar-estado'
  */
 toggleStatus.url = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ toggleStatus.url = (args: { usuario: number | { id: number } } | [usuario: numbe
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::toggleStatus
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:154
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:158
  * @route '/seguridad/usuarios/{usuario}/cambiar-estado'
  */
 toggleStatus.patch = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -137,7 +137,7 @@ toggleStatus.patch = (args: { usuario: number | { id: number } } | [usuario: num
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::toggleStatus
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:154
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:158
  * @route '/seguridad/usuarios/{usuario}/cambiar-estado'
  */
     const toggleStatusForm = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -152,7 +152,7 @@ toggleStatus.patch = (args: { usuario: number | { id: number } } | [usuario: num
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::toggleStatus
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:154
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:158
  * @route '/seguridad/usuarios/{usuario}/cambiar-estado'
  */
         toggleStatusForm.patch = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -168,7 +168,7 @@ toggleStatus.patch = (args: { usuario: number | { id: number } } | [usuario: num
     toggleStatus.form = toggleStatusForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::restore
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:136
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:138
  * @route '/seguridad/usuarios/{usuario}/restaurar'
  */
 export const restore = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -183,7 +183,7 @@ restore.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::restore
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:136
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:138
  * @route '/seguridad/usuarios/{usuario}/restaurar'
  */
 restore.url = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -211,7 +211,7 @@ restore.url = (args: { usuario: string | number } | [usuario: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::restore
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:136
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:138
  * @route '/seguridad/usuarios/{usuario}/restaurar'
  */
 restore.patch = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -221,7 +221,7 @@ restore.patch = (args: { usuario: string | number } | [usuario: string | number 
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::restore
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:136
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:138
  * @route '/seguridad/usuarios/{usuario}/restaurar'
  */
     const restoreForm = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -236,7 +236,7 @@ restore.patch = (args: { usuario: string | number } | [usuario: string | number 
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::restore
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:136
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:138
  * @route '/seguridad/usuarios/{usuario}/restaurar'
  */
         restoreForm.patch = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -252,7 +252,7 @@ restore.patch = (args: { usuario: string | number } | [usuario: string | number 
     restore.form = restoreForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::forceDelete
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:145
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:148
  * @route '/seguridad/usuarios/{usuario}/eliminar-definitivo'
  */
 export const forceDelete = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -267,7 +267,7 @@ forceDelete.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::forceDelete
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:145
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:148
  * @route '/seguridad/usuarios/{usuario}/eliminar-definitivo'
  */
 forceDelete.url = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -295,7 +295,7 @@ forceDelete.url = (args: { usuario: string | number } | [usuario: string | numbe
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::forceDelete
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:145
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:148
  * @route '/seguridad/usuarios/{usuario}/eliminar-definitivo'
  */
 forceDelete.delete = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -305,7 +305,7 @@ forceDelete.delete = (args: { usuario: string | number } | [usuario: string | nu
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::forceDelete
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:145
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:148
  * @route '/seguridad/usuarios/{usuario}/eliminar-definitivo'
  */
     const forceDeleteForm = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -320,7 +320,7 @@ forceDelete.delete = (args: { usuario: string | number } | [usuario: string | nu
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::forceDelete
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:145
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:148
  * @route '/seguridad/usuarios/{usuario}/eliminar-definitivo'
  */
         forceDeleteForm.delete = (args: { usuario: string | number } | [usuario: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -492,7 +492,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     create.form = createForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::store
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:112
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:110
  * @route '/seguridad/usuarios'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -507,7 +507,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::store
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:112
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:110
  * @route '/seguridad/usuarios'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -516,7 +516,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::store
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:112
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:110
  * @route '/seguridad/usuarios'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -526,7 +526,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::store
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:112
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:110
  * @route '/seguridad/usuarios'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -536,7 +536,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::store
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:112
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:110
  * @route '/seguridad/usuarios'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -649,7 +649,7 @@ show.head = (args: { usuario: number | { id: number } } | [usuario: number | { i
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::edit
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:78
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:81
  * @route '/seguridad/usuarios/{usuario}/edit'
  */
 export const edit = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -664,7 +664,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::edit
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:78
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:81
  * @route '/seguridad/usuarios/{usuario}/edit'
  */
 edit.url = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -697,7 +697,7 @@ edit.url = (args: { usuario: number | { id: number } } | [usuario: number | { id
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::edit
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:78
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:81
  * @route '/seguridad/usuarios/{usuario}/edit'
  */
 edit.get = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -706,7 +706,7 @@ edit.get = (args: { usuario: number | { id: number } } | [usuario: number | { id
 })
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::edit
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:78
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:81
  * @route '/seguridad/usuarios/{usuario}/edit'
  */
 edit.head = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -716,7 +716,7 @@ edit.head = (args: { usuario: number | { id: number } } | [usuario: number | { i
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::edit
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:78
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:81
  * @route '/seguridad/usuarios/{usuario}/edit'
  */
     const editForm = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -726,7 +726,7 @@ edit.head = (args: { usuario: number | { id: number } } | [usuario: number | { i
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::edit
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:78
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:81
  * @route '/seguridad/usuarios/{usuario}/edit'
  */
         editForm.get = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -735,7 +735,7 @@ edit.head = (args: { usuario: number | { id: number } } | [usuario: number | { i
         })
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::edit
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:78
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:81
  * @route '/seguridad/usuarios/{usuario}/edit'
  */
         editForm.head = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -751,7 +751,7 @@ edit.head = (args: { usuario: number | { id: number } } | [usuario: number | { i
     edit.form = editForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::update
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:120
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:119
  * @route '/seguridad/usuarios/{usuario}'
  */
 export const update = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -766,7 +766,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::update
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:120
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:119
  * @route '/seguridad/usuarios/{usuario}'
  */
 update.url = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -799,7 +799,7 @@ update.url = (args: { usuario: number | { id: number } } | [usuario: number | { 
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::update
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:120
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:119
  * @route '/seguridad/usuarios/{usuario}'
  */
 update.put = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -808,7 +808,7 @@ update.put = (args: { usuario: number | { id: number } } | [usuario: number | { 
 })
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::update
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:120
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:119
  * @route '/seguridad/usuarios/{usuario}'
  */
 update.patch = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -818,7 +818,7 @@ update.patch = (args: { usuario: number | { id: number } } | [usuario: number | 
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::update
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:120
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:119
  * @route '/seguridad/usuarios/{usuario}'
  */
     const updateForm = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -833,7 +833,7 @@ update.patch = (args: { usuario: number | { id: number } } | [usuario: number | 
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::update
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:120
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:119
  * @route '/seguridad/usuarios/{usuario}'
  */
         updateForm.put = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -847,7 +847,7 @@ update.patch = (args: { usuario: number | { id: number } } | [usuario: number | 
         })
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::update
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:120
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:119
  * @route '/seguridad/usuarios/{usuario}'
  */
         updateForm.patch = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -863,7 +863,7 @@ update.patch = (args: { usuario: number | { id: number } } | [usuario: number | 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::destroy
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:128
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:129
  * @route '/seguridad/usuarios/{usuario}'
  */
 export const destroy = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -878,7 +878,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::destroy
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:128
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:129
  * @route '/seguridad/usuarios/{usuario}'
  */
 destroy.url = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -911,7 +911,7 @@ destroy.url = (args: { usuario: number | { id: number } } | [usuario: number | {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::destroy
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:128
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:129
  * @route '/seguridad/usuarios/{usuario}'
  */
 destroy.delete = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -921,7 +921,7 @@ destroy.delete = (args: { usuario: number | { id: number } } | [usuario: number 
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::destroy
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:128
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:129
  * @route '/seguridad/usuarios/{usuario}'
  */
     const destroyForm = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -936,7 +936,7 @@ destroy.delete = (args: { usuario: number | { id: number } } | [usuario: number 
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::destroy
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:128
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:129
  * @route '/seguridad/usuarios/{usuario}'
  */
         destroyForm.delete = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -952,7 +952,7 @@ destroy.delete = (args: { usuario: number | { id: number } } | [usuario: number 
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::asignarRoles
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:165
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:170
  * @route '/seguridad/usuarios/{usuario}/roles'
  */
 export const asignarRoles = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -967,7 +967,7 @@ asignarRoles.definition = {
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::asignarRoles
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:165
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:170
  * @route '/seguridad/usuarios/{usuario}/roles'
  */
 asignarRoles.url = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -1000,7 +1000,7 @@ asignarRoles.url = (args: { usuario: number | { id: number } } | [usuario: numbe
 
 /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::asignarRoles
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:165
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:170
  * @route '/seguridad/usuarios/{usuario}/roles'
  */
 asignarRoles.put = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -1010,7 +1010,7 @@ asignarRoles.put = (args: { usuario: number | { id: number } } | [usuario: numbe
 
     /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::asignarRoles
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:165
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:170
  * @route '/seguridad/usuarios/{usuario}/roles'
  */
     const asignarRolesForm = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1025,7 +1025,7 @@ asignarRoles.put = (args: { usuario: number | { id: number } } | [usuario: numbe
 
             /**
 * @see \App\Http\Controllers\Seguridad\UsuariosController::asignarRoles
- * @see app/Http/Controllers/Seguridad/UsuariosController.php:165
+ * @see app/Http/Controllers/Seguridad/UsuariosController.php:170
  * @route '/seguridad/usuarios/{usuario}/roles'
  */
         asignarRolesForm.put = (args: { usuario: number | { id: number } } | [usuario: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

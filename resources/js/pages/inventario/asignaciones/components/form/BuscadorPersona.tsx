@@ -12,6 +12,8 @@ import { AsignacionActivaInfo, PersonaData } from "../../types";
 interface BuscadorPersonaProps {
     onPersonaEncontrada: (persona: PersonaData| null) => void;
     onAsignacionActiva: (info: AsignacionActivaInfo | null) => void;
+    /** Equipo que se va a asignar: solo se avisa si la persona ya tiene uno del mismo tipo */
+    equipoId?: number;
 }
 
 function iniciales(nombres: string, apellidos: string) {
@@ -20,7 +22,7 @@ function iniciales(nombres: string, apellidos: string) {
     return (a + b).toUpperCase() || "?";
 }
 
-export function BuscadorPersona({ onPersonaEncontrada, onAsignacionActiva }: BuscadorPersonaProps) {
+export function BuscadorPersona({ onPersonaEncontrada, onAsignacionActiva, equipoId }: BuscadorPersonaProps) {
     const [documento, setDocumento] = useState("");
     const [buscando, setBuscando] = useState(false);
     const [persona, setPersona] = useState<PersonaData | null>(null);
@@ -84,7 +86,8 @@ export function BuscadorPersona({ onPersonaEncontrada, onAsignacionActiva }: Bus
     const verificarAsignacionActiva = async (personaId: number) => {
         setVerificandoAsignacion(true);
         try {
-            const response = await fetch(`/inventario/asignaciones/verificar-activa/${personaId}`, {
+            const consulta = equipoId ? `?equipo_id=${equipoId}` : '';
+            const response = await fetch(`/inventario/asignaciones/verificar-activa/${personaId}${consulta}`, {
                 headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
             });
             if (!response.ok) return;
@@ -185,7 +188,10 @@ export function BuscadorPersona({ onPersonaEncontrada, onAsignacionActiva }: Bus
 
             {!verificandoAsignacion && asignacionActiva && (
                 <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 text-xs text-amber-700 dark:text-amber-400">
-                    <span>Ya tiene <span className="font-medium">{asignacionActiva.equipo_etiqueta}</span> asignado desde {asignacionActiva.fecha_asignacion}</span>
+                    <span>
+                        Ya tiene {asignacionActiva.tipo_activo ? `un(a) ${asignacionActiva.tipo_activo.toLowerCase()}` : 'un equipo del mismo tipo'}:{' '}
+                        <span className="font-medium">{asignacionActiva.equipo_etiqueta}</span>, asignado desde {asignacionActiva.fecha_asignacion}
+                    </span>
                 </div>
             )}
         </div>

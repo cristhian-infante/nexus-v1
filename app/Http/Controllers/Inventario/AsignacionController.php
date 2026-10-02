@@ -5,16 +5,16 @@ namespace App\Http\Controllers\Inventario;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventario\Asignaciones\AsignarEquipoRequest;
 use App\Http\Requests\Inventario\Asignaciones\DevolverAsignacionRequest;
-use App\Http\Requests\Inventario\Asignaciones\StoreAsignacionRequest;
 use App\Models\Asignacion;
+use App\Models\Equipo;
 use App\Models\Persona;
 use App\Services\Inventario\Asignacion\AsignacionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\JsonResponse;
 
 class AsignacionController extends Controller implements HasMiddleware
 {
@@ -43,7 +43,7 @@ class AsignacionController extends Controller implements HasMiddleware
         return Inertia::render('inventario/asignaciones/Index', [
             'asignaciones' => $this->service->listar($request->only('search')),
             'countDeleted' => Asignacion::onlyTrashed()->count(),
-            'search'       => $request->search,
+            'search' => $request->search,
         ]);
     }
 
@@ -52,16 +52,16 @@ class AsignacionController extends Controller implements HasMiddleware
         return Inertia::render('inventario/asignaciones/Create', $this->service->datosParaFormulario());
     }
 
-    public function show(Asignacion $asignacion): Response | JsonResponse
+    public function show(Asignacion $asignacion): Response|JsonResponse
     {
         $asignacion->load([
-            'equipo' => fn($q) => $q->withTrashed(),
+            'equipo' => fn ($q) => $q->withTrashed(),
             'equipo.tipoActivo',
             'equipo.fabricante',
             'equipo.modelo',
             'equipo.empresa',
             'equipo.sede',
-            'persona' => fn($q) => $q->withTrashed(),
+            'persona' => fn ($q) => $q->withTrashed(),
             'persona.empresa',
             'persona.cargo',
             'creador',
@@ -84,7 +84,7 @@ class AsignacionController extends Controller implements HasMiddleware
     {
         return Inertia::render('inventario/asignaciones/trashed', [
             'asignaciones' => $this->service->listarEliminadas($request->only('search')),
-            'search'       => $request->search,
+            'search' => $request->search,
         ]);
     }
 
@@ -99,7 +99,7 @@ class AsignacionController extends Controller implements HasMiddleware
         $files = [
             'evidencias' => $request->file('evidencias') ?? [],
             'categorias' => $validated['evidencias_categorias'] ?? [],
-            'notas'      => $validated['evidencias_notas'] ?? [],
+            'notas' => $validated['evidencias_notas'] ?? [],
         ];
 
         $asignacion = $this->service->asignarEquipo(
@@ -109,7 +109,7 @@ class AsignacionController extends Controller implements HasMiddleware
         );
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Equipo asignado correctamente.',
         ]);
 
@@ -119,13 +119,13 @@ class AsignacionController extends Controller implements HasMiddleware
     public function devolverForm(Asignacion $asignacion): Response
     {
         $asignacion->load([
-            'equipo' => fn($q) => $q->withTrashed(),
+            'equipo' => fn ($q) => $q->withTrashed(),
             'equipo.tipoActivo',
             'equipo.fabricante',
             'equipo.modelo',
             'equipo.empresa',
             'equipo.sede',
-            'persona' => fn($q) => $q->withTrashed(),
+            'persona' => fn ($q) => $q->withTrashed(),
             'persona.empresa',
             'persona.cargo',
         ]);
@@ -142,38 +142,43 @@ class AsignacionController extends Controller implements HasMiddleware
         $files = [
             'evidencias' => $request->file('evidencias') ?? [],
             'categorias' => $validated['evidencias_categorias'] ?? [],
-            'notas'      => $validated['evidencias_notas'] ?? [],
+            'notas' => $validated['evidencias_notas'] ?? [],
         ];
 
         $this->service->devolver($asignacion, $validated, $files);
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Equipo devuelto correctamente.',
         ]);
 
         return redirect()->route('inventario.equipos.show', $asignacion->equipo->etiqueta);
     }
 
-    public function verificarAsignacionActiva($personaId)
+    /** ¿La persona ya tiene un equipo del mismo tipo que el que se le va a asignar (?equipo_id=)? */
+    public function verificarAsignacionActiva(Request $request, $personaId)
     {
         $persona = Persona::find($personaId);
 
-        if (!$persona) {
+        if (! $persona) {
             return response()->json(['message' => 'Persona no encontrada'], 404);
         }
 
-        $asignacionActiva = Asignacion::where('persona_id', $personaId)
-            ->whereNull('fecha_devolucion')
-            ->with('equipo')
+        $tipoActivoId = $request->filled('equipo_id')
+            ? Equipo::withTrashed()->whereKey($request->integer('equipo_id'))->value('tipo_activo_id')
+            : null;
+
+        $asignacionActiva = Asignacion::activaDelMismoTipo((int) $personaId, $tipoActivoId)
+            ->with('equipo.tipoActivo:id,nombre')
             ->first();
 
         return response()->json([
-            'tiene_asignacion' => !is_null($asignacionActiva),
-            'asignacion'       => $asignacionActiva ? [
-                'id'               => $asignacionActiva->id,
-                'equipo_etiqueta'  => $asignacionActiva->equipo->etiqueta ?? null,
-                'equipo_nombre'    => $asignacionActiva->equipo->nombre ?? null,
+            'tiene_asignacion' => ! is_null($asignacionActiva),
+            'asignacion' => $asignacionActiva ? [
+                'id' => $asignacionActiva->id,
+                'equipo_etiqueta' => $asignacionActiva->equipo->etiqueta ?? null,
+                'equipo_nombre' => $asignacionActiva->equipo->nombre ?? null,
+                'tipo_activo' => $asignacionActiva->equipo?->tipoActivo?->nombre,
                 'fecha_asignacion' => $asignacionActiva->fecha_asignacion->format('Y-m-d'),
             ] : null,
         ]);
@@ -188,7 +193,7 @@ class AsignacionController extends Controller implements HasMiddleware
         $this->service->eliminar($asignacion, auth()->id());
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Asignación enviada a la papelera.',
         ]);
 
@@ -201,7 +206,7 @@ class AsignacionController extends Controller implements HasMiddleware
         $this->service->restaurar($asignacion);
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Asignación restaurada.',
         ]);
 
@@ -214,7 +219,7 @@ class AsignacionController extends Controller implements HasMiddleware
         $this->service->eliminarDefinitivo($asignacion);
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Asignación eliminada definitivamente.',
         ]);
 

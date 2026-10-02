@@ -230,6 +230,7 @@ export interface AsignacionActivaInfo {
     id?: number;
     equipo_etiqueta: string;
     equipo_nombre?: string;
+    tipo_activo?: string | null;
     fecha_asignacion: string;
 }
 

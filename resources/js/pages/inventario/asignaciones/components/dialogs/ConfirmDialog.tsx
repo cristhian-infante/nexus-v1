@@ -37,7 +37,8 @@ export function ConfirmDialog({
                         <DialogTitle>Confirmar asignación</DialogTitle>
                     </div>
                     <DialogDescription>
-                        {persona?.nombres} {persona?.apellidos} ya tiene un equipo asignado actualmente.
+                        {persona?.nombres} {persona?.apellidos} ya tiene asignado un equipo del mismo tipo
+                        {asignacionActiva?.tipo_activo ? ` (${asignacionActiva.tipo_activo})` : ''}.
                     </DialogDescription>
                 </DialogHeader>
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Asignacion extends Model
 {
+    /**
+     * Asignación vigente de la persona con un equipo del mismo tipo (laptop con laptop, celular
+     * con celular). Si el equipo no tiene tipo, cualquier asignación vigente cuenta.
+     */
+    public static function activaDelMismoTipo(int $personaId, ?int $tipoActivoId): Builder
+    {
+        return static::query()
+            ->where('persona_id', $personaId)
+            ->whereNull('fecha_devolucion')
+            ->when($tipoActivoId, fn ($q) => $q->whereHas('equipo', fn ($e) => $e->withTrashed()->where('tipo_activo_id', $tipoActivoId)));
+    }
+
     use SoftDeletes;
 
     protected $table = 'asignaciones';

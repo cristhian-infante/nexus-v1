@@ -118,8 +118,8 @@ class AsignacionService
             //  Verificar asignación activa
             //  ✅ withTrashed() para incluir equipos eliminados
             // =====================================================
-            $asignacionActiva = Asignacion::where('persona_id', $persona->id)
-                ->whereNull('fecha_devolucion')
+            // Solo cuenta un equipo del MISMO tipo: tener laptop no impide recibir un celular
+            $asignacionActiva = Asignacion::activaDelMismoTipo($persona->id, $equipo->tipo_activo_id)
                 ->with([
                     'equipo' => fn ($q) => $q->withTrashed(),
                     'equipo.tipoActivo',
@@ -146,7 +146,7 @@ class AsignacionService
                 ]);
 
                 throw ValidationException::withMessages([
-                    'tiene_asignacion_activa' => 'La persona ya tiene un equipo asignado.',
+                    'tiene_asignacion_activa' => 'La persona ya tiene asignado un equipo del mismo tipo.',
                     'asignacion_activa' => $payload,
                 ]);
             }

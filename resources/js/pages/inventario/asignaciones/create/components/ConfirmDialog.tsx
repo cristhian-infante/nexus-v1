@@ -71,7 +71,7 @@ export function ConfirmDialog({
                         {personaDocumento && (
                             <span className="text-muted-foreground"> ({personaDocumento})</span>
                         )}{' '}
-                        ya tiene un equipo asignado actualmente.
+                        ya tiene asignado un equipo del mismo tipo.
                     </DialogDescription>
                 </DialogHeader>
 

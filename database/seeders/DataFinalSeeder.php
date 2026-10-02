@@ -620,7 +620,7 @@ class DataFinalSeeder extends Seeder
                 'motivo_devolucion' => $this->n($r[9]),
                 'observaciones' => trim(($this->n($r[10]) ?? '').' [Importado]'),
                 'precio_reposicion' => $this->i($r[11]),
-                'moneda_reposicion' => $this->n($r[12]),
+                'moneda_reposicion' => $this->n($r[12]) ?? 'PEN', // la columna no admite NULL; vacía = soles, como en la pantalla
                 'tipo_asignacion' => $this->n($r[13]),
                 'created_at' => now(),
                 'updated_at' => now(),

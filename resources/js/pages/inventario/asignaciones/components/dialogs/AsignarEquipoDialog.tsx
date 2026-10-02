@@ -298,6 +298,7 @@ export default function AsignarEquipoDialog({
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             <div className="space-y-6">
                                 <BuscadorPersona
+                                    equipoId={equipo.id}
                                     onPersonaEncontrada={setPersona}
                                     onAsignacionActiva={setAsignacionActiva}
                                 />

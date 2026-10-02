@@ -916,7 +916,7 @@ update.patch = (args: { asignacion: string | number } | [asignacion: string | nu
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::destroy
- * @see app/Http/Controllers/Inventario/AsignacionController.php:186
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:191
  * @route '/inventario/asignaciones/{asignacion}'
  */
 export const destroy = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -931,7 +931,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::destroy
- * @see app/Http/Controllers/Inventario/AsignacionController.php:186
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:191
  * @route '/inventario/asignaciones/{asignacion}'
  */
 destroy.url = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -964,7 +964,7 @@ destroy.url = (args: { asignacion: number | { id: number } } | [asignacion: numb
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::destroy
- * @see app/Http/Controllers/Inventario/AsignacionController.php:186
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:191
  * @route '/inventario/asignaciones/{asignacion}'
  */
 destroy.delete = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -974,7 +974,7 @@ destroy.delete = (args: { asignacion: number | { id: number } } | [asignacion: n
 
     /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::destroy
- * @see app/Http/Controllers/Inventario/AsignacionController.php:186
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:191
  * @route '/inventario/asignaciones/{asignacion}'
  */
     const destroyForm = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -989,7 +989,7 @@ destroy.delete = (args: { asignacion: number | { id: number } } | [asignacion: n
 
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::destroy
- * @see app/Http/Controllers/Inventario/AsignacionController.php:186
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:191
  * @route '/inventario/asignaciones/{asignacion}'
  */
         destroyForm.delete = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1005,7 +1005,7 @@ destroy.delete = (args: { asignacion: number | { id: number } } | [asignacion: n
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::verificarAsignacionActiva
- * @see app/Http/Controllers/Inventario/AsignacionController.php:158
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:159
  * @route '/inventario/asignaciones/verificar-activa/{personaId}'
  */
 export const verificarAsignacionActiva = (args: { personaId: string | number } | [personaId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1020,7 +1020,7 @@ verificarAsignacionActiva.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::verificarAsignacionActiva
- * @see app/Http/Controllers/Inventario/AsignacionController.php:158
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:159
  * @route '/inventario/asignaciones/verificar-activa/{personaId}'
  */
 verificarAsignacionActiva.url = (args: { personaId: string | number } | [personaId: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1048,7 +1048,7 @@ verificarAsignacionActiva.url = (args: { personaId: string | number } | [persona
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::verificarAsignacionActiva
- * @see app/Http/Controllers/Inventario/AsignacionController.php:158
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:159
  * @route '/inventario/asignaciones/verificar-activa/{personaId}'
  */
 verificarAsignacionActiva.get = (args: { personaId: string | number } | [personaId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1057,7 +1057,7 @@ verificarAsignacionActiva.get = (args: { personaId: string | number } | [persona
 })
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::verificarAsignacionActiva
- * @see app/Http/Controllers/Inventario/AsignacionController.php:158
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:159
  * @route '/inventario/asignaciones/verificar-activa/{personaId}'
  */
 verificarAsignacionActiva.head = (args: { personaId: string | number } | [personaId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1067,7 +1067,7 @@ verificarAsignacionActiva.head = (args: { personaId: string | number } | [person
 
     /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::verificarAsignacionActiva
- * @see app/Http/Controllers/Inventario/AsignacionController.php:158
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:159
  * @route '/inventario/asignaciones/verificar-activa/{personaId}'
  */
     const verificarAsignacionActivaForm = (args: { personaId: string | number } | [personaId: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1077,7 +1077,7 @@ verificarAsignacionActiva.head = (args: { personaId: string | number } | [person
 
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::verificarAsignacionActiva
- * @see app/Http/Controllers/Inventario/AsignacionController.php:158
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:159
  * @route '/inventario/asignaciones/verificar-activa/{personaId}'
  */
         verificarAsignacionActivaForm.get = (args: { personaId: string | number } | [personaId: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1086,7 +1086,7 @@ verificarAsignacionActiva.head = (args: { personaId: string | number } | [person
         })
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::verificarAsignacionActiva
- * @see app/Http/Controllers/Inventario/AsignacionController.php:158
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:159
  * @route '/inventario/asignaciones/verificar-activa/{personaId}'
  */
         verificarAsignacionActivaForm.head = (args: { personaId: string | number } | [personaId: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1102,7 +1102,7 @@ verificarAsignacionActiva.head = (args: { personaId: string | number } | [person
     verificarAsignacionActiva.form = verificarAsignacionActivaForm
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::restore
- * @see app/Http/Controllers/Inventario/AsignacionController.php:198
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:203
  * @route '/inventario/asignaciones/{asignacion}/restaurar'
  */
 export const restore = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -1117,7 +1117,7 @@ restore.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::restore
- * @see app/Http/Controllers/Inventario/AsignacionController.php:198
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:203
  * @route '/inventario/asignaciones/{asignacion}/restaurar'
  */
 restore.url = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1145,7 +1145,7 @@ restore.url = (args: { asignacion: string | number } | [asignacion: string | num
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::restore
- * @see app/Http/Controllers/Inventario/AsignacionController.php:198
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:203
  * @route '/inventario/asignaciones/{asignacion}/restaurar'
  */
 restore.patch = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -1155,7 +1155,7 @@ restore.patch = (args: { asignacion: string | number } | [asignacion: string | n
 
     /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::restore
- * @see app/Http/Controllers/Inventario/AsignacionController.php:198
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:203
  * @route '/inventario/asignaciones/{asignacion}/restaurar'
  */
     const restoreForm = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1170,7 +1170,7 @@ restore.patch = (args: { asignacion: string | number } | [asignacion: string | n
 
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::restore
- * @see app/Http/Controllers/Inventario/AsignacionController.php:198
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:203
  * @route '/inventario/asignaciones/{asignacion}/restaurar'
  */
         restoreForm.patch = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1186,7 +1186,7 @@ restore.patch = (args: { asignacion: string | number } | [asignacion: string | n
     restore.form = restoreForm
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::forceDelete
- * @see app/Http/Controllers/Inventario/AsignacionController.php:211
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:216
  * @route '/inventario/asignaciones/{asignacion}/eliminar-definitivo'
  */
 export const forceDelete = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1201,7 +1201,7 @@ forceDelete.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::forceDelete
- * @see app/Http/Controllers/Inventario/AsignacionController.php:211
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:216
  * @route '/inventario/asignaciones/{asignacion}/eliminar-definitivo'
  */
 forceDelete.url = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1229,7 +1229,7 @@ forceDelete.url = (args: { asignacion: string | number } | [asignacion: string |
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::forceDelete
- * @see app/Http/Controllers/Inventario/AsignacionController.php:211
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:216
  * @route '/inventario/asignaciones/{asignacion}/eliminar-definitivo'
  */
 forceDelete.delete = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1239,7 +1239,7 @@ forceDelete.delete = (args: { asignacion: string | number } | [asignacion: strin
 
     /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::forceDelete
- * @see app/Http/Controllers/Inventario/AsignacionController.php:211
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:216
  * @route '/inventario/asignaciones/{asignacion}/eliminar-definitivo'
  */
     const forceDeleteForm = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1254,7 +1254,7 @@ forceDelete.delete = (args: { asignacion: string | number } | [asignacion: strin
 
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::forceDelete
- * @see app/Http/Controllers/Inventario/AsignacionController.php:211
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:216
  * @route '/inventario/asignaciones/{asignacion}/eliminar-definitivo'
  */
         forceDeleteForm.delete = (args: { asignacion: string | number } | [asignacion: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
