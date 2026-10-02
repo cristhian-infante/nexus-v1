@@ -540,3 +540,14 @@ test('la bandeja entrega la lista de técnicos solo a quien reparte', function (
     $this->actingAs($this->tecnico)->get(route('soporte.tickets.index'))
         ->assertInertia(fn ($page) => $page->where('puedeRepartir', false)->has('tecnicos', 0));
 });
+
+test('los adjuntos de tickets van al disco privado fuera del proyecto y no a la carpeta pública', function () {
+    $carpeta = fn (string $disco) => rtrim(strtr((string) config("filesystems.disks.{$disco}.root"), DIRECTORY_SEPARATOR, '/'), '/').'/';
+    $privado = $carpeta('uploads_privados');
+    $publico = $carpeta('uploads');
+
+    // La carpeta de uploads se publica entera en /uploads: lo privado no puede quedar dentro
+    expect(TicketAdjunto::DISCO)->toBe('uploads_privados')
+        ->and(str_starts_with($privado, $publico))->toBeFalse()
+        ->and(config('filesystems.disks.uploads_privados.serve'))->toBeFalse();
+});

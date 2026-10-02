@@ -60,6 +60,57 @@ class DashboardService
     }
 
     /**
+     * Equipos de un estado del inventario, para la tabla que se abre al hacer clic en su tarjeta.
+     * Solo para quien ve el inventario global; null si no puede o el estado no existe.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function equiposPorEstado(User $user, ?string $estado, ?string $busqueda): ?array
+    {
+        if (! in_array($estado, Equipo::ESTADOS, true) || ! $user->hasAnyRole(self::ROLES_INVENTARIO_GLOBAL)) {
+            return null;
+        }
+
+        $busqueda = trim((string) $busqueda);
+
+        $equipos = Equipo::query()
+            ->where('estado', $estado)
+            ->with([
+                'tipoActivo:id,nombre',
+                'fabricante:id,nombre',
+                'modelo:id,nombre',
+                'sede:id,nombre',
+                'asignacionActual:id,equipo_id,persona_id,fecha_asignacion',
+                'asignacionActual.persona:id,nombres,apellidos',
+            ])
+            ->when($busqueda !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('etiqueta', 'ILIKE', "%{$busqueda}%")
+                ->orWhere('numero_serie', 'ILIKE', "%{$busqueda}%")
+                ->orWhere('nombre_pc', 'ILIKE', "%{$busqueda}%")
+                ->orWhereHas('modelo', fn ($m) => $m->where('nombre', 'ILIKE', "%{$busqueda}%"))
+                ->orWhereHas('asignacionActual.persona', fn ($p) => $p
+                    ->where('nombres', 'ILIKE', "%{$busqueda}%")
+                    ->orWhere('apellidos', 'ILIKE', "%{$busqueda}%"))))
+            ->orderBy('etiqueta')
+            ->paginate(10, ['id', 'etiqueta', 'estado', 'tipo_activo_id', 'fabricante_id', 'modelo_id', 'sede_id', 'numero_serie', 'nombre_pc'], 'pagina')
+            ->withQueryString()
+            ->through(fn (Equipo $e) => [
+                'id' => $e->id,
+                'etiqueta' => $e->etiqueta,
+                'tipo' => $e->tipoActivo?->nombre,
+                'fabricante' => $e->fabricante?->nombre,
+                'modelo' => $e->modelo?->nombre,
+                'numero_serie' => $e->numero_serie,
+                'nombre_pc' => $e->nombre_pc,
+                'sede' => $e->sede?->nombre,
+                'usuario' => ($p = $e->asignacionActual?->persona) ? trim("{$p->nombres} {$p->apellidos}") : null,
+                'asignado_desde' => $e->asignacionActual?->fecha_asignacion,
+            ]);
+
+        return ['estado' => $estado, 'busqueda' => $busqueda, 'equipos' => $equipos];
+    }
+
+    /**
      * Asignaciones activas (no devueltas) del usuario.
      */
     private function asignacionesDe(User $user)

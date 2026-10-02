@@ -9,7 +9,7 @@ import { EquipoRemoteAccess } from "./formulario/EquipoRemoteAccess";
 import { EquipoMaintenance } from "./formulario/EquipoMaintenance";
 import { EquipoEvidencias } from "./formulario/EquipoEvidencias";
 import { useRef, useState } from "react";
-import type { OpcionSoftware, SoftwareInstalado } from "../types";
+import type { OpcionSoftware, SoftwareInstalado, AccesoRemoto } from "../types";
 
 interface EquipoFormProps {
     equipo?: any;
@@ -70,8 +70,7 @@ export function EquipoForm({
         antivirus_id: equipo?.antivirus?.id ? String(equipo.antivirus.id) : '',
         aplicaciones: (equipo?.aplicaciones ?? []).map((a: SoftwareInstalado) => String(a.id)) as string[],
         vpn: equipo?.vpn || '',
-        tipo_acceso_remoto: equipo?.tipo_acceso_remoto || '',
-        codigo_acceso_remoto: equipo?.codigo_acceso_remoto || '',
+        accesos_remotos: (equipo?.accesos_remotos ?? []) as AccesoRemoto[],
         ultimo_mantenimiento: equipo?.ultimo_mantenimiento || '',
         notas_condicion: equipo?.notas_condicion || '',
         evidencias: [],

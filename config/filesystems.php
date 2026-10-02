@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivos de los módulos, fuera del proyecto para que no crezca: una carpeta general
+ * (ARCHIVOS_PATH) con dos subcarpetas.
+ *   publico/  → evidencias, firmas, actas, compras: se sirven en /uploads (UploadController)
+ *   privado/  → adjuntos de tickets: solo por un controlador que valida permisos
+ * Sin ARCHIVOS_PATH (p. ej. en Docker) se usan las carpetas de storage, que ya son un volumen.
+ */
+$archivos = rtrim(str_replace('\\', '/', (string) env('ARCHIVOS_PATH', '')), '/');
+
 return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
@@ -26,9 +35,19 @@ return [
         // NUEVO DISCO PARA EVIDENCIAS
         'uploads' => [
             'driver' => 'local',
-            'root' => env('UPLOADS_PATH', storage_path('app/uploads')),
+            'root' => env('UPLOADS_PATH', $archivos !== '' ? "{$archivos}/publico" : storage_path('app/uploads')),
             'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/uploads',
             'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Archivos privados (adjuntos de tickets): misma carpeta general que uploads, pero en privado/,
+        // que NO se publica en /uploads. Solo se entregan por un controlador que valida permisos.
+        'uploads_privados' => [
+            'driver' => 'local',
+            'root' => env('UPLOADS_PRIVADOS_PATH', $archivos !== '' ? "{$archivos}/privado" : storage_path('app/private')),
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -51,7 +70,7 @@ return [
     'links' => [
         public_path('storage') => storage_path('app/public'),
         // SYMLINK PARA EL DISCO UPLOADS
-        public_path('uploads') => env('UPLOADS_PATH', storage_path('app/uploads')),
+        public_path('uploads') => env('UPLOADS_PATH', $archivos !== '' ? "{$archivos}/publico" : storage_path('app/uploads')),
     ],
 
 ];

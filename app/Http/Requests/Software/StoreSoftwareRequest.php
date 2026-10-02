@@ -54,7 +54,6 @@ class StoreSoftwareRequest extends FormRequest
                     ->where('arquitectura', $this->input('arquitectura'))
                     ->ignore($this->idIgnorado()),
             ],
-            'nombre_mostrar' => ['nullable', 'string', 'max:150'],
             'version' => ['string', 'max:50'],
             'fabricante' => ['nullable', 'string', 'max:100'],
             'arquitectura' => ['nullable', Rule::in(Software::ARQUITECTURAS)],

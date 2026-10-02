@@ -1,5 +1,6 @@
 // resources/js/pages/dashboard/components/show/UbicacionRed.tsx
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { textoAccesoRemoto } from '@/pages/inventario/equipos/types';
 import { Building2, Wifi, Globe } from 'lucide-react';
 import type { Equipo } from '../../types';
 
@@ -15,8 +16,10 @@ export function UbicacionRed({ equipo }: UbicacionRedProps) {
         { label: 'País', value: equipo.sede?.pais || '-' },
         { label: 'Dominio', value: equipo.dominio || '-' },
         { label: 'VPN', value: equipo.vpn || '-' },
-        { label: 'Acceso Remoto', value: equipo.tipo_acceso_remoto || '-' },
-        { label: 'Código Remoto', value: equipo.codigo_acceso_remoto || '-' },
+        {
+            label: 'Acceso remoto',
+            value: equipo.accesos_remotos?.length ? equipo.accesos_remotos.map(textoAccesoRemoto).join('\n') : '-',
+        },
     ];
 
     return (
@@ -34,7 +37,8 @@ export function UbicacionRed({ equipo }: UbicacionRedProps) {
                             <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                                 {item.label}
                             </span>
-                            <span className="text-sm font-medium text-foreground truncate">
+                            {/* Acceso remoto puede tener varias herramientas: una por línea */}
+                            <span className={`text-sm font-medium text-foreground ${item.label === 'Acceso remoto' ? 'whitespace-pre-line break-all font-mono text-xs' : 'truncate'}`}>
                                 {item.value}
                             </span>
                         </div>

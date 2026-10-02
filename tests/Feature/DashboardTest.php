@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EstadoTicket;
+use App\Models\Equipo;
 use App\Models\Licencia;
 use App\Models\Software;
 use App\Models\Solicitud;
@@ -8,6 +9,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use Database\Seeders\TicketsSeeder;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 test('guests are redirected to the login page', function () {
@@ -70,4 +72,29 @@ test('quien atiende ve la mesa de ayuda y quien gestiona licencias ve sus vencim
             ->where('panel.solicitudesTi.por_atender', 1)
             ->where('panel.licencias.por_vencer', 1)
             ->where('panel.licencias.proximas.0.software', 'Sophos'));
+});
+
+test('al elegir una tarjeta del inventario, TI ve la tabla de equipos de ese estado', function () {
+    Role::create(['name' => 'Jefe TI', 'guard_name' => 'web']);
+    $ti = User::factory()->create();
+    $ti->assignRole('Jefe TI');
+    Equipo::create(['etiqueta' => 'OSF-LAP-0002', 'estado' => 'ASIGNADO']);
+    Equipo::create(['etiqueta' => 'OSF-LAP-0001', 'estado' => 'ASIGNADO']);
+    Equipo::create(['etiqueta' => 'OSF-LAP-0003', 'estado' => 'DISPONIBLE']);
+
+    $this->actingAs($ti)->get(route('dashboard', ['estado' => 'ASIGNADO']))
+        ->assertInertia(fn ($page) => $page
+            ->where('detalleEstado.estado', 'ASIGNADO')
+            ->where('detalleEstado.equipos.total', 2)
+            ->where('detalleEstado.equipos.data.0.etiqueta', 'OSF-LAP-0001'));
+
+    $this->actingAs($ti)->get(route('dashboard', ['estado' => 'ROBADO']))
+        ->assertInertia(fn ($page) => $page->where('detalleEstado', null));
+});
+
+test('quien no ve el inventario global no recibe la tabla de equipos por estado', function () {
+    Equipo::create(['etiqueta' => 'OSF-LAP-0004', 'estado' => 'ASIGNADO']);
+
+    $this->actingAs(User::factory()->create())->get(route('dashboard', ['estado' => 'ASIGNADO']))
+        ->assertInertia(fn ($page) => $page->where('detalleEstado', null));
 });

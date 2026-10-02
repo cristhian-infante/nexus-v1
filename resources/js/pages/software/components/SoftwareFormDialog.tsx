@@ -30,7 +30,6 @@ interface Props {
 
 const valoresIniciales = (item: Software | null) => ({
     nombre: item?.nombre ?? '',
-    nombre_mostrar: item?.nombre_mostrar ?? '',
     version: item?.version ?? '',
     fabricante: item?.fabricante ?? '',
     arquitectura: item?.arquitectura ?? '',
@@ -124,14 +123,13 @@ export default function SoftwareFormDialog({ open, onOpenChange, item = null, on
                         </Campo>
                     </div>
 
-                    <Campo id="nombre_mostrar" label="Nombre a mostrar" error={errors.nombre_mostrar}>
-                        <Input
-                            id="nombre_mostrar"
-                            value={data.nombre_mostrar}
-                            onChange={(e) => setData('nombre_mostrar', e.target.value)}
-                            placeholder="Nombre completo que se verá en equipos y actas"
-                        />
-                    </Campo>
+                    {/* El nombre a mostrar no se escribe: es nombre + versión */}
+                    <div className="rounded-md border border-dashed bg-muted/30 px-3 py-2">
+                        <p className="text-xs text-muted-foreground">Se mostrará en equipos y actas como</p>
+                        <p className="truncate text-sm font-medium">
+                            {[data.nombre, data.version].map((v) => v.trim()).filter(Boolean).join(' ') || '—'}
+                        </p>
+                    </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Campo id="fabricante" label="Fabricante" error={errors.fabricante}>
@@ -148,7 +146,7 @@ export default function SoftwareFormDialog({ open, onOpenChange, item = null, on
                                 value={data.arquitectura || SIN_ARQUITECTURA}
                                 onValueChange={(v) => setData('arquitectura', v === SIN_ARQUITECTURA ? '' : v)}
                             >
-                                <SelectTrigger id="arquitectura">
+                                <SelectTrigger id="arquitectura" className="w-full">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -236,7 +234,7 @@ function FichaAplicacion({
                 value={(data[campo] as string) || SIN_VALOR}
                 onValueChange={(v) => setCampo(campo, v === SIN_VALOR ? '' : v)}
             >
-                <SelectTrigger id={campo}>
+                <SelectTrigger id={campo} className="w-full">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

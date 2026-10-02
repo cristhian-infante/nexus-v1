@@ -1,5 +1,4 @@
 // resources/js/pages/dashboard/components/EquiposList.tsx
-import { useState } from 'react';
 import { Package } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { EquipoCard } from './EquipoCard';
@@ -10,8 +9,6 @@ interface EquiposListProps {
 }
 
 export function EquiposList({ asignaciones }: EquiposListProps) {
-    const [expandedEquipo, setExpandedEquipo] = useState<number | null>(null);
-
     if (asignaciones.length === 0) {
         return (
             <Card className="border-dashed shadow-none">
@@ -31,16 +28,9 @@ export function EquiposList({ asignaciones }: EquiposListProps) {
     }
 
     return (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {asignaciones.map((asignacion) => (
-                <EquipoCard
-                    key={asignacion.id}
-                    asignacion={asignacion}
-                    isExpanded={expandedEquipo === asignacion.id}
-                    onToggle={() => setExpandedEquipo(
-                        expandedEquipo === asignacion.id ? null : asignacion.id
-                    )}
-                />
+                <EquipoCard key={asignacion.id} asignacion={asignacion} />
             ))}
         </div>
     );

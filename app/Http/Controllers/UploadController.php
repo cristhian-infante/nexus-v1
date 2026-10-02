@@ -9,7 +9,7 @@ class UploadController extends Controller
     public function show(string $path)
     {
         // La raiz se resuelve desde el disco 'uploads' (config/filesystems.php),
-        // configurable con UPLOADS_PATH segun el entorno.
+        // que es ARCHIVOS_PATH/publico (o UPLOADS_PATH). privado/ queda fuera de su alcance.
         $disk = Storage::disk('uploads');
 
         // Evita salir de la carpeta de uploads con rutas tipo ../

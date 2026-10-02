@@ -122,3 +122,18 @@ test('la migración pasa los antivirus a aplicaciones y traslada sus permisos', 
         ->and(Permission::where('name', 'like', 'inventario.antivirus.%')->exists())->toBeFalse()
         ->and($rol->fresh()->hasPermissionTo('inventario.aplicaciones.ver'))->toBeTrue();
 });
+
+test('el nombre a mostrar se calcula con nombre y versión, aunque se envíe otro', function () {
+    $this->actingAs($this->admin)->post(route('software.store', 'sistemas-operativos'), [
+        'nombre' => 'Microsoft Windows',
+        'version' => '11 Pro',
+        'nombre_mostrar' => 'Otro nombre escrito a mano',
+    ])->assertSessionHasNoErrors();
+
+    $windows = Software::sole();
+    expect($windows->nombre_mostrar)->toBe('Microsoft Windows 11 Pro');
+
+    $windows->update(['version' => '11 Enterprise']);
+    expect($windows->fresh()->nombre_mostrar)->toBe('Microsoft Windows 11 Enterprise')
+        ->and(aplicacion(['nombre' => 'SIGA'])->nombre_mostrar)->toBe('SIGA');
+});

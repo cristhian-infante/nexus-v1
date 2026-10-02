@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { StatsCards } from './components/StatsCards';
 import { DistribucionPorTipo } from './components/DistribucionPorTipo';
 import { EquiposList } from './components/EquiposList';
+import { EquiposPorEstado, abrirEstado } from './components/EquiposPorEstado';
 import { AccionesRapidas, LicenciasResumen, MesaDeAyuda, MisSolicitudes, MisTickets, Pendientes } from './components/PanelSoporte';
 import type { DashboardProps } from './types';
 import { Package, Sparkles, Briefcase, Mail } from 'lucide-react';
@@ -35,6 +36,7 @@ export default function Dashboard({
     usuario = null,
     permisos = { ver_inventario_global: false },
     panel,
+    detalleEstado = null,
 }: DashboardProps) {
     const [tipoFiltro, setTipoFiltro] = useState<string | null>(null);
 
@@ -154,57 +156,56 @@ export default function Dashboard({
                             </Badge>
                         </div>
 
-                        <StatsCards estadisticas={estadisticas} />
+                        <StatsCards
+                            estadisticas={estadisticas}
+                            seleccionado={detalleEstado?.estado ?? null}
+                            onSeleccionar={(estado) => abrirEstado(detalleEstado?.estado === estado ? null : estado)}
+                        />
+
+                        {detalleEstado && <EquiposPorEstado key={detalleEstado.estado} detalle={detalleEstado} />}
 
                         <DistribucionPorTipo estadisticas={estadisticas} />
                     </>
                 )}
 
                 {/* ========== LISTA DE EQUIPOS (visible para todos) ========== */}
-                <div className="space-y-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <h2 className="text-lg font-semibold tracking-tight">
-                            {tipoFiltro ? `Equipos: ${tipoFiltro}` : 'Mis equipos asignados'}
-                        </h2>
-                        <Badge variant="secondary" className="font-normal self-start sm:self-auto">
-                            {asignacionesFiltradas.length} {asignacionesFiltradas.length === 1 ? 'equipo' : 'equipos'}
-                        </Badge>
+                <section className="space-y-4">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                        <div>
+                            <h2 className="text-lg font-semibold tracking-tight">Mis equipos asignados</h2>
+                            <p className="text-sm text-muted-foreground">
+                                {asignaciones.length === 0
+                                    ? 'Aún no tienes equipos a tu cargo.'
+                                    : `${asignaciones.length} ${asignaciones.length === 1 ? 'equipo a tu cargo' : 'equipos a tu cargo'}`}
+                            </p>
+                        </div>
+
+                        {/* Filtro por tipo (solo si hay más de uno) */}
+                        {tiposEntries.length > 1 && (
+                            <div className="inline-flex flex-wrap items-center gap-1 self-start rounded-lg border bg-muted/40 p-1 md:self-auto">
+                                {[['Todos', asignaciones.length] as const, ...tiposEntries].map(([tipo, count]) => {
+                                    const valor = tipo === 'Todos' ? null : tipo;
+                                    const activo = tipoFiltro === valor;
+                                    return (
+                                        <button
+                                            key={tipo}
+                                            type="button"
+                                            onClick={() => setTipoFiltro(valor)}
+                                            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                                                activo ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                                            }`}
+                                        >
+                                            {tipo}
+                                            <span className="ml-1.5 tabular-nums text-muted-foreground">{count}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
 
-                    {/* Filtros pill (solo si hay más de un tipo) */}
-                    {tiposEntries.length > 1 && (
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                                Filtrar:
-                            </span>
-                            <button
-                                onClick={() => setTipoFiltro(null)}
-                                className={`rounded-full border px-3 py-1 text-xs font-medium transition-all ${
-                                    tipoFiltro === null
-                                        ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                                        : 'border-border bg-background hover:border-primary/50 hover:bg-muted'
-                                }`}
-                            >
-                                Todos ({asignaciones.length})
-                            </button>
-                            {tiposEntries.map(([tipo, count]) => (
-                                <button
-                                    key={tipo}
-                                    onClick={() => setTipoFiltro(tipo)}
-                                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-all ${
-                                        tipoFiltro === tipo
-                                            ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                                            : 'border-border bg-background hover:border-primary/50 hover:bg-muted'
-                                    }`}
-                                >
-                                    {tipo} ({count})
-                                </button>
-                            ))}
-                        </div>
-                    )}
-
                     <EquiposList asignaciones={asignacionesFiltradas} />
-                </div>
+                </section>
             </div>
         </>
     );

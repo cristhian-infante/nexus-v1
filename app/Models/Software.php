@@ -105,7 +105,18 @@ class Software extends Model
     // "Microsoft Windows 11 Pro": usa nombre_mostrar si existe, si no nombre + versión
     public function getNombreCompletoAttribute(): string
     {
-        return $this->nombre_mostrar ?: trim("{$this->nombre} {$this->version}");
+        return $this->nombre_mostrar ?: self::nombreParaMostrar($this->nombre, $this->version);
+    }
+
+    /** El nombre a mostrar no se escribe: es siempre nombre + versión ("Microsoft Windows 11 Pro"). */
+    public static function nombreParaMostrar(?string $nombre, ?string $version): string
+    {
+        return (string) str(trim("{$nombre} {$version}"))->squish();
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(fn (Software $software) => $software->nombre_mostrar = self::nombreParaMostrar($software->nombre, $software->version));
     }
 
     public function licencias()

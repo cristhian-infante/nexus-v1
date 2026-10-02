@@ -53,3 +53,14 @@ test('convierte cada hoja del xlsx en un CSV que el seeder lee con los mismos va
 test('el comando avisa si no encuentra el xlsx', function () {
     $this->artisan('datos:xlsx-a-csv', ['--archivo' => 'testing-datafinal/no-existe.xlsx'])->assertFailed();
 });
+
+test('el tipo de software de la hoja se reconoce aunque venga con tildes o mayúsculas', function () {
+    $tipo = fn ($valor) => (fn () => $this->tipoSoftware($valor, 1))->call(new DataFinalSeeder);
+
+    expect($tipo('aplicación'))->toBe('aplicacion')
+        ->and($tipo(' Aplicacion '))->toBe('aplicacion')
+        ->and($tipo('Sistema Operativo'))->toBe('sistema_operativo')
+        ->and($tipo('ANTIVIRUS'))->toBe('antivirus');
+
+    $tipo('impresora');
+})->throws(RuntimeException::class, 'el tipo "impresora" no existe');
