@@ -20,8 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class TicketAdjunto extends Model
 {
-    /** Disco donde se guardan: privado, fuera de public/. */
-    public const DISCO = 'local';
+    /** Privado y fuera del proyecto (UPLOADS_PRIVADOS_PATH): no se publica en /uploads */
+    public const DISCO = 'uploads_privados';
 
     public const EXTENSIONES = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt'];
 
