@@ -17,9 +17,8 @@ trait ReglasSoftwareEquipo
         return [
             // Siempre se envía el estado completo: lo que no llegue se desinstala del equipo
             'sistema_operativo_id' => ['required', 'integer', $this->existeSoftware(TipoSoftware::SistemaOperativo)],
-            'antivirus_id' => ['nullable', 'integer', $this->existeSoftware(TipoSoftware::Aplicacion)->where('es_antivirus', true)],
             'aplicaciones' => ['nullable', 'array'],
-            'aplicaciones.*' => ['integer', 'distinct', $this->existeSoftware(TipoSoftware::Aplicacion)->where('es_antivirus', false)],
+            'aplicaciones.*' => ['integer', 'distinct', $this->existeSoftware(TipoSoftware::Aplicacion)],
         ];
     }
 
@@ -28,8 +27,7 @@ trait ReglasSoftwareEquipo
         return [
             'sistema_operativo_id.required' => 'Selecciona el sistema operativo del equipo.',
             'sistema_operativo_id.exists' => 'El sistema operativo seleccionado no existe o no es un sistema operativo.',
-            'antivirus_id.exists' => 'El antivirus seleccionado no existe o no está marcado como antivirus.',
-            'aplicaciones.*.exists' => 'Una de las aplicaciones seleccionadas no existe o es un antivirus (va en su propio campo).',
+            'aplicaciones.*.exists' => 'Una de las aplicaciones seleccionadas no existe o no es una aplicación.',
             'aplicaciones.*.distinct' => 'Hay aplicaciones repetidas.',
         ];
     }

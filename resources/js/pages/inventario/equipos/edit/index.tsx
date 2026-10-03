@@ -12,7 +12,6 @@ interface EditEquipoProps {
     proveedores: any[];
     empresas: any[];
     sedes: any[];
-    antivirus: OpcionSoftware[];
     sistemasOperativos: OpcionSoftware[];
     aplicaciones: OpcionSoftware[];
 }
@@ -25,7 +24,6 @@ export default function EditEquipo({
     proveedores,
     empresas,
     sedes,
-    antivirus,
     sistemasOperativos,
     aplicaciones
 }: EditEquipoProps) {
@@ -38,7 +36,6 @@ export default function EditEquipo({
             proveedores={proveedores}
             empresas={empresas}
             sedes={sedes}
-            antivirus={antivirus}
             sistemasOperativos={sistemasOperativos}
             aplicaciones={aplicaciones}
             isEdit={true}

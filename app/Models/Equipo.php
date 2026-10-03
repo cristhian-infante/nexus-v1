@@ -43,6 +43,9 @@ class Equipo extends Model
         'INACTIVO',
     ];
 
+    /** Estados desde los que se puede asignar: el reservado se aparta justamente para entregarlo */
+    public const ESTADOS_ASIGNABLES = ['DISPONIBLE', 'RESERVADO'];
+
     /** Herramientas de soporte remoto: valor guardado => nombre visible */
     public const HERRAMIENTAS_REMOTAS = [
         'Anydesk' => 'AnyDesk',
@@ -105,9 +108,10 @@ class Equipo extends Model
         return $this->softwareDeTipo(TipoSoftware::Aplicacion)->first(fn (Software $s) => $s->es_antivirus);
     }
 
+    /** Todas las aplicaciones, incluido el antivirus (que se elige entre ellas). */
     public function getAplicacionesAttribute(): Collection
     {
-        return $this->softwareDeTipo(TipoSoftware::Aplicacion)->reject(fn (Software $s) => $s->is($this->antivirus))->values();
+        return $this->softwareDeTipo(TipoSoftware::Aplicacion);
     }
 
     // RELACIONES EXISTENTES

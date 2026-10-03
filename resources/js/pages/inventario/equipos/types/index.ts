@@ -159,6 +159,7 @@ export interface OpcionSoftware {
     nombre_mostrar: string | null;
     version: string;
     nombre_completo: string;
+    es_antivirus?: boolean;
 }
 
 export interface Empresa {

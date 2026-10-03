@@ -19,7 +19,6 @@ interface EquipoFormProps {
     proveedores: any[];
     empresas: any[];
     sedes: any[];
-    antivirus: OpcionSoftware[];
     sistemasOperativos: OpcionSoftware[];
     aplicaciones: OpcionSoftware[];
     isEditing?: boolean;
@@ -36,7 +35,6 @@ export function EquipoForm({
     proveedores,
     empresas,
     sedes,
-    antivirus,
     sistemasOperativos,
     aplicaciones,
     isEditing,
@@ -67,7 +65,6 @@ export function EquipoForm({
         os_licenciado: equipo?.os_licenciado || false,
         // Software instalado (equipo_software): el backend los envía como sistema_operativo / antivirus / aplicaciones
         sistema_operativo_id: equipo?.sistema_operativo?.id ? String(equipo.sistema_operativo.id) : '',
-        antivirus_id: equipo?.antivirus?.id ? String(equipo.antivirus.id) : '',
         aplicaciones: (equipo?.aplicaciones ?? []).map((a: SoftwareInstalado) => String(a.id)) as string[],
         vpn: equipo?.vpn || '',
         accesos_remotos: (equipo?.accesos_remotos ?? []) as AccesoRemoto[],
@@ -252,7 +249,6 @@ export function EquipoForm({
                                 setFormData={setData}
                                 errors={errors}
                                 sistemasOperativos={sistemasOperativos}
-                                antivirus={antivirus}
                                 aplicaciones={aplicaciones}
                                 isEditMode={isEditMode}
                             />

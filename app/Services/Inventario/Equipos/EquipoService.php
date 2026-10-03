@@ -37,19 +37,18 @@ class EquipoService
             'empresas' => Empresa::select('id', 'razon_social')->where('estado', true)->orderBy('razon_social')->get(),
             'sedes' => Sede::select('id', 'nombre')->where('estado', true)->orderBy('nombre')->get(),
             'sistemasOperativos' => $this->opcionesSoftware(TipoSoftware::SistemaOperativo),
-            'antivirus' => $this->opcionesSoftware(TipoSoftware::Aplicacion, esAntivirus: true),
-            'aplicaciones' => $this->opcionesSoftware(TipoSoftware::Aplicacion, esAntivirus: false),
+            'aplicaciones' => $this->opcionesSoftware(TipoSoftware::Aplicacion),
         ];
     }
 
     /**
      * Opciones activas del catálogo de software para los selects del formulario.
      */
-    protected function opcionesSoftware(TipoSoftware $tipo, ?bool $esAntivirus = null)
+    protected function opcionesSoftware(TipoSoftware $tipo)
     {
-        return Software::select('id', 'nombre', 'nombre_mostrar', 'version')
+        // es_antivirus: el antivirus es una aplicación más; la marca solo sirve para señalarlo
+        return Software::select('id', 'nombre', 'nombre_mostrar', 'version', 'es_antivirus')
             ->where('tipo', $tipo)
-            ->when($esAntivirus !== null, fn ($q) => $q->where('es_antivirus', $esAntivirus))
             ->where('estado', true)
             ->orderBy('nombre')
             ->orderBy('version')
@@ -80,7 +79,7 @@ class EquipoService
      */
     protected function sincronizarSoftware(Equipo $equipo, Request $request): void
     {
-        $ids = collect([$request->input('sistema_operativo_id'), $request->input('antivirus_id')])
+        $ids = collect([$request->input('sistema_operativo_id')])
             ->merge($request->input('aplicaciones', []))
             ->filter()
             ->map(fn ($id) => (int) $id)

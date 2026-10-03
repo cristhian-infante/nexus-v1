@@ -11,7 +11,6 @@ interface CreateEquipoProps {
     proveedores: any[];
     empresas: any[];
     sedes: any[];
-    antivirus: OpcionSoftware[];
     sistemasOperativos: OpcionSoftware[];
     aplicaciones: OpcionSoftware[];
 }
@@ -23,7 +22,6 @@ export default function CreateEquipo({
     proveedores,
     empresas,
     sedes,
-    antivirus,
     sistemasOperativos,
     aplicaciones
 }: CreateEquipoProps) {
@@ -35,7 +33,6 @@ export default function CreateEquipo({
             proveedores={proveedores}
             empresas={empresas}
             sedes={sedes}
-            antivirus={antivirus}
             sistemasOperativos={sistemasOperativos}
             aplicaciones={aplicaciones}
             isEdit={false}

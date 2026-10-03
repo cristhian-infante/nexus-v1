@@ -81,7 +81,7 @@ test('ya no existe la pantalla de antivirus y aplicaciones envía las listas de 
         ->assertInertia(fn ($page) => $page->where('opcionesAplicacion', null));
 });
 
-test('el antivirus del equipo es la aplicación marcada y no se repite entre sus aplicaciones', function () {
+test('el antivirus se elige entre las aplicaciones del equipo y se reconoce por su marca', function () {
     $sophos = aplicacion(['nombre' => 'Sophos', 'es_antivirus' => true]);
     $office = aplicacion(['nombre' => 'Office']);
     $equipo = Equipo::create(['etiqueta' => 'OSF-LAP-0200']);
@@ -89,11 +89,13 @@ test('el antivirus del equipo es la aplicación marcada y no se repite entre sus
 
     $equipo->load('software');
     expect($equipo->antivirus?->id)->toBe($sophos->id)
-        ->and($equipo->aplicaciones->pluck('id')->all())->toBe([$office->id]);
+        ->and($equipo->aplicaciones->pluck('id')->sort()->values()->all())->toBe([$sophos->id, $office->id]);
 
+    // El formulario ya no tiene un campo aparte: el antivirus sale entre las aplicaciones, marcado
     $formulario = app(EquipoService::class)->getFormData();
-    expect($formulario['antivirus']->pluck('id')->all())->toBe([$sophos->id])
-        ->and($formulario['aplicaciones']->pluck('id')->all())->toBe([$office->id]);
+    expect($formulario)->not->toHaveKey('antivirus')
+        ->and($formulario['aplicaciones']->firstWhere('id', $sophos->id)->es_antivirus)->toBeTrue()
+        ->and($formulario['aplicaciones']->pluck('id')->sort()->values()->all())->toBe([$sophos->id, $office->id]);
 });
 
 test('la migración pasa los antivirus a aplicaciones y traslada sus permisos', function () {
