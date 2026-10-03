@@ -25,6 +25,7 @@ import { EvidenciasSection } from "../form/EvidenciasSection";
 import { NotaModal } from "../form/NotaModal";
 import inventario from "@/routes/inventario";
 import { router } from "@inertiajs/react"; 
+import { AVERIA_VACIA, DatosAveria, MOTIVOS_DEVOLUCION, agregarAveria, faltaEnAveria, type DatosAveriaValor } from "../form/DatosAveria";
 
 interface DevolverEquipoDialogProps {
     equipo: Equipo;
@@ -33,14 +34,6 @@ interface DevolverEquipoDialogProps {
     onSuccess: () => void;
     asignacionId: number;
 }
-
-const MOTIVOS_DEVOLUCION = [
-    { value: "AVERIA", label: "Avería" },
-    { value: "CESE", label: "Finalización de contrato" },
-    { value: "ACTUALIZACION", label: "Actualización / Reemplazo" },
-    { value: "PRESTAMO", label: "Fin de préstamo" },
-    { value: "OTRO", label: "Otro" },
-];
 
 export default function DevolverEquipoDialog({
     equipo,
@@ -51,6 +44,7 @@ export default function DevolverEquipoDialog({
 }: DevolverEquipoDialogProps) {
     const [loading, setLoading] = useState(false);
     const [motivo, setMotivo] = useState<string>("");
+    const [averia, setAveria] = useState<DatosAveriaValor>(AVERIA_VACIA);
     const [observaciones, setObservaciones] = useState("");
     const [evidencias, setEvidencias] = useState<EvidenciaArchivo[]>([]);
 
@@ -65,6 +59,7 @@ export default function DevolverEquipoDialog({
         evidencias.forEach((e) => URL.revokeObjectURL(e.preview));
         setEvidencias([]);
         setMotivo("");
+        setAveria(AVERIA_VACIA);
         setObservaciones("");
         isSubmittingRef.current = false;
     };
@@ -86,8 +81,16 @@ export default function DevolverEquipoDialog({
             return;
         }
 
+        const faltaAveria = faltaEnAveria(motivo, averia);
+        if (faltaAveria) {
+            toast.error(faltaAveria);
+            isSubmittingRef.current = false;
+            return;
+        }
+
         const formData = new FormData();
         formData.append("motivo_devolucion", motivo);
+        agregarAveria(formData, motivo, averia);
         formData.append("notas", observaciones);
         formData.append("fecha_devolucion", format(new Date(), "yyyy-MM-dd HH:mm:ss"));
 
@@ -113,10 +116,6 @@ export default function DevolverEquipoDialog({
                 resetForm();
                 onSuccess();
                 onClose();
-            },
-            onError: (errors) => {
-                const msg = Object.values(errors).flat().join("\n");
-                toast.error(msg || "Error al devolver el equipo");
             },
         }
     );
@@ -233,6 +232,8 @@ export default function DevolverEquipoDialog({
                                             </SelectContent>
                                         </Select>
                                     </div>
+
+                                    {motivo === "AVERIA" && <DatosAveria valor={averia} onChange={setAveria} disabled={loading} />}
 
                                     <div className="flex flex-col gap-2">
                                         <label className="text-sm font-medium text-muted-foreground">

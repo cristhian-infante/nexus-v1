@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Acta extends Model
 {
@@ -30,6 +30,9 @@ class Acta extends Model
         'motivo_devolucion',
         'estado_fisico_equipo',
         'accesorios_devueltos',
+        'causa_averia',
+        'costo_reparacion',
+        'moneda_reparacion',
         'aprobado_por',
         'fecha_aprobacion',
         'hash_documento',
@@ -44,17 +47,27 @@ class Acta extends Model
         'snapshot_datos' => 'array',
         'checklist_configuracion' => 'array',
         'accesorios_devueltos' => 'array',
+        'costo_reparacion' => 'decimal:2',
         'fecha_rechazo' => 'datetime',
         'fecha_aprobacion' => 'datetime',
         'version' => 'integer',
     ];
 
     // === Constantes para evitar errores de tipeo ===
+    /** Causa de una devolución por avería */
+    public const CAUSAS_AVERIA = [
+        'FALLA_EQUIPO' => 'Falla del equipo',
+        'ERROR_USUARIO' => 'Error del usuario',
+    ];
+
     public const TIPO_ENTREGA = 'ENTREGA';
+
     public const TIPO_DEVOLUCION = 'DEVOLUCION';
 
     public const ESTADO_PENDIENTE = 'PENDIENTE';
+
     public const ESTADO_APROBADO = 'APROBADO';
+
     public const ESTADO_RECHAZADO = 'RECHAZADO';
 
     // ==========================================

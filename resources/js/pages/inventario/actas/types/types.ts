@@ -33,6 +33,9 @@ export interface Acta {
     motivo_devolucion: string | null;
     estado_fisico_equipo: EstadoFisicoEquipo | null;
     accesorios_devueltos: string[] | null;
+    causa_averia: 'FALLA_EQUIPO' | 'ERROR_USUARIO' | null;
+    costo_reparacion: string | null;
+    moneda_reparacion: 'PEN' | 'USD' | null;
 
     // Aprobación
     aprobado_por: number | null;

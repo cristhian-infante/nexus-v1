@@ -28,6 +28,7 @@ import {
     Mail,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { AVERIA_VACIA, DatosAveria, MOTIVOS_DEVOLUCION, agregarAveria, faltaEnAveria, type DatosAveriaValor } from './components/form/DatosAveria';
 
 // ============================================================
 //  CONSTANTES
@@ -57,15 +58,6 @@ const CATEGORIA_LABELS: Record<string, string> = {
     OTRO: 'Otro',
 };
 
-const MOTIVOS_DEVOLUCION = [
-    'Cese de funciones',
-    'Cambio de equipo',
-    'Fin de contrato',
-    'Equipo en mantenimiento',
-    'Devolución de equipo',
-    'Otro',
-];
-
 // ============================================================
 //  TIPOS
 // ============================================================
@@ -91,6 +83,7 @@ export default function DevolverAsignacion({ asignacion }: Props) {
         new Date().toISOString().slice(0, 16) // yyyy-MM-ddTHH:mm
     );
     const [estadoFisico, setEstadoFisico] = useState('');
+    const [averia, setAveria] = useState<DatosAveriaValor>(AVERIA_VACIA);
     const [evidencias, setEvidencias] = useState<EvidenciaArchivo[]>([]);
     const [loading, setLoading] = useState(false);
     const [dragActive, setDragActive] = useState(false);
@@ -186,10 +179,17 @@ export default function DevolverAsignacion({ asignacion }: Props) {
             return;
         }
 
+        const faltaAveria = faltaEnAveria(motivo, averia);
+        if (faltaAveria) {
+            toast.error(faltaAveria);
+            return;
+        }
+
         setLoading(true);
 
         const formData = new FormData();
         formData.append('motivo_devolucion', motivo);
+        agregarAveria(formData, motivo, averia);
         formData.append('notas', notas || '');
         formData.append(
             'fecha_devolucion',
@@ -214,14 +214,6 @@ export default function DevolverAsignacion({ asignacion }: Props) {
                 forceFormData: true,
                 onSuccess: () => {
                     //toast.success('Equipo devuelto correctamente');
-                },
-                onError: (errs) => {
-                    const primerError = Object.values(errs)[0];
-                    toast.error(
-                        typeof primerError === 'string'
-                            ? primerError
-                            : 'Error al registrar la devolución'
-                    );
                 },
                 onFinish: () => setLoading(false),
             }
@@ -350,13 +342,19 @@ export default function DevolverAsignacion({ asignacion }: Props) {
                                         </SelectTrigger>
                                         <SelectContent>
                                             {MOTIVOS_DEVOLUCION.map((m) => (
-                                                <SelectItem key={m} value={m}>
-                                                    {m}
+                                                <SelectItem key={m.value} value={m.value}>
+                                                    {m.label}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
+
+                                {motivo === 'AVERIA' && (
+                                    <div className="md:col-span-3">
+                                        <DatosAveria valor={averia} onChange={setAveria} disabled={loading} />
+                                    </div>
+                                )}
 
                                 <div className="space-y-1.5">
                                     <Label className="text-sm font-medium">
@@ -469,25 +467,18 @@ export default function DevolverAsignacion({ asignacion }: Props) {
                                                 </button>
                                             </div>
                                             <div className="p-2 space-y-1.5 bg-background">
-                                                <select
-                                                    value={ev.categoria}
-                                                    onChange={(e) =>
-                                                        cambiarCategoria(
-                                                            ev.id,
-                                                            e.target.value
-                                                        )
-                                                    }
-                                                    className="w-full text-xs rounded border bg-background px-2 py-1 focus:outline-none focus:ring-1 focus:ring-ring"
-                                                >
-                                                    {CATEGORIAS.map((cat) => (
-                                                        <option
-                                                            key={cat}
-                                                            value={cat}
-                                                        >
-                                                            {CATEGORIA_LABELS[cat]}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                                <Select value={ev.categoria} onValueChange={(v) => cambiarCategoria(ev.id, v)}>
+                                                    <SelectTrigger size="sm" className="h-8 w-full text-xs" aria-label="Categoría de la foto">
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {CATEGORIAS.map((cat) => (
+                                                            <SelectItem key={cat} value={cat} className="text-xs">
+                                                                {CATEGORIA_LABELS[cat]}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
                                                 <input
                                                     type="text"
                                                     value={ev.nota}

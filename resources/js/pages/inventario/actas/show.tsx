@@ -15,6 +15,7 @@
     import { ActaEvidencias } from './components/ActaEvidencias';
     import { ActaFirmas } from './components/ActaFirmas';
     import { ActaChecklist } from './components/ActaChecklist';
+    import { ActaDevolucion } from './components/ActaDevolucion';
     import { ActaInfoCard } from './components/ActaInfoCard';
     import { ActaFactsStrip } from './components/ActaFactsStrip';
     import { ActaTimeline } from './components/ActaTimeline';
@@ -144,6 +145,8 @@
                         {/* Columna principal */}
                         <div className="space-y-4 min-w-0">
                             <ActaInfoCard acta={acta} />
+
+                            {acta.tipo_documento === 'DEVOLUCION' && <ActaDevolucion acta={acta} />}
 
                             {acta.tipo_documento === 'ENTREGA' && (
                                 <ActaChecklist checklist={acta.checklist_configuracion} />

@@ -4,7 +4,6 @@ namespace App\Services\Actas;
 
 use App\Models\Acta;
 use App\Models\Asignacion;
-use App\Models\Evidencia;
 use App\Models\Firma;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -19,11 +18,8 @@ class ActaService
 
     /**
      * Crea un acta de ENTREGA al asignar un equipo.
-     * 
-     * @param Asignacion $asignacion
-     * @param array $checklist  Checklist de configuración
-     * @param string|null $observacionesAdmin
-     * @return Acta
+     *
+     * @param  array  $checklist  Checklist de configuración
      */
     public function crearActaEntrega(
         Asignacion $asignacion,
@@ -58,21 +54,21 @@ class ActaService
 
             // Crear el acta
             $acta = Acta::create([
-                'asignacion_id'            => $asignacion->id,
-                'tipo_documento'           => Acta::TIPO_ENTREGA,
-                'codigo_documento'         => $codigo,
-                'version'                  => 1,
-                'estado_aprobacion'        => Acta::ESTADO_PENDIENTE,
-                'snapshot_datos'           => $snapshot,
-                'checklist_configuracion'  => $checklistFinal,
-                'observaciones_admin'      => $observacionesAdmin,
-                'creado_por'               => auth()->id(),
+                'asignacion_id' => $asignacion->id,
+                'tipo_documento' => Acta::TIPO_ENTREGA,
+                'codigo_documento' => $codigo,
+                'version' => 1,
+                'estado_aprobacion' => Acta::ESTADO_PENDIENTE,
+                'snapshot_datos' => $snapshot,
+                'checklist_configuracion' => $checklistFinal,
+                'observaciones_admin' => $observacionesAdmin,
+                'creado_por' => auth()->id(),
             ]);
 
             Log::info('Acta de entrega creada', [
-                'acta_id'  => $acta->id,
-                'codigo'   => $acta->codigo_documento,
-                'asig_id'  => $asignacion->id,
+                'acta_id' => $acta->id,
+                'codigo' => $acta->codigo_documento,
+                'asig_id' => $asignacion->id,
             ]);
 
             return $acta;
@@ -81,11 +77,8 @@ class ActaService
 
     /**
      * Crea un acta de DEVOLUCIÓN al devolver un equipo.
-     * 
-     * @param Asignacion $asignacion
-     * @param array $datos  ['motivo_devolucion' => ..., 'estado_fisico' => ..., 'accesorios' => [...]]
-     * @param string|null $observacionesAdmin
-     * @return Acta
+     *
+     * @param  array  $datos  ['motivo_devolucion' => ..., 'estado_fisico' => ..., 'accesorios' => [...]]
      */
     public function crearActaDevolucion(
         Asignacion $asignacion,
@@ -108,22 +101,25 @@ class ActaService
             $snapshot = $this->snapshotService->construir($asignacion);
 
             $acta = Acta::create([
-                'asignacion_id'          => $asignacion->id,
-                'tipo_documento'         => Acta::TIPO_DEVOLUCION,
-                'codigo_documento'       => $codigo,
-                'version'                => 1,
-                'estado_aprobacion'      => Acta::ESTADO_PENDIENTE,
-                'snapshot_datos'         => $snapshot,
-                'motivo_devolucion'      => $datos['motivo_devolucion'] ?? null,
-                'estado_fisico_equipo'   => $datos['estado_fisico'] ?? null,
-                'accesorios_devueltos'   => $datos['accesorios'] ?? [],
-                'observaciones_admin'    => $observacionesAdmin,
-                'creado_por'             => auth()->id(),
+                'asignacion_id' => $asignacion->id,
+                'tipo_documento' => Acta::TIPO_DEVOLUCION,
+                'codigo_documento' => $codigo,
+                'version' => 1,
+                'estado_aprobacion' => Acta::ESTADO_PENDIENTE,
+                'snapshot_datos' => $snapshot,
+                'motivo_devolucion' => $datos['motivo_devolucion'] ?? null,
+                'estado_fisico_equipo' => $datos['estado_fisico'] ?? null,
+                'accesorios_devueltos' => $datos['accesorios'] ?? [],
+                'causa_averia' => $datos['causa_averia'] ?? null,
+                'costo_reparacion' => $datos['costo_reparacion'] ?? null,
+                'moneda_reparacion' => $datos['moneda_reparacion'] ?? null,
+                'observaciones_admin' => $observacionesAdmin,
+                'creado_por' => auth()->id(),
             ]);
 
             Log::info('Acta de devolución creada', [
                 'acta_id' => $acta->id,
-                'codigo'  => $acta->codigo_documento,
+                'codigo' => $acta->codigo_documento,
                 'asig_id' => $asignacion->id,
             ]);
 
@@ -133,12 +129,9 @@ class ActaService
 
     /**
      * Aprueba un acta. Genera el hash y la firma del usuario.
-     * 
-     * @param Acta $acta
-     * @param int $firmantePersonaId  ID de la persona que firma
-     * @param string $rutaFirma       Ruta de la imagen de la firma
-     * @param string|null $observacionesUsuario
-     * @return Acta
+     *
+     * @param  int  $firmantePersonaId  ID de la persona que firma
+     * @param  string  $rutaFirma  Ruta de la imagen de la firma
      */
     public function aprobar(
         Acta $acta,
@@ -147,7 +140,7 @@ class ActaService
         ?string $observacionesUsuario = null
     ): Acta {
         return DB::transaction(function () use ($acta, $firmantePersonaId, $rutaFirma, $observacionesUsuario) {
-            if (!$acta->estaPendiente()) {
+            if (! $acta->estaPendiente()) {
                 throw new \Exception('Solo se pueden aprobar actas en estado PENDIENTE.');
             }
 
@@ -155,25 +148,25 @@ class ActaService
 
             // 1. Actualizar el acta
             $acta->update([
-                'estado_aprobacion'      => Acta::ESTADO_APROBADO,
-                'observaciones_usuario'  => $observacionesUsuario,
-                'aprobado_por'           => $userId,
-                'fecha_aprobacion'       => now(),
-                'actualizado_por'        => $userId,
+                'estado_aprobacion' => Acta::ESTADO_APROBADO,
+                'observaciones_usuario' => $observacionesUsuario,
+                'aprobado_por' => $userId,
+                'fecha_aprobacion' => now(),
+                'actualizado_por' => $userId,
             ]);
 
             // 2. Crear la firma
             $tipoFirma = $acta->esEntrega() ? Firma::TIPO_ENTREGA : Firma::TIPO_DEVOLUCION;
 
             Firma::create([
-                'acta_id'              => $acta->id,
-                'firmante_persona_id'  => $firmantePersonaId,
-                'tipo_firma'           => $tipoFirma,
-                'ruta_imagen_firma'    => $rutaFirma,
-                'ip_origen'            => request()->ip(),
-                'user_agent'           => request()->userAgent(),
-                'firmado_en'           => now(),
-                'creado_por'           => $userId,
+                'acta_id' => $acta->id,
+                'firmante_persona_id' => $firmantePersonaId,
+                'tipo_firma' => $tipoFirma,
+                'ruta_imagen_firma' => $rutaFirma,
+                'ip_origen' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'firmado_en' => now(),
+                'creado_por' => $userId,
             ]);
 
             // 3. Refrescar para que las firmas estén cargadas
@@ -188,10 +181,10 @@ class ActaService
             ]);
 
             Log::info('Acta aprobada', [
-                'acta_id'  => $acta->id,
-                'codigo'   => $acta->codigo_documento,
-                'hash'     => $hash,
-                'user_id'  => $userId,
+                'acta_id' => $acta->id,
+                'codigo' => $acta->codigo_documento,
+                'hash' => $hash,
+                'user_id' => $userId,
             ]);
 
             return $acta->fresh();
@@ -200,15 +193,11 @@ class ActaService
 
     /**
      * Rechaza un acta. El equipo NO se libera, solo se marca el acta.
-     * 
-     * @param Acta $acta
-     * @param string $motivo
-     * @return Acta
      */
     public function rechazar(Acta $acta, string $motivo): Acta
     {
         return DB::transaction(function () use ($acta, $motivo) {
-            if (!$acta->estaPendiente()) {
+            if (! $acta->estaPendiente()) {
                 throw new \Exception('Solo se pueden rechazar actas en estado PENDIENTE.');
             }
 
@@ -216,16 +205,16 @@ class ActaService
 
             $acta->update([
                 'estado_aprobacion' => Acta::ESTADO_RECHAZADO,
-                'motivo_rechazo'    => $motivo,
-                'rechazado_por'     => $userId,
-                'fecha_rechazo'     => now(),
-                'actualizado_por'   => $userId,
+                'motivo_rechazo' => $motivo,
+                'rechazado_por' => $userId,
+                'fecha_rechazo' => now(),
+                'actualizado_por' => $userId,
             ]);
 
             Log::warning('Acta rechazada', [
                 'acta_id' => $acta->id,
-                'codigo'  => $acta->codigo_documento,
-                'motivo'  => $motivo,
+                'codigo' => $acta->codigo_documento,
+                'motivo' => $motivo,
                 'user_id' => $userId,
             ]);
 
@@ -235,14 +224,13 @@ class ActaService
 
     /**
      * Regenera un acta rechazada como una nueva versión.
-     * 
-     * @param Acta $actaRechazada
-     * @param array $cambios  Datos a corregir
-     * @return Acta  La nueva acta
+     *
+     * @param  array  $cambios  Datos a corregir
+     * @return Acta La nueva acta
      */
     public function regenerar(Acta $actaRechazada, array $cambios = []): Acta
     {
-        if (!$actaRechazada->estaRechazada()) {
+        if (! $actaRechazada->estaRechazada()) {
             throw new \Exception('Solo se pueden regenerar actas rechazadas.');
         }
 
@@ -261,8 +249,8 @@ class ActaService
                     $asignacion,
                     [
                         'motivo_devolucion' => $cambios['motivo_devolucion'] ?? $actaRechazada->motivo_devolucion,
-                        'estado_fisico'     => $cambios['estado_fisico'] ?? $actaRechazada->estado_fisico_equipo,
-                        'accesorios'        => $cambios['accesorios'] ?? $actaRechazada->accesorios_devueltos,
+                        'estado_fisico' => $cambios['estado_fisico'] ?? $actaRechazada->estado_fisico_equipo,
+                        'accesorios' => $cambios['accesorios'] ?? $actaRechazada->accesorios_devueltos,
                     ],
                     $cambios['observaciones_admin'] ?? $actaRechazada->observaciones_admin
                 );
@@ -271,13 +259,13 @@ class ActaService
             // Vincular con la anterior y bumpear versión
             $nuevaActa->update([
                 'acta_anterior_id' => $actaRechazada->id,
-                'version'          => $actaRechazada->version + 1,
+                'version' => $actaRechazada->version + 1,
             ]);
 
             Log::info('Acta regenerada', [
                 'acta_anterior' => $actaRechazada->id,
-                'acta_nueva'    => $nuevaActa->id,
-                'version'       => $nuevaActa->version,
+                'acta_nueva' => $nuevaActa->id,
+                'version' => $nuevaActa->version,
             ]);
 
             return $nuevaActa->fresh();

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::form
- * @see app/Http/Controllers/Inventario/AsignacionController.php:119
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
 export const form = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ form.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::form
- * @see app/Http/Controllers/Inventario/AsignacionController.php:119
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
 form.url = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ form.url = (args: { asignacion: number | { id: number } } | [asignacion: number 
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::form
- * @see app/Http/Controllers/Inventario/AsignacionController.php:119
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
 form.get = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -58,7 +58,7 @@ form.get = (args: { asignacion: number | { id: number } } | [asignacion: number 
 })
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::form
- * @see app/Http/Controllers/Inventario/AsignacionController.php:119
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
 form.head = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -68,7 +68,7 @@ form.head = (args: { asignacion: number | { id: number } } | [asignacion: number
 
     /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::form
- * @see app/Http/Controllers/Inventario/AsignacionController.php:119
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
     const formForm = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -78,7 +78,7 @@ form.head = (args: { asignacion: number | { id: number } } | [asignacion: number
 
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::form
- * @see app/Http/Controllers/Inventario/AsignacionController.php:119
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
         formForm.get = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -87,7 +87,7 @@ form.head = (args: { asignacion: number | { id: number } } | [asignacion: number
         })
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::form
- * @see app/Http/Controllers/Inventario/AsignacionController.php:119
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
         formForm.head = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -103,7 +103,7 @@ form.head = (args: { asignacion: number | { id: number } } | [asignacion: number
     form.form = formForm
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::store
- * @see app/Http/Controllers/Inventario/AsignacionController.php:138
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:140
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
 export const store = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -118,7 +118,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::store
- * @see app/Http/Controllers/Inventario/AsignacionController.php:138
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:140
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
 store.url = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -151,7 +151,7 @@ store.url = (args: { asignacion: number | { id: number } } | [asignacion: number
 
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::store
- * @see app/Http/Controllers/Inventario/AsignacionController.php:138
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:140
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
 store.post = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -161,7 +161,7 @@ store.post = (args: { asignacion: number | { id: number } } | [asignacion: numbe
 
     /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::store
- * @see app/Http/Controllers/Inventario/AsignacionController.php:138
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:140
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
     const storeForm = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -171,7 +171,7 @@ store.post = (args: { asignacion: number | { id: number } } | [asignacion: numbe
 
             /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::store
- * @see app/Http/Controllers/Inventario/AsignacionController.php:138
+ * @see app/Http/Controllers/Inventario/AsignacionController.php:140
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
         storeForm.post = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -327,6 +327,41 @@
         ['Configuración de impresoras con ID', true],
         ['Configuración del WIFI, agregando la MAC ADDRESS', true],
     ];
+
+    /* =========================================================
+     |  9. DEVOLUCIÓN: mismo formato estándar (OSFC-TI-FT-04).
+     |     Cambian el título, el texto, el motivo y quién entrega y recibe.
+     * ========================================================= */
+    $esDevolucion = $acta->tipo_documento === \App\Models\Acta::TIPO_DEVOLUCION;
+
+    if ($esDevolucion) {
+        $motivosDevolucion = [
+            'AVERIA'        => 'Avería',
+            'CESE'          => 'Finalización de contrato',
+            'ACTUALIZACION' => 'Actualización / Reemplazo',
+            'PRESTAMO'      => 'Fin de préstamo',
+            'OTRO'          => 'Otro',
+        ];
+        $motivoDevolucion = $motivosDevolucion[$acta->motivo_devolucion ?? '']
+            ?? ($acta->motivo_devolucion ? ucfirst(mb_strtolower(str_replace('_', ' ', $acta->motivo_devolucion))) : '');
+        $causa = \App\Models\Acta::CAUSAS_AVERIA[$acta->causa_averia ?? ''] ?? null;
+        $filasEquipo['Motivo:'] = $causa ? "{$motivoDevolucion} – " . mb_strtolower($causa) : $motivoDevolucion;
+
+        // Misma fila del formato: en la devolución va el precio de reparación (solo si pagó el usuario)
+        $filasEquipo = collect($filasEquipo)->mapWithKeys(fn ($valor, $label) => $label === 'Precio de reposición del equipo:'
+            ? ['Precio de reparación del equipo:' => $acta->costo_reparacion !== null
+                ? ($acta->moneda_reparacion ?? 'PEN') . ' ' . number_format((float) $acta->costo_reparacion, 2)
+                : '']
+            : [$label => $valor])->all();
+    }
+
+    // En la devolución entrega el colaborador y recibe TI
+    $firmaIzquierda  = $esDevolucion
+        ? ['titulo' => 'Entregado por:', 'nombre' => $nombreReceptor, 'imagen' => $imgReceptor]
+        : ['titulo' => 'Entregado por:', 'nombre' => $nombreEntregador, 'imagen' => $imgEntregador];
+    $firmaDerecha    = $esDevolucion
+        ? ['titulo' => 'Recibido por:', 'nombre' => $nombreEntregador, 'imagen' => $imgEntregador]
+        : ['titulo' => 'Recibido por:', 'nombre' => $nombreReceptor, 'imagen' => $imgReceptor];
 @endphp
 
 {{-- ============================================================ --}}
@@ -342,7 +377,7 @@
                 <strong>OCEANO CORP</strong>
             @endif
         </td>
-        <td class="titulo" rowspan="3">FORMATO DE ESPECIFICACIONES DE ENTREGA DE EQUIPO INFORMÁTICO</td>
+        <td class="titulo" rowspan="3">FORMATO DE ESPECIFICACIONES DE {{ $esDevolucion ? 'DEVOLUCIÓN' : 'ENTREGA' }} DE EQUIPO INFORMÁTICO</td>
         <td class="meta"><strong>Código:</strong> {{ $formatoEntrega['codigo'] }}</td>
     </tr>
     <tr>
@@ -356,7 +391,11 @@
 <div class="fecha">Fecha: {{ $dia }} / {{ $mes }} / {{ $anio }}</div>
 
 <div class="intro">
-    El presente documento, hace constatar que se ha hecho entrega de un equipo informático y se ha realizado las configuraciones iniciales, el cual se detalla a continuación:
+    @if($esDevolucion)
+        El presente documento, hace constatar que se ha hecho la devolución de un equipo informático al área de TI, el cual se detalla a continuación:
+    @else
+        El presente documento, hace constatar que se ha hecho entrega de un equipo informático y se ha realizado las configuraciones iniciales, el cual se detalla a continuación:
+    @endif
 </div>
 
 <table class="columnas">
@@ -432,15 +471,15 @@
                     <tbody>
                         <tr>
                             <td class="firma-imagen" colspan="2">
-                                @if($imgEntregador)
-                                    <img src="{{ $imgEntregador }}" alt="Firma">
+                                @if($firmaIzquierda['imagen'])
+                                    <img src="{{ $firmaIzquierda['imagen'] }}" alt="Firma">
                                 @endif
                             </td>
                         </tr>
                         <tr>
                             <td class="firma-pie" colspan="2">
-                                <strong>Entregado por:</strong>
-                                {{ $nombreEntregador }}
+                                <strong>{{ $firmaIzquierda['titulo'] }}</strong>
+                                {{ $firmaIzquierda['nombre'] }}
                             </td>
                         </tr>
                     </tbody>
@@ -456,15 +495,15 @@
                     <tbody>
                         <tr>
                             <td class="firma-imagen" colspan="2">
-                                @if($imgReceptor)
-                                    <img src="{{ $imgReceptor }}" alt="Firma">
+                                @if($firmaDerecha['imagen'])
+                                    <img src="{{ $firmaDerecha['imagen'] }}" alt="Firma">
                                 @endif
                             </td>
                         </tr>
                         <tr>
                             <td class="firma-pie" colspan="2">
-                                <strong>Recibido por:</strong>
-                                {{ $nombreReceptor }}
+                                <strong>{{ $firmaDerecha['titulo'] }}</strong>
+                                {{ $firmaDerecha['nombre'] }}
                             </td>
                         </tr>
                     </tbody>
@@ -478,6 +517,7 @@
 {{--  PÁGINA 2 · CONSTANCIA                                       --}}
 {{-- ============================================================ --}}
 
+@unless($esDevolucion)
 <div class="pagina-2">
 
     <table class="encabezado">
@@ -548,6 +588,8 @@
     </div>
 
 </div>
+@endunless
+
 
 </body>
 </html>
