@@ -1,7 +1,7 @@
 // resources/js/pages/inventario/asignaciones/Create.tsx
 
 import { Head, useForm, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { dashboard } from '@/routes';
 import inventario from '@/routes/inventario';
@@ -17,6 +17,7 @@ import {
     AsignacionActivaInfo,
 } from './create/components/ConfirmDialog';
 import { normalizarCategoria } from './create/components/evidencias/viewer/constants';
+import { ChecklistConfiguracion, agregarChecklist, checklistInicial } from './components/form/ChecklistConfiguracion';
 
 interface Props {
     equipos: any[];
@@ -47,6 +48,13 @@ export default function CreateAsignacion({ equipos, personas }: Props) {
     const equipoSeleccionado = equipos.find(
         (e) => String(e.id) === String(data.equipo_id)
     );
+
+    // Checklist del acta: se precarga con lo que ya tiene el equipo elegido
+    const [checklist, setChecklist] = useState(() => checklistInicial(equipoSeleccionado));
+    useEffect(() => {
+        setChecklist(checklistInicial(equipoSeleccionado));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data.equipo_id]);
     const personaSeleccionada = personas.find(
         (p) => String(p.id) === String(data.persona_id)
     );
@@ -69,6 +77,7 @@ export default function CreateAsignacion({ equipos, personas }: Props) {
         formData.append('observaciones', data.notas || '');
         formData.append('tipo_asignacion', 'ASIGNACION_DIRECTA');
         formData.append('confirmar_doble_asignacion', confirmarDoble ? '1' : '0');
+        agregarChecklist(formData, checklist);
 
         evidencias.evidencias.forEach((ev, i) => {
             formData.append(`evidencias[${i}]`, ev.file);
@@ -186,6 +195,12 @@ export default function CreateAsignacion({ equipos, personas }: Props) {
                         onScannerOpen={() => setScannerOpen(true)}
                         onCrearPersonaOpen={() => setPersonaModalOpen(true)}
                         errors={errors}
+                        disabled={processing || isUploading}
+                    />
+
+                    <ChecklistConfiguracion
+                        valor={checklist}
+                        onChange={setChecklist}
                         disabled={processing || isUploading}
                     />
 

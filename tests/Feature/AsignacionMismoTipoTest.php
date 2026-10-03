@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Acta;
 use App\Models\Asignacion;
+use App\Models\Empresa;
 use App\Models\Equipo;
 use App\Models\Persona;
 use App\Models\TipoActivo;
@@ -53,3 +55,19 @@ test('se puede asignar un equipo disponible o reservado, pero no uno inoperativo
 
     $validar($inoperativo);
 })->throws(ValidationException::class, 'Solo se asignan equipos disponibles o reservados');
+
+test('el checklist marcado al asignar queda en el acta de entrega', function () {
+    $this->actingAs(User::factory()->create());
+    $empresa = Empresa::create(['razon_social' => 'Oceano', 'ruc' => '20600581768', 'abreviatura' => 'OSF']);
+    $this->persona->update(['empresa_id' => $empresa->id]);
+
+    $asignacion = app(AsignacionService::class)->asignarEquipo(
+        ['equipo_id' => $this->celularNuevo->id, 'persona_id' => $this->persona->id, 'fecha_asignacion' => now()->toDateString()],
+        [],
+        ['usuario_admin' => '1', 'vpn' => '0', 'office' => '1', 'siga' => '0', 'antivirus' => '1'],
+    );
+
+    $check = Acta::where('asignacion_id', $asignacion->id)->sole()->checklist_configuracion;
+    expect(array_keys(array_filter($check)))->toBe(['usuario_admin', 'office', 'antivirus'])
+        ->and($check['vpn'])->toBeFalse();
+});

@@ -47,9 +47,10 @@ class ActaService
             $snapshot = $this->snapshotService->construir($asignacion);
 
             // Fusionar checklist con valores por defecto
-            $checklistFinal = array_merge(
-                $this->snapshotService->checklistEntregaPorDefecto(),
-                $checklist
+            // El formulario manda "1"/"0": se guardan como booleanos ("0" es verdadero en JS)
+            $checklistFinal = array_map(
+                fn ($valor) => filter_var($valor, FILTER_VALIDATE_BOOLEAN),
+                array_merge($this->snapshotService->checklistEntregaPorDefecto(), $checklist)
             );
 
             // Crear el acta

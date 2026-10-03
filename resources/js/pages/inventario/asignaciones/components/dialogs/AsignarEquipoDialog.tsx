@@ -19,6 +19,7 @@ import { AsignacionActivaInfo, Equipo, EvidenciaArchivo, PersonaData } from "../
 import { BuscadorPersona } from "../form/BuscadorPersona";
 import { DatosAsignacion } from "../form/DatosAsignacion";
 import { Observaciones } from "../form/Observaciones";
+import { ChecklistConfiguracion, agregarChecklist, checklistInicial } from "../form/ChecklistConfiguracion";
 import { EvidenciasSection } from "../form/EvidenciasSection";
 import { NotaModal } from "../form/NotaModal";
 import { PrecioReposicion } from "../form/PrecioReposicion";
@@ -54,6 +55,7 @@ export default function AsignarEquipoDialog({
     const [monedaReposicion, setMonedaReposicion] = useState<string>("PEN");
 
     const [observaciones, setObservaciones] = useState("");
+    const [checklist, setChecklist] = useState(() => checklistInicial(equipo));
     const [evidencias, setEvidencias] = useState<EvidenciaArchivo[]>([]);
 
     // Modal de nota
@@ -76,6 +78,7 @@ export default function AsignarEquipoDialog({
         setFechaDevolucionEstimada(undefined);
         setTipoAsignacion("ASIGNACION_DIRECTA");
         setObservaciones("");
+        setChecklist(checklistInicial(equipo));
         setNombrePc("");
         setNombreUsuarioPc("");
         setPrecioReposicion("");
@@ -126,6 +129,7 @@ export default function AsignarEquipoDialog({
         }
 
         formData.append("confirmar_doble_asignacion", confirmarDoble ? "1" : "0");
+        agregarChecklist(formData, checklist);
 
         // Evidencias (archivos)
         data.evidencias.forEach((file: File, index: number) => {
@@ -320,6 +324,12 @@ export default function AsignarEquipoDialog({
                                     onPrecioChange={setPrecioReposicion}
                                     moneda={monedaReposicion}
                                     onMonedaChange={setMonedaReposicion}
+                                />
+
+                                <ChecklistConfiguracion
+                                    valor={checklist}
+                                    onChange={setChecklist}
+                                    disabled={loading}
                                 />
 
                                 <Observaciones
