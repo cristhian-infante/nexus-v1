@@ -48,14 +48,15 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Login con contraseña. Con el login de Microsoft habilitado, solo las cuentas de
-     * emergencia (ENTRA_CUENTAS_EMERGENCIA) pueden usarlo; el resto entra con Microsoft.
+     * Login con contraseña. Con el login de Microsoft habilitado no lo puede usar nadie: no hay
+     * cuentas de excepción ni parámetros que lo reabran. Si Microsoft falla, TI apaga
+     * ENTRA_LOGIN_HABILITADO en el servidor.
      */
     private function autenticarConContrasena(Request $request): ?User
     {
         $correo = Str::lower((string) $request->input(Fortify::username()));
 
-        if (config('entra.login_habilitado') && ! in_array($correo, config('entra.cuentas_emergencia'), true)) {
+        if (config('entra.login_habilitado')) {
             throw ValidationException::withMessages([
                 Fortify::username() => 'Inicia sesión con tu cuenta de Microsoft.',
             ]);
@@ -80,8 +81,8 @@ class FortifyServiceProvider extends ServiceProvider
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
             'microsoftHabilitado' => (bool) config('entra.login_habilitado'),
-            // El formulario de contraseña queda oculto salvo en /login?local=1 (cuentas de emergencia)
-            'mostrarLoginLocal' => ! config('entra.login_habilitado') || $request->boolean('local'),
+            // Con Microsoft habilitado no hay formulario de contraseña (ni por URL)
+            'mostrarLoginLocal' => ! config('entra.login_habilitado'),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [

@@ -15,7 +15,6 @@ use Spatie\Permission\PermissionRegistrar;
 beforeEach(function () {
     config([
         'entra.login_habilitado' => true,
-        'entra.cuentas_emergencia' => ['admin@osf.pe'],
         'entra.sincronizar_roles' => false,
         'entra.grupos_roles' => ['grupo-jefe-ti' => 'Jefe TI'],
         'entra.rol_por_defecto' => 'Empleado',
@@ -106,14 +105,13 @@ test('al vincular un usuario del Excel se elimina su contraseña local y no se l
     $this->get(route('dashboard'))->assertOk();
 });
 
-test('una cuenta de emergencia conserva su contraseña y no se le exige cambiarla si entra con Microsoft', function () {
+test('ninguna cuenta conserva su contraseña al entrar con Microsoft, tampoco la de admin', function () {
     $admin = User::factory()->create(['email' => 'admin@osf.pe', 'must_change_password' => true]);
-    $contrasena = $admin->password;
 
     iniciarSesionConMicrosoft(['id' => 'oid-admin', 'mail' => 'admin@osf.pe', 'userPrincipalName' => 'admin@osf.pe']);
 
-    expect($admin->fresh()->password)->toBe($contrasena)
-        ->and($admin->fresh()->must_change_password)->toBeTrue();
+    expect($admin->fresh()->password)->toBeNull()
+        ->and($admin->fresh()->must_change_password)->toBeFalse();
     $this->get(route('dashboard'))->assertOk();
 });
 
@@ -227,35 +225,32 @@ test('los roles de aplicación de Entra (claim roles) se traducen a roles de Nex
     expect(User::sole()->getRoleNames()->all())->toBe(['Empleado']);
 });
 
-test('los roles de las cuentas de emergencia nunca se modifican', function () {
-    config(['entra.sincronizar_roles' => true]);
-    $admin = User::factory()->create(['email' => 'admin@osf.pe']);
-    $admin->assignRole('Super Administrador');
+test('con Microsoft habilitado nadie entra con contraseña, ni el administrador', function () {
+    User::factory()->create(['email' => 'cristhian.infante@osf.pe']);
+    User::factory()->create(['email' => 'admin@osf.pe']);
 
-    iniciarSesionConMicrosoft(['id' => 'oid-admin', 'mail' => 'admin@osf.pe', 'userPrincipalName' => 'admin@osf.pe', 'groups' => []]);
-
-    expect($admin->fresh()->getRoleNames()->all())->toBe(['Super Administrador']);
+    foreach (['cristhian.infante@osf.pe', 'admin@osf.pe'] as $correo) {
+        $this->post(route('login.store'), ['email' => $correo, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'Inicia sesión con tu cuenta de Microsoft.']);
+        $this->assertGuest();
+    }
 });
 
-test('con Microsoft habilitado solo las cuentas de emergencia usan contraseña', function () {
-    User::factory()->create(['email' => 'cristhian.infante@osf.pe']);
+test('sin el login de Microsoft se vuelve a entrar con contraseña', function () {
+    config(['entra.login_habilitado' => false]);
     $admin = User::factory()->create(['email' => 'admin@osf.pe']);
 
-    $this->post(route('login.store'), ['email' => 'cristhian.infante@osf.pe', 'password' => 'password'])
-        ->assertSessionHasErrors(['email' => 'Inicia sesión con tu cuenta de Microsoft.']);
-    $this->assertGuest();
-
-    $this->post(route('login.store'), ['email' => 'ADMIN@osf.pe', 'password' => 'password']);
+    $this->post(route('login.store'), ['email' => 'admin@osf.pe', 'password' => 'password']);
     $this->assertAuthenticatedAs($admin);
 });
 
-test('la pantalla de login oculta el formulario de contraseña salvo en /login?local=1', function () {
+test('la pantalla de login no muestra el formulario de contraseña, ni con ?local=1', function () {
     $this->get(route('login'))->assertInertia(fn ($page) => $page
         ->component('auth/login')
         ->where('microsoftHabilitado', true)
         ->where('mostrarLoginLocal', false));
 
-    $this->get(route('login', ['local' => 1]))->assertInertia(fn ($page) => $page->where('mostrarLoginLocal', true));
+    $this->get(route('login', ['local' => 1]))->assertInertia(fn ($page) => $page->where('mostrarLoginLocal', false));
 
     config(['entra.login_habilitado' => false]);
     $this->get(route('login'))->assertInertia(fn ($page) => $page

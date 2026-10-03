@@ -6,22 +6,15 @@
 |--------------------------------------------------------------------------
 |
 | Credenciales de la aplicación: config/services.php (clave "microsoft").
-| Aquí van las reglas de Nexus: quién puede usar contraseña local, cómo se
+| Aquí van las reglas de Nexus: si se entra solo con Microsoft, cómo se
 | traducen los grupos de Entra a roles y qué cuentas no son personas.
 |
 */
 
 return [
 
-    // Muestra el botón "Iniciar sesión con Microsoft" y restringe el login con contraseña
+    // Solo se entra con Microsoft: el login con contraseña queda cerrado para todos
     'login_habilitado' => (bool) env('ENTRA_LOGIN_HABILITADO', false),
-
-    // Cuentas de emergencia: las únicas que pueden entrar con contraseña cuando el login con
-    // Microsoft está habilitado (por /login?local=1). Separadas por coma.
-    'cuentas_emergencia' => array_values(array_filter(array_map(
-        fn (string $correo): string => strtolower(trim($correo)),
-        explode(',', (string) env('ENTRA_CUENTAS_EMERGENCIA', ''))
-    ))),
 
     /*
     | Roles desde Entra: roles de aplicación de gestion-ti (claim "roles", lo que se usa) o

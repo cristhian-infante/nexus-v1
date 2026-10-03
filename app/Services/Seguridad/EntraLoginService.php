@@ -108,11 +108,8 @@ class EntraLoginService
         if ($user) {
             $user->forceFill(['entra_object_id' => $cuenta->objectId]);
 
-            // Solo Microsoft: la contraseña local (p. ej. la genérica del Excel) deja de servir.
-            // Las cuentas de emergencia la conservan para cuando Microsoft no esté disponible.
-            if (! $this->esCuentaDeEmergencia($user)) {
-                $user->forceFill(['password' => null, 'must_change_password' => false]);
-            }
+            // Solo Microsoft: la contraseña local (p. ej. la genérica del Excel) deja de servir
+            $user->forceFill(['password' => null, 'must_change_password' => false]);
 
             $user->save();
 
@@ -208,14 +205,9 @@ class EntraLoginService
     /**
      * Con ENTRA_SINCRONIZAR_ROLES los grupos de Entra mandan: se reemplazan los roles en cada
      * ingreso. Sin ella, solo se asigna el rol por defecto a quien no tiene ninguno.
-     * Las cuentas de emergencia nunca se tocan.
      */
     private function aplicarRoles(User $user, CuentaEntra $cuenta): void
     {
-        if ($this->esCuentaDeEmergencia($user)) {
-            return;
-        }
-
         if (config('entra.sincronizar_roles')) {
             $user->syncRoles($this->rolesDesdeEntra($cuenta));
 
@@ -226,11 +218,6 @@ class EntraLoginService
         if ($user->roles()->doesntExist() && Role::where('name', $porDefecto)->exists()) {
             $user->assignRole($porDefecto);
         }
-    }
-
-    private function esCuentaDeEmergencia(User $user): bool
-    {
-        return in_array(strtolower($user->email), config('entra.cuentas_emergencia'), true);
     }
 
     /**
