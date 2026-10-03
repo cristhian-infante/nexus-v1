@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Laptop, Plus, Search, X } from 'lucide-react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -120,10 +119,6 @@ export function EquiposDeLicencia({ licencia }: { licencia: Licencia }) {
     const alTerminar = {
         preserveScroll: true,
         preserveState: true,
-        onError: (errores: Record<string, string>) => {
-            const mensaje = Object.values(errores)[0];
-            if (mensaje) toast.error(mensaje);
-        },
         onFinish: () => setEnviando(false),
     };
 

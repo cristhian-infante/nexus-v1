@@ -1,5 +1,6 @@
 // resources/js/pages/inventario/actas/components/RegenerarDialog.tsx
 import { useState } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useForm } from '@inertiajs/react';
 import {
     Dialog,
@@ -180,19 +181,20 @@ export function RegenerarDialog({ acta, open, onOpenChange }: Props) {
                                 <Label htmlFor="estado_fisico">
                                     Estado físico del equipo
                                 </Label>
-                                <select
-                                    id="estado_fisico"
+                                <Select
                                     value={data.estado_fisico}
-                                    onChange={(e) =>
-                                        setData('estado_fisico', e.target.value as any)
-                                    }
-                                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    onValueChange={(v) => setData('estado_fisico', v as any)}
                                     disabled={processing}
                                 >
-                                    <option value="BUENO">Bueno</option>
-                                    <option value="REGULAR">Regular</option>
-                                    <option value="DAÑADO">Dañado</option>
-                                </select>
+                                    <SelectTrigger id="estado_fisico" className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="BUENO">Bueno</SelectItem>
+                                        <SelectItem value="REGULAR">Regular</SelectItem>
+                                        <SelectItem value="DAÑADO">Dañado</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </>
                     )}

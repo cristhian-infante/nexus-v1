@@ -2,7 +2,6 @@
 import { router } from '@inertiajs/react';
 import type { RouteDefinition } from '@/wayfinder';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -18,11 +17,6 @@ import { cn } from '@/lib/utils';
 const opcionesVisita = {
     preserveScroll: true,
     preserveState: true,
-    // Errores de negocio (p. ej. "tiene tickets, desactívalo") llegan como error de validación
-    onError: (errores: Record<string, string>) => {
-        const mensaje = Object.values(errores)[0];
-        if (mensaje) toast.error(mensaje);
-    },
 };
 
 /** Cabecera de cada pestaña: título, ayuda y botón de nuevo. */

@@ -1,6 +1,5 @@
 // resources/js/pages/software/licencias/hooks/use-licencia-actions.ts
 import { router } from '@inertiajs/react';
-import { toast } from 'sonner';
 import { useConfirmStore } from '@/stores/useConfirmStore';
 import licencias from '@/routes/licencias';
 import type { Licencia } from '../types';
@@ -13,11 +12,6 @@ export function useLicenciaActions(licencia: Licencia) {
     const opciones = {
         preserveScroll: true,
         preserveState: true,
-        // Reglas de negocio del backend (ValidationException con clave "general")
-        onError: (errors: Record<string, string>) => {
-            const mensaje = Object.values(errors)[0];
-            if (mensaje) toast.error(mensaje);
-        },
     };
 
     return {

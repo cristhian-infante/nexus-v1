@@ -1,4 +1,11 @@
 import { useEffect, useState } from 'react';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Upload, X } from 'lucide-react';
@@ -28,7 +35,9 @@ export function EvidenceUploadPanel({
     eventoActivo,
 }: Props) {
     const [categoria, setCategoria] = useState('');
-    const [evento, setEvento] = useState(tipoEventoForzado || eventoActivo || 'REGISTRO_INICIAL');
+    const [evento, setEvento] = useState(
+        tipoEventoForzado || eventoActivo || 'REGISTRO_INICIAL',
+    );
 
     useEffect(() => {
         if (tipoEventoForzado) {
@@ -39,7 +48,10 @@ export function EvidenceUploadPanel({
     }, [tipoEventoForzado, eventoActivo]);
 
     const eventoLabel = (ev: string) =>
-        ev.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (l) => l.toUpperCase());
+        ev
+            .replace(/_/g, ' ')
+            .toLowerCase()
+            .replace(/\b\w/g, (l) => l.toUpperCase());
 
     // ✅ Evento efectivo (contexto > selección manual)
     const eventoEfectivo = tipoEventoForzado || eventoActivo || evento;
@@ -49,10 +61,12 @@ export function EvidenceUploadPanel({
 
     // ✅ Restantes para la categoría + evento seleccionado
     const restantesCategoria = categoria
-        ? MAX_FOTOS_POR_CATEGORIA - contarFotosPorCategoria(categoria, eventoEfectivo)
+        ? MAX_FOTOS_POR_CATEGORIA -
+          contarFotosPorCategoria(categoria, eventoEfectivo)
         : null;
 
-    const categoriaLlena = restantesCategoria !== null && restantesCategoria <= 0;
+    const categoriaLlena =
+        restantesCategoria !== null && restantesCategoria <= 0;
 
     const handleSeleccionar = () => {
         if (!categoria || categoriaLlena) return;
@@ -66,7 +80,7 @@ export function EvidenceUploadPanel({
                 onSubir(
                     (e.target as HTMLInputElement).files!,
                     categoria,
-                    eventoEfectivo
+                    eventoEfectivo,
                 );
                 setCategoria('');
             }
@@ -75,12 +89,14 @@ export function EvidenceUploadPanel({
     };
 
     return (
-        <div className="rounded-lg border bg-muted/30 p-4 mb-3 animate-in slide-in-from-top-2 duration-200">
+        <div className="mb-3 animate-in rounded-lg border bg-muted/30 p-4 duration-200 slide-in-from-top-2">
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <Upload className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-semibold">Agregar evidencia</span>
+                    <span className="text-sm font-semibold">
+                        Agregar evidencia
+                    </span>
                 </div>
                 <Button
                     type="button"
@@ -94,37 +110,54 @@ export function EvidenceUploadPanel({
             </div>
 
             {/* Grid de campos */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {/* Categoría */}
                 <div className="space-y-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    <Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         Categoría
                     </Label>
-                    <select
-                        value={categoria}
-                        onChange={(e) => setCategoria(e.target.value)}
-                        className={cn(
-                            'w-full h-10 text-sm rounded-md border bg-background px-3 focus:outline-none focus:ring-2 focus:ring-ring transition-all',
-                            categoriaLlena && 'border-red-300'
-                        )}
+                    <Select
+                        value={categoria || undefined}
+                        onValueChange={setCategoria}
                     >
-                        <option value="">Selecciona...</option>
-                        {CATEGORIAS.map((cat) => {
-                            const usadas = contarFotosPorCategoria(cat, eventoEfectivo);
-                            const llena = usadas >= MAX_FOTOS_POR_CATEGORIA;
-                            return (
-                                <option key={cat} value={cat} disabled={llena}>
-                                    {CATEGORIA_LABELS[cat]} ({usadas}/{MAX_FOTOS_POR_CATEGORIA})
-                                    {llena ? ' — lleno' : ''}
-                                </option>
-                            );
-                        })}
-                    </select>
+                        <SelectTrigger
+                            className={cn(
+                                'h-10 w-full',
+                                categoriaLlena && 'border-red-300',
+                            )}
+                        >
+                            <SelectValue placeholder="Selecciona..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {CATEGORIAS.map((cat) => {
+                                const usadas = contarFotosPorCategoria(
+                                    cat,
+                                    eventoEfectivo,
+                                );
+                                const llena = usadas >= MAX_FOTOS_POR_CATEGORIA;
+                                return (
+                                    <SelectItem
+                                        key={cat}
+                                        value={cat}
+                                        disabled={llena}
+                                    >
+                                        {CATEGORIA_LABELS[cat]}
+                                        <span className="ml-auto pl-3 text-xs text-muted-foreground tabular-nums">
+                                            {usadas}/{MAX_FOTOS_POR_CATEGORIA}
+                                            {llena ? ' · lleno' : ''}
+                                        </span>
+                                    </SelectItem>
+                                );
+                            })}
+                        </SelectContent>
+                    </Select>
                     {categoria && restantesCategoria !== null && (
                         <p
                             className={cn(
                                 'text-[10px]',
-                                categoriaLlena ? 'text-red-600' : 'text-muted-foreground'
+                                categoriaLlena
+                                    ? 'text-red-600'
+                                    : 'text-muted-foreground',
                             )}
                         >
                             {categoriaLlena
@@ -136,25 +169,26 @@ export function EvidenceUploadPanel({
 
                 {/* Tipo de evento */}
                 <div className="space-y-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    <Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         Tipo de evento
                     </Label>
                     {mostrarSelectorEvento ? (
-                        <select
-                            value={evento}
-                            onChange={(e) => setEvento(e.target.value)}
-                            className="w-full h-10 text-sm rounded-md border bg-background px-3 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
-                        >
-                            {EVENTOS.map((ev) => (
-                                <option key={ev} value={ev}>
-                                    {eventoLabel(ev)}
-                                </option>
-                            ))}
-                        </select>
+                        <Select value={evento} onValueChange={setEvento}>
+                            <SelectTrigger className="h-10 w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {EVENTOS.map((ev) => (
+                                    <SelectItem key={ev} value={ev}>
+                                        {eventoLabel(ev)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     ) : (
                         <>
-                            <div className="w-full h-10 flex items-center gap-2 px-3 text-sm rounded-md border bg-muted/60">
-                                <span className="font-medium truncate">
+                            <div className="flex h-10 w-full items-center gap-2 rounded-md border bg-muted/60 px-3 text-sm">
+                                <span className="truncate font-medium">
                                     {eventoLabel(eventoEfectivo)}
                                 </span>
                             </div>
@@ -169,16 +203,16 @@ export function EvidenceUploadPanel({
 
                 {/* Botón subir */}
                 <div className="space-y-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide opacity-0">
+                    <Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase opacity-0">
                         .
                     </Label>
                     <Button
                         type="button"
-                        className="w-full h-10"
+                        className="h-10 w-full"
                         disabled={!categoria || categoriaLlena}
                         onClick={handleSeleccionar}
                     >
-                        <Upload className="h-4 w-4 mr-1.5" />
+                        <Upload className="mr-1.5 h-4 w-4" />
                         Seleccionar fotos
                     </Button>
                 </div>

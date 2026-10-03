@@ -2,7 +2,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
 import catalogos from '@/routes/soporte/catalogos';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,10 +39,6 @@ const SIN_ZONA = 'ninguna';
 const visita = {
     preserveScroll: true,
     preserveState: true,
-    onError: (errores: Record<string, string>) => {
-        const mensaje = Object.values(errores)[0];
-        if (mensaje) toast.error(mensaje);
-    },
 };
 
 export function ZonasTab({

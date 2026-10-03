@@ -1,6 +1,5 @@
 // resources/js/pages/software/hooks/use-software-actions.ts
 import { router } from '@inertiajs/react';
-import { toast } from 'sonner';
 import { useConfirmStore } from '@/stores/useConfirmStore';
 import software from '@/routes/software';
 import type { Software } from '../types';
@@ -18,11 +17,6 @@ export function useSoftwareActions(item: Software, onUpdate?: () => void) {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => onUpdate?.(),
-        // Errores de negocio del backend (ValidationException con clave "general")
-        onError: (errors: Record<string, string>) => {
-            const mensaje = Object.values(errors)[0];
-            if (mensaje) toast.error(mensaje);
-        },
     };
 
     const cambiarEstado = () => {

@@ -36,7 +36,6 @@ export function CrearPersonaDialog({ open, onOpenChange }: Props) {
                 reset();
                 router.reload({ only: ['personas'] });
             },
-            onError: () => toast.error('Error al crear la persona'),
         });
     };
 

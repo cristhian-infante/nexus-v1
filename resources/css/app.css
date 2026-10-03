@@ -197,6 +197,17 @@
 }
 
 /*
+ * Controles que dibuja el navegador (calendario de fechas, barras de scroll): que sigan el tema.
+ */
+:root {
+    color-scheme: light;
+}
+
+.dark {
+    color-scheme: dark;
+}
+
+/*
  * Scroll del menú lateral: fino, del color del sidebar y casi invisible hasta pasar el mouse.
  * La barra nativa del navegador (ancha y clara) desentonaba con el fondo oscuro.
  */

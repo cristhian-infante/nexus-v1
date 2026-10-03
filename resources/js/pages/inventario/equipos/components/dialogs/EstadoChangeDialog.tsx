@@ -65,9 +65,6 @@ export function EstadoChangeDialog({
                     onOpenChange(false);
                     onSuccess?.();
                 },
-                onError: (errors) => {
-                    toast.error(errors.motivo ?? "Revisa los datos.");
-                },
                 onFinish: () => setSaving(false),
             }
         );

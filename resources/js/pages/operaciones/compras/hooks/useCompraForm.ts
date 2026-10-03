@@ -282,13 +282,7 @@ export function useCompraForm({
           setTemplates({});
           onSuccess?.();
         },
-        // Algunos errores (precios de items, documentos) no tienen un campo visible: se resumen aquí
-        onError: (errs: Record<string, string>) => {
-          const mensajes = [...new Set(Object.values(errs))];
-          toast.error('No se pudo guardar la compra', {
-            description: mensajes.slice(0, 3).join(' · ') + (mensajes.length > 3 ? ` (+${mensajes.length - 3} más)` : ''),
-          });
-        },
+        // Los errores sin campo visible (precios de items, documentos) se resumen en el toast global
         onFinish: () => setIsSubmitting(false),
       };
 

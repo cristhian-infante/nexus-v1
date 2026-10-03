@@ -1,5 +1,12 @@
 // resources/js/pages/soporte/solicitudes/Areas.tsx
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useState } from 'react';
 import {
     ArrowLeft,
@@ -12,7 +19,6 @@ import {
     Trash2,
     TriangleAlert,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { dashboard } from '@/routes';
 import solicitudes from '@/routes/soporte/solicitudes';
 import InputError from '@/components/input-error';
@@ -56,6 +62,9 @@ import { AvatarPersona } from '../tickets/components/badges';
 import type { AreaConfig } from './types';
 
 type Usuario = { id: number; name: string; email: string };
+
+// El Select moderno no admite valor vacío: "Ninguna" usa este valor
+const SIN_PADRE = 'ninguna';
 
 /** Selector de persona con búsqueda (hay cientos de usuarios). */
 function ElegirUsuario({
@@ -230,27 +239,38 @@ function AreaDialog({
 
                     <div className="grid gap-1.5">
                         <Label>Área padre (opcional, solo para ordenar)</Label>
-                        <select
-                            className="h-9 rounded-md border bg-background px-3 text-sm"
-                            value={data.padre_id ?? ''}
-                            onChange={(e) =>
+                        <Select
+                            value={
+                                data.padre_id
+                                    ? String(data.padre_id)
+                                    : SIN_PADRE
+                            }
+                            onValueChange={(v) =>
                                 setData(
                                     'padre_id',
-                                    e.target.value
-                                        ? Number(e.target.value)
-                                        : null,
+                                    v === SIN_PADRE ? null : Number(v),
                                 )
                             }
                         >
-                            <option value="">Ninguna</option>
-                            {areas
-                                .filter((a) => a.id !== area?.id)
-                                .map((a) => (
-                                    <option key={a.id} value={a.id}>
-                                        {a.nombre}
-                                    </option>
-                                ))}
-                        </select>
+                            <SelectTrigger className="h-9 w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value={SIN_PADRE}>
+                                    Ninguna
+                                </SelectItem>
+                                {areas
+                                    .filter((a) => a.id !== area?.id)
+                                    .map((a) => (
+                                        <SelectItem
+                                            key={a.id}
+                                            value={String(a.id)}
+                                        >
+                                            {a.nombre}
+                                        </SelectItem>
+                                    ))}
+                            </SelectContent>
+                        </Select>
                         <InputError message={errors.padre_id} />
                     </div>
 
@@ -301,10 +321,6 @@ export default function Areas({
             onConfirm: () =>
                 router.delete(solicitudes.areas.destroy(area.id).url, {
                     preserveScroll: true,
-                    onError: (e) => {
-                        const m = Object.values(e)[0];
-                        if (m) toast.error(m);
-                    },
                 }),
         });
 

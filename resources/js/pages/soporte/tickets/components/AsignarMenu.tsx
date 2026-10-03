@@ -2,7 +2,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Check, ChevronDown, UserMinus, UserPlus } from 'lucide-react';
-import { toast } from 'sonner';
 import tickets from '@/routes/soporte/tickets';
 import { Button } from '@/components/ui/button';
 import {
@@ -58,10 +57,6 @@ export function AsignarMenu({
                 preserveState: true,
                 onStart: () => setEnviando(true),
                 onFinish: () => setEnviando(false),
-                onError: (errores) => {
-                    const mensaje = Object.values(errores)[0];
-                    if (mensaje) toast.error(mensaje);
-                },
             },
         );
     };

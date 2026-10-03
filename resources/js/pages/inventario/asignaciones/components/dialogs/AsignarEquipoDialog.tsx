@@ -166,12 +166,8 @@ export default function AsignarEquipoDialog({
                     onSuccess?.();
                 },
                 onError: (errors) => {
-                    // Manejo de doble asignación (viene del backend como 422 con flag)
-                    // Nota: si el backend lo devuelve como JSON, esto no se ejecutará aquí.
-                    // Se asume que el backend ya devuelve el flash correcto.
-                    console.error("Errores de validación:", errors);
-
-                    // Si el backend devolvió `tiene_asignacion_activa`, abrir el ConfirmDialog
+                    // Los demás errores (p. ej. equipo no asignable) salen en un toast (useFlashToast).
+                    // La doble asignación no: abre su propio diálogo de confirmación.
                     if ((errors as any).tiene_asignacion_activa) {
                         setDatosAsignacion(data);
                         setConfirmDialogOpen(true);
