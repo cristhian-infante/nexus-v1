@@ -196,6 +196,23 @@ class Solicitud extends Model
         return implode('; ', $partes) ?: 'Sin detalle';
     }
 
+    /**
+     * Solicitudes de equipos que TI está por atender o atendiendo para esta persona: las suyas
+     * ("para mí") o la de su ingreso (por documento).
+     */
+    public function scopeDeEquiposPendientesPara(Builder $query, Persona $persona): Builder
+    {
+        return $query
+            ->whereIn('estado', [EstadoSolicitud::Aprobada, EstadoSolicitud::EnAtencion])
+            ->whereHas('equipo')
+            ->where(fn (Builder $q) => $q
+                ->where(fn (Builder $mia) => $mia->where('para_quien', 'para_mi')
+                    ->whereHas('solicitante', fn (Builder $u) => $u->where('persona_id', $persona->id)))
+                ->when($persona->numero_documento, fn (Builder $q) => $q
+                    ->orWhere(fn (Builder $nuevo) => $nuevo->where('para_quien', 'ingreso_nuevo')
+                        ->where('documento', $persona->numero_documento))));
+    }
+
     /** Las que el usuario puede ver: TI todas; el resto, las suyas y las que le toca aprobar. */
     public function scopeVisiblesPara(Builder $query, User $user): Builder
     {

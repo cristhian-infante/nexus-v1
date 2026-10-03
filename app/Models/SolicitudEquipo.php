@@ -38,6 +38,13 @@ class SolicitudEquipo extends Model
         return $this->belongsTo(Solicitud::class);
     }
 
+    /** ¿Pide algo que se entrega como equipo del inventario? (la línea móvil sola no lo es) */
+    public function pideEquiposFisicos(): bool
+    {
+        return collect(array_keys(self::EQUIPOS))->contains(fn (string $campo) => (bool) $this->{$campo})
+            || $this->telefonia === 'linea_y_equipo';
+    }
+
     /**
      * @return list<string>
      */

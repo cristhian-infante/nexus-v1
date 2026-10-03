@@ -110,7 +110,9 @@ class AsignacionController extends Controller implements HasMiddleware
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Equipo asignado correctamente.',
+            'message' => $asignacion->solicitud
+                ? "Equipo asignado y registrado en la solicitud {$asignacion->solicitud->codigo}."
+                : 'Equipo asignado correctamente.',
         ]);
 
         return redirect()->back();

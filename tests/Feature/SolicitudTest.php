@@ -10,8 +10,10 @@ use App\Models\ModuloSiga;
 use App\Models\Persona;
 use App\Models\Sede;
 use App\Models\Solicitud;
+use App\Models\SolicitudEquipo;
 use App\Models\User;
 use App\Notifications\SolicitudNotificacion;
+use App\Services\Inventario\Asignacion\AsignacionService;
 use Database\Seeders\TicketsSeeder;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\PermissionRegistrar;
@@ -228,6 +230,56 @@ test('TI vincula al atender la asignación de equipo de la persona', function ()
     expect($asignacion->fresh()->solicitud_id)->toBe($solicitud->id);
 
     $this->actingAs($this->tecnico)->delete(route('soporte.solicitudes.asignaciones.desvincular', [$solicitud, $asignacion]));
+    expect($asignacion->fresh()->solicitud_id)->toBeNull();
+});
+
+test('una solicitud de equipos no se completa sin registrar con qué equipos se atendió', function () {
+    $persona = Persona::create(['numero_documento' => '44556677', 'nombres' => 'Ana', 'apellidos' => 'Empleada']);
+    $this->empleado->update(['persona_id' => $persona->id]);
+    $solicitud = Solicitud::factory()->aprobada()->create(['solicitante_id' => $this->empleado->id, 'atendido_por' => $this->tecnico->id]);
+    SolicitudEquipo::create(['solicitud_id' => $solicitud->id, 'laptop' => true, 'telefonia' => 'ninguna']);
+
+    $this->actingAs($this->tecnico)->get(route('soporte.solicitudes.show', $solicitud))
+        ->assertInertia(fn ($page) => $page->where('solicitud.pide_equipos', true));
+
+    $this->actingAs($this->tecnico)->post(route('soporte.solicitudes.completar', $solicitud))->assertSessionHasErrors('equipos');
+    expect($solicitud->fresh()->estado)->toBe(EstadoSolicitud::Aprobada);
+
+    $asignacion = Asignacion::create(['equipo_id' => Equipo::create(['etiqueta' => 'OSF-LAP-0300'])->id, 'persona_id' => $persona->id, 'fecha_asignacion' => now()]);
+    $this->actingAs($this->tecnico)->post(route('soporte.solicitudes.asignaciones.vincular', [$solicitud, $asignacion]));
+
+    $this->actingAs($this->tecnico)->post(route('soporte.solicitudes.completar', $solicitud))->assertSessionHasNoErrors();
+    expect($solicitud->fresh()->estado)->toBe(EstadoSolicitud::Completada);
+});
+
+test('al asignar un equipo a la persona queda vinculado solo a su solicitud de equipos pendiente', function () {
+    $persona = Persona::create(['numero_documento' => '44556677', 'nombres' => 'Ana', 'apellidos' => 'Empleada']);
+    $this->empleado->update(['persona_id' => $persona->id]);
+    $suya = Solicitud::factory()->aprobada()->create(['solicitante_id' => $this->empleado->id]);
+    SolicitudEquipo::create(['solicitud_id' => $suya->id, 'laptop' => true, 'telefonia' => 'ninguna']);
+    // Una de otra persona y una sin equipos no cuentan
+    SolicitudEquipo::create(['solicitud_id' => Solicitud::factory()->aprobada()->create()->id, 'pc' => true, 'telefonia' => 'ninguna']);
+    Solicitud::factory()->aprobada()->create(['solicitante_id' => $this->empleado->id]);
+
+    $asignacion = Asignacion::create(['equipo_id' => Equipo::create(['etiqueta' => 'OSF-LAP-0301'])->id, 'persona_id' => $persona->id, 'fecha_asignacion' => now()]);
+    $this->actingAs($this->tecnico);
+    (fn () => $this->vincularASolicitudPendiente($asignacion, $persona))->call(app(AsignacionService::class));
+
+    expect($asignacion->fresh()->solicitud_id)->toBe($suya->id)
+        ->and($suya->historial()->where('accion', 'asignacion_vinculada')->exists())->toBeTrue();
+});
+
+test('si la persona tiene dos solicitudes de equipos pendientes no se adivina a cuál vincular', function () {
+    $persona = Persona::create(['numero_documento' => '44556677', 'nombres' => 'Ana', 'apellidos' => 'Empleada']);
+    $this->empleado->update(['persona_id' => $persona->id]);
+    foreach ([1, 2] as $_) {
+        SolicitudEquipo::create(['solicitud_id' => Solicitud::factory()->aprobada()->create(['solicitante_id' => $this->empleado->id])->id, 'laptop' => true, 'telefonia' => 'ninguna']);
+    }
+
+    $asignacion = Asignacion::create(['equipo_id' => Equipo::create(['etiqueta' => 'OSF-LAP-0302'])->id, 'persona_id' => $persona->id, 'fecha_asignacion' => now()]);
+    $this->actingAs($this->tecnico);
+    (fn () => $this->vincularASolicitudPendiente($asignacion, $persona))->call(app(AsignacionService::class));
+
     expect($asignacion->fresh()->solicitud_id)->toBeNull();
 });
 

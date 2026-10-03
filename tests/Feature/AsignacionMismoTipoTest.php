@@ -5,6 +5,8 @@ use App\Models\Equipo;
 use App\Models\Persona;
 use App\Models\TipoActivo;
 use App\Models\User;
+use App\Services\Inventario\Asignacion\AsignacionService;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     $this->laptop = TipoActivo::create(['nombre' => 'Laptop', 'abreviatura' => 'LAP']);
@@ -39,3 +41,15 @@ test('el aviso al buscar a la persona depende del tipo del equipo que se va a as
         ->assertOk()
         ->assertJsonPath('tiene_asignacion', false);
 });
+
+test('se puede asignar un equipo disponible o reservado, pero no uno inoperativo', function () {
+    $validar = fn (Equipo $equipo) => (fn () => $this->validarEquipo($equipo->id))->call(app(AsignacionService::class));
+
+    $reservado = Equipo::create(['etiqueta' => 'OSF-LAP-0003', 'tipo_activo_id' => $this->laptop->id, 'estado' => 'RESERVADO']);
+    $inoperativo = Equipo::create(['etiqueta' => 'OSF-LAP-0004', 'tipo_activo_id' => $this->laptop->id, 'estado' => 'INOPERATIVO']);
+
+    expect($validar($this->celularNuevo)->id)->toBe($this->celularNuevo->id)
+        ->and($validar($reservado)->id)->toBe($reservado->id);
+
+    $validar($inoperativo);
+})->throws(ValidationException::class, 'Solo se asignan equipos disponibles o reservados');

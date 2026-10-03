@@ -61,6 +61,8 @@ export type SolicitudDetalle = SolicitudFila & {
     completada_at: string | null;
     notas_atencion: string | null;
     bloques: Bloques;
+    /** Pide equipos del inventario: debe registrar con cuáles se atendió antes de completarse */
+    pide_equipos: boolean;
     asignaciones: {
         id: number;
         equipo: string | null;

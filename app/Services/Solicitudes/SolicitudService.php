@@ -165,6 +165,13 @@ class SolicitudService
 
     public function completar(Solicitud $solicitud, User $user, ?string $notas): Solicitud
     {
+        // Si pidió equipos, la solicitud tiene que decir con cuáles se atendió
+        if ($solicitud->equipo?->pideEquiposFisicos() && $solicitud->asignaciones()->doesntExist()) {
+            throw ValidationException::withMessages([
+                'equipos' => 'Registra qué equipos se entregaron antes de completar: asígnalos desde Inventario o vincula una asignación de la persona.',
+            ]);
+        }
+
         DB::transaction(function () use ($solicitud, $user, $notas) {
             $solicitud->update([
                 'estado' => EstadoSolicitud::Completada,

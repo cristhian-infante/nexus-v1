@@ -6,7 +6,9 @@ use App\Models\Asignacion;
 use App\Models\Equipo;
 use App\Models\Evidencia;
 use App\Models\Persona;
+use App\Models\Solicitud;
 use App\Services\Actas\ActaService;
+use App\Services\Solicitudes\SolicitudService;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -183,6 +185,8 @@ class AsignacionService
 
                 $equipo->update($datosEquipo);
 
+                $this->vincularASolicitudPendiente($asignacion, $persona);
+
                 // Crear acta automáticamente
                 $acta = $this->actaService->crearActaEntrega(
                     $asignacion,
@@ -251,6 +255,7 @@ class AsignacionService
                     'motivo_devolucion' => $datos['motivo_devolucion'] ?? null,
                     'estado_fisico' => $datos['estado_fisico'] ?? null,
                     'accesorios' => $datos['accesorios'] ?? [],
+                    ...$this->datosAveria($datos),
                 ],
                 $datos['notas'] ?? null
             );
@@ -323,6 +328,39 @@ class AsignacionService
     //  HELPERS PRIVADOS
     // =========================================================
 
+    /**
+     * Si la persona tiene UNA solicitud de equipos aprobada o en atención, la asignación queda
+     * vinculada a ella: así la solicitud muestra con qué equipos se atendió. Con varias no se
+     * adivina: TI la vincula a mano desde la solicitud.
+     */
+    private function vincularASolicitudPendiente(Asignacion $asignacion, Persona $persona): void
+    {
+        $pendientes = Solicitud::deEquiposPendientesPara($persona)->limit(2)->get();
+
+        if ($pendientes->count() === 1 && auth()->user()) {
+            app(SolicitudService::class)->vincularAsignacion($pendientes->first(), $asignacion->load('equipo'), auth()->user());
+        }
+    }
+
+    /**
+     * Causa y costo de una avería. Fuera de una avería no se guardan, y el costo solo si la
+     * causa fue el usuario (aunque el formulario haya enviado algo).
+     *
+     * @return array{causa_averia: string|null, costo_reparacion: float|null, moneda_reparacion: string|null}
+     */
+    private function datosAveria(array $datos): array
+    {
+        $esAveria = ($datos['motivo_devolucion'] ?? null) === 'AVERIA';
+        $causa = $esAveria ? ($datos['causa_averia'] ?? null) : null;
+        $cobra = $causa === 'ERROR_USUARIO';
+
+        return [
+            'causa_averia' => $causa,
+            'costo_reparacion' => $cobra ? (float) $datos['costo_reparacion'] : null,
+            'moneda_reparacion' => $cobra ? ($datos['moneda_reparacion'] ?? 'PEN') : null,
+        ];
+    }
+
     private function validarEquipo(int $equipoId): Equipo
     {
         $equipo = Equipo::find($equipoId);
@@ -333,9 +371,9 @@ class AsignacionService
             ]);
         }
 
-        if ($equipo->estado !== 'DISPONIBLE') {
+        if (! in_array($equipo->estado, Equipo::ESTADOS_ASIGNABLES, true)) {
             throw ValidationException::withMessages([
-                'equipo_id' => "El equipo no está disponible. Estado: {$equipo->estado}.",
+                'equipo_id' => "El equipo no se puede asignar: está {$equipo->estado}. Solo se asignan equipos disponibles o reservados.",
             ]);
         }
 

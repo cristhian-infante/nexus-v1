@@ -392,6 +392,9 @@ export default function SolicitudesShow({
     const confirmar = useConfirmStore((s) => s.confirm);
     const [rechazarOpen, setRechazarOpen] = useState(false);
     const [completarOpen, setCompletarOpen] = useState(false);
+    // Una solicitud de equipos no se completa sin decir con qué equipos se atendió
+    const faltanEquipos =
+        solicitud.pide_equipos && solicitud.asignaciones.length === 0;
     const [tecnicoId, setTecnicoId] = useState<string>('');
 
     const cancelar = () =>
@@ -652,22 +655,32 @@ export default function SolicitudesShow({
                                         </Button>
                                     )}
                                     {puede.completar && (
-                                        <Button
-                                            className="w-full"
-                                            onClick={() =>
-                                                setCompletarOpen(true)
-                                            }
-                                        >
-                                            <CircleCheckBig className="mr-1.5 h-4 w-4" />{' '}
-                                            Marcar como completada
-                                        </Button>
+                                        <>
+                                            <Button
+                                                className="w-full"
+                                                disabled={faltanEquipos}
+                                                onClick={() =>
+                                                    setCompletarOpen(true)
+                                                }
+                                            >
+                                                <CircleCheckBig className="mr-1.5 h-4 w-4" />{' '}
+                                                Marcar como completada
+                                            </Button>
+                                            {faltanEquipos && (
+                                                <p className="text-center text-xs text-amber-600 dark:text-amber-400">
+                                                    Antes registra con qué
+                                                    equipos se atendió.
+                                                </p>
+                                            )}
+                                        </>
                                     )}
                                 </CardContent>
                             </Card>
                         )}
 
-                        {/* Equipos entregados por esta solicitud */}
-                        {(solicitud.asignaciones.length > 0 ||
+                        {/* Equipos con los que se atendió: siempre visible si la solicitud pide equipos */}
+                        {(solicitud.pide_equipos ||
+                            solicitud.asignaciones.length > 0 ||
                             (puede.atender &&
                                 asignacionesDisponibles.length > 0)) && (
                             <Card className="gap-0 overflow-hidden py-0 shadow-xs">
@@ -678,13 +691,49 @@ export default function SolicitudesShow({
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-2 px-4 py-3">
+                                    {solicitud.asignaciones.length === 0 && (
+                                        <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+                                            {puede.atender ? (
+                                                <>
+                                                    Aún no se registra qué
+                                                    equipos se entregaron.
+                                                    Asígnalos desde Inventario a
+                                                    esta persona: quedan
+                                                    vinculados a la solicitud
+                                                    solos.
+                                                    <Link
+                                                        href={inventario.equipos.index(
+                                                            {
+                                                                query: {
+                                                                    estado: 'DISPONIBLE',
+                                                                },
+                                                            },
+                                                        )}
+                                                        className="mt-1.5 flex items-center gap-1 font-medium text-primary hover:underline"
+                                                    >
+                                                        <Link2 className="size-3.5" />{' '}
+                                                        Ver equipos disponibles
+                                                    </Link>
+                                                </>
+                                            ) : (
+                                                'TI todavía no registra los equipos entregados.'
+                                            )}
+                                        </div>
+                                    )}
                                     {solicitud.asignaciones.map((a) => (
                                         <div
                                             key={a.id}
                                             className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
                                         >
-                                            <span className="font-mono">
-                                                {a.equipo}
+                                            <span className="min-w-0">
+                                                <span className="block font-mono">
+                                                    {a.equipo}
+                                                </span>
+                                                {a.fecha && (
+                                                    <span className="text-xs text-muted-foreground">
+                                                        Entregado el {a.fecha}
+                                                    </span>
+                                                )}
                                             </span>
                                             <span className="flex items-center gap-1">
                                                 {a.acta_id && (

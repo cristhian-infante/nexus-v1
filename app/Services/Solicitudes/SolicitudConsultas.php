@@ -125,6 +125,7 @@ class SolicitudConsultas
                 'completada_at' => $solicitud->completada_at?->toIso8601String(),
                 'notas_atencion' => $solicitud->notas_atencion,
                 'bloques' => $this->bloques($solicitud),
+                'pide_equipos' => (bool) $solicitud->equipo?->pideEquiposFisicos(),
                 'asignaciones' => $solicitud->asignaciones->map(fn (Asignacion $a) => [
                     'id' => $a->id,
                     'equipo' => $a->equipo?->etiqueta,
