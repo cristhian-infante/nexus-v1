@@ -4,15 +4,17 @@ namespace App\Http\Controllers\Actas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Acta;
+use App\Models\Equipo;
 use App\Services\Actas\ActaService;
 use App\Services\Actas\HashService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\JsonResponse;
 
 class ActaController extends Controller implements HasMiddleware
 {
@@ -46,8 +48,8 @@ class ActaController extends Controller implements HasMiddleware
         $estado = $request->input('estado', 'PENDIENTE');
 
         $actas = Acta::query()
-            ->whereHas('asignacion', fn($q) => $q->where('persona_id', $personaId))
-            ->when($estado, fn($q) => $q->where('estado_aprobacion', $estado))
+            ->whereHas('asignacion', fn ($q) => $q->where('persona_id', $personaId))
+            ->when($estado, fn ($q) => $q->where('estado_aprobacion', $estado))
             ->with([
                 'asignacion.equipo.fabricante:id,nombre',
                 'asignacion.equipo.modelo:id,nombre',
@@ -60,18 +62,18 @@ class ActaController extends Controller implements HasMiddleware
             ->withQueryString();
 
         $conteos = [
-            'pendientes' => Acta::whereHas('asignacion', fn($q) => $q->where('persona_id', $personaId))
+            'pendientes' => Acta::whereHas('asignacion', fn ($q) => $q->where('persona_id', $personaId))
                 ->pendientes()->count(),
-            'aprobadas'  => Acta::whereHas('asignacion', fn($q) => $q->where('persona_id', $personaId))
+            'aprobadas' => Acta::whereHas('asignacion', fn ($q) => $q->where('persona_id', $personaId))
                 ->aprobadas()->count(),
-            'rechazadas' => Acta::whereHas('asignacion', fn($q) => $q->where('persona_id', $personaId))
+            'rechazadas' => Acta::whereHas('asignacion', fn ($q) => $q->where('persona_id', $personaId))
                 ->rechazadas()->count(),
         ];
 
         return Inertia::render('inventario/actas/index', [
-            'actas'   => $actas,
+            'actas' => $actas,
             'conteos' => $conteos,
-            'estado'  => $estado,
+            'estado' => $estado,
         ]);
     }
 
@@ -83,13 +85,13 @@ class ActaController extends Controller implements HasMiddleware
         $filtros = $request->only(['tipo_documento', 'estado_aprobacion', 'buscar']);
 
         $actas = Acta::query()
-            ->when($filtros['tipo_documento'] ?? null, fn($q, $t) => $q->where('tipo_documento', $t))
-            ->when($filtros['estado_aprobacion'] ?? null, fn($q, $e) => $q->where('estado_aprobacion', $e))
+            ->when($filtros['tipo_documento'] ?? null, fn ($q, $t) => $q->where('tipo_documento', $t))
+            ->when($filtros['estado_aprobacion'] ?? null, fn ($q, $e) => $q->where('estado_aprobacion', $e))
             ->when($filtros['buscar'] ?? null, function ($q, $buscar) {
                 $q->where(function ($sub) use ($buscar) {
                     $sub->where('codigo_documento', 'LIKE', "%{$buscar}%")
-                        ->orWhereHas('asignacion.equipo', fn($e) => $e->where('etiqueta', 'LIKE', "%{$buscar}%"))
-                        ->orWhereHas('asignacion.persona', fn($p) => $p
+                        ->orWhereHas('asignacion.equipo', fn ($e) => $e->where('etiqueta', 'LIKE', "%{$buscar}%"))
+                        ->orWhereHas('asignacion.persona', fn ($p) => $p
                             ->where('nombres', 'LIKE', "%{$buscar}%")
                             ->orWhere('apellidos', 'LIKE', "%{$buscar}%"));
                 });
@@ -109,22 +111,22 @@ class ActaController extends Controller implements HasMiddleware
 
         $stats = [
             'pendientes' => Acta::pendientes()->count(),
-            'aprobadas'  => Acta::aprobadas()->count(),
+            'aprobadas' => Acta::aprobadas()->count(),
             'rechazadas' => Acta::rechazadas()->count(),
-            'total'      => Acta::count(),
+            'total' => Acta::count(),
         ];
 
         return Inertia::render('inventario/actas/admin/index', [
-            'actas'   => $actas,
+            'actas' => $actas,
             'filtros' => $filtros,
-            'stats'   => $stats,
+            'stats' => $stats,
         ]);
     }
 
     /**
      * Detalle del acta. Aquí el usuario revisa y aprueba/rechaza.
      */
-    public function show(Request $request, Acta $acta): Response | JsonResponse
+    public function show(Request $request, Acta $acta): Response|JsonResponse
     {
         $this->authorize('view', $acta);
 
@@ -142,13 +144,13 @@ class ActaController extends Controller implements HasMiddleware
             'evidencias:id,acta_id,categoria,ruta_archivo,disco',
             'aprobadoPor:id,name',
             'rechazadoPor:id,name',
-            'creador:id,name', 
+            'creador:id,name',
             'actaAnterior:id,codigo_documento,version',
             'actasPosteriores:id,codigo_documento,version,acta_anterior_id',
         ]);
-        $acta->asignacion?->equipo?->append(\App\Models\Equipo::SOFTWARE_APPENDS);
+        $acta->asignacion?->equipo?->append(Equipo::SOFTWARE_APPENDS);
 
-        //return response()->json($acta);
+        // return response()->json($acta);
         return Inertia::render('inventario/actas/show', [
             'acta' => $acta,
         ]);
@@ -162,11 +164,11 @@ class ActaController extends Controller implements HasMiddleware
         $this->authorize('aprobar', $acta);
 
         $validated = $request->validate([
-            'firma_base64'          => ['required', 'string', 'regex:~^data:image/(png|jpeg|jpg);base64,~'],
+            'firma_base64' => ['required', 'string', 'regex:~^data:image/(png|jpeg|jpg);base64,~'],
             'observaciones_usuario' => 'nullable|string|max:1000',
         ], [
             'firma_base64.required' => 'Debes firmar el acta antes de aprobarla.',
-            'firma_base64.regex'    => 'La firma no tiene un formato válido.',
+            'firma_base64.regex' => 'La firma no tiene un formato válido.',
         ]);
 
         // Guardar firma
@@ -184,7 +186,7 @@ class ActaController extends Controller implements HasMiddleware
         );
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Acta aprobada correctamente.',
         ]);
 
@@ -203,9 +205,9 @@ class ActaController extends Controller implements HasMiddleware
         ]);
 
         $this->actaService->rechazar($acta, $validated['motivo_rechazo']);
-              
+
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => 'Acta rechazada. Se notificará al administrador.',
         ]);
 
@@ -221,21 +223,21 @@ class ActaController extends Controller implements HasMiddleware
 
         $validated = $request->validate([
             'observaciones_admin' => 'nullable|string|max:1000',
-            'checklist'           => 'nullable|array',
-            'checklist.*'         => 'boolean',
-            'motivo_devolucion'   => 'nullable|string|max:100',
-            'estado_fisico'       => 'nullable|in:BUENO,REGULAR,DAÑADO',
-            'accesorios'          => 'nullable|array',
+            'checklist' => 'nullable|array',
+            'checklist.*' => 'boolean',
+            'motivo_devolucion' => 'nullable|string|max:100',
+            'estado_fisico' => 'nullable|in:BUENO,REGULAR,DAÑADO',
+            'accesorios' => 'nullable|array',
         ]);
 
         $nuevaActa = $this->actaService->regenerar($acta, $validated);
 
         Inertia::flash('toast', [
-            'type'    => 'success',
+            'type' => 'success',
             'message' => "Acta regenerada como versión {$nuevaActa->version}.",
         ]);
 
-        return redirect()->route('actas.show', $nuevaActa);
+        return redirect()->route('inventario.actas.show', $nuevaActa);
     }
 
     /**
@@ -260,7 +262,7 @@ class ActaController extends Controller implements HasMiddleware
             'creador',
         ]);
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.acta', [
+        $pdf = Pdf::loadView('pdf.acta', [
             'acta' => $acta,
         ]);
 
@@ -281,7 +283,7 @@ class ActaController extends Controller implements HasMiddleware
             abort(422, 'La firma no es una imagen válida.');
         }
 
-        $nombreArchivo = "firmas/{$codigoActa}_" . now()->format('YmdHis') . '.png';
+        $nombreArchivo = "firmas/{$codigoActa}_".now()->format('YmdHis').'.png';
         Storage::disk('uploads')->put($nombreArchivo, $imagen);
 
         return $nombreArchivo;

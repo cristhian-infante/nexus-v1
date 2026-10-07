@@ -12,6 +12,7 @@ use App\Http\Controllers\Inventario\FabricanteController;
 use App\Http\Controllers\Inventario\FirmaUsuarioController;
 use App\Http\Controllers\Inventario\ModeloController;
 use App\Http\Controllers\Inventario\TipoActivoController;
+use App\Http\Controllers\Inventario\VentaController;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\Operaciones\CompraController;
 use App\Http\Controllers\Operaciones\TipoCambioController;
@@ -136,6 +137,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::get('equipos/ultima-etiqueta', [EquipoController::class, 'ultimaEtiqueta'])->name('equipos.ultima-etiqueta');
         Route::get('equipos/etiquetas', [EquipoController::class, 'etiquetas'])->name('equipos.etiquetas');
         Route::patch('equipos/{equipo}/cambiar-estado', [EquipoController::class, 'toggleStatus'])->name('equipos.cambiar-estado');
+        Route::post('equipos/{equipo}/vender', [VentaController::class, 'store'])->name('equipos.vender');
         Route::patch('equipos/{equipo}/restaurar', [EquipoController::class, 'restore'])->name('equipos.restaurar');
         Route::delete('equipos/{equipo}/eliminar-definitivo', [EquipoController::class, 'forceDelete'])->name('equipos.eliminar-definitivo');
 
@@ -186,6 +188,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
             Route::post('{acta}/aprobar', [ActaController::class, 'aprobar'])->name('aprobar');
             Route::post('{acta}/rechazar', [ActaController::class, 'rechazar'])->name('rechazar');
             Route::post('{acta}/regenerar', [ActaController::class, 'regenerar'])->name('regenerar');
+            Route::post('{acta}/anular-venta', [VentaController::class, 'anular'])->name('anular-venta');
             Route::get('{acta}/pdf', [ActaController::class, 'descargarPdf'])->name('pdf');
             // // ⚠️ SOLO DESARROLLO — previsualizar el Blade como HTML
             // Route::get('{acta}/preview', function (App\Models\Acta $acta) {

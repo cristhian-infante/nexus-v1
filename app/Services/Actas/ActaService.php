@@ -5,6 +5,7 @@ namespace App\Services\Actas;
 use App\Models\Acta;
 use App\Models\Asignacion;
 use App\Models\Firma;
+use App\Services\Inventario\Ventas\VentaService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -81,6 +82,34 @@ class ActaService
      *
      * @param  array  $datos  ['motivo_devolucion' => ..., 'estado_fisico' => ..., 'accesorios' => [...]]
      */
+    /**
+     * Acta de venta (OSFC-TI-FT-06): precio y cronograma de descuento; la firma el comprador.
+     *
+     * @param  list<array{item: int, periodo: string, monto: float}>  $cronograma
+     */
+    public function crearActaVenta(Asignacion $asignacion, float $precio, array $cronograma, ?string $observaciones = null): Acta
+    {
+        return DB::transaction(function () use ($asignacion, $precio, $cronograma, $observaciones) {
+            $acta = Acta::create([
+                'asignacion_id' => $asignacion->id,
+                'tipo_documento' => Acta::TIPO_VENTA,
+                'codigo_documento' => $this->codigoService->generar($asignacion->persona?->empresa_id, Acta::TIPO_VENTA),
+                'version' => 1,
+                'estado_aprobacion' => Acta::ESTADO_PENDIENTE,
+                'snapshot_datos' => $this->snapshotService->construir($asignacion),
+                'precio_venta' => $precio,
+                'moneda_venta' => 'PEN',
+                'cronograma_venta' => $cronograma,
+                'observaciones_admin' => $observaciones,
+                'creado_por' => auth()->id(),
+            ]);
+
+            Log::info('Acta de venta creada', ['acta_id' => $acta->id, 'codigo' => $acta->codigo_documento, 'asig_id' => $asignacion->id]);
+
+            return $acta;
+        });
+    }
+
     public function crearActaDevolucion(
         Asignacion $asignacion,
         array $datos = [],
@@ -157,7 +186,11 @@ class ActaService
             ]);
 
             // 2. Crear la firma
-            $tipoFirma = $acta->esEntrega() ? Firma::TIPO_ENTREGA : Firma::TIPO_DEVOLUCION;
+            $tipoFirma = match (true) {
+                $acta->esEntrega() => Firma::TIPO_ENTREGA,
+                $acta->esVenta() => Firma::TIPO_VENTA,
+                default => Firma::TIPO_DEVOLUCION,
+            };
 
             Firma::create([
                 'acta_id' => $acta->id,
@@ -180,6 +213,11 @@ class ActaService
             $acta->update([
                 'hash_documento' => $hash,
             ]);
+
+            // Venta firmada: el equipo queda vendido (INACTIVO)
+            if ($acta->esVenta()) {
+                app(VentaService::class)->completar($acta);
+            }
 
             Log::info('Acta aprobada', [
                 'acta_id' => $acta->id,
@@ -212,6 +250,11 @@ class ActaService
                 'actualizado_por' => $userId,
             ]);
 
+            // Venta rechazada o anulada: no se concreta y el equipo vuelve a estar disponible
+            if ($acta->esVenta()) {
+                app(VentaService::class)->revertir($acta, $motivo);
+            }
+
             Log::warning('Acta rechazada', [
                 'acta_id' => $acta->id,
                 'codigo' => $acta->codigo_documento,
@@ -233,6 +276,11 @@ class ActaService
     {
         if (! $actaRechazada->estaRechazada()) {
             throw new \Exception('Solo se pueden regenerar actas rechazadas.');
+        }
+
+        // Una venta rechazada ya liberó el equipo: si se vuelve a vender, es una venta nueva
+        if ($actaRechazada->esVenta()) {
+            throw new \Exception('Una venta rechazada no se regenera: registra una venta nueva desde Equipos.');
         }
 
         return DB::transaction(function () use ($actaRechazada, $cambios) {

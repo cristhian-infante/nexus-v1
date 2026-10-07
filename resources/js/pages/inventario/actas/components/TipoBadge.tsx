@@ -1,6 +1,6 @@
 // resources/js/pages/inventario/actas/components/TipoBadge.tsx
 import { Badge } from '@/components/ui/badge';
-import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, BadgeDollarSign } from 'lucide-react';
 import { TipoDocumento } from '../types/types';
 
 interface Props {
@@ -20,6 +20,11 @@ const CONFIG: Record<
         icon: ArrowDownToLine,
         className: 'bg-purple-100 text-purple-700 border-purple-200',
         label: 'Devolución',
+    },
+    VENTA: {
+        icon: BadgeDollarSign,
+        className: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        label: 'Venta',
     },
 };
 

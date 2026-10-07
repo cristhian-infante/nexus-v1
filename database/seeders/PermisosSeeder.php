@@ -171,6 +171,7 @@ class PermisosSeeder extends Seeder
             'inventario.equipos.eliminar-definitivo',
             'inventario.equipos.cambiar-estado',
             'inventario.equipos.asignar',
+            'inventario.equipos.vender',
             'inventario.equipos.reservar',
             'inventario.equipos.reparacion',
             'inventario.equipos.devolver',

@@ -66,7 +66,15 @@ export function ActaFactsStrip({ acta }: Props) {
 
     const esDevolucion = acta.tipo_documento === 'DEVOLUCION';
 
-    if (esDevolucion) {
+    if (acta.tipo_documento === 'VENTA') {
+        const cuotas = acta.cronograma_venta ?? [];
+        items.push({
+            label: 'Precio de venta',
+            value: new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(Number(acta.precio_venta ?? 0)),
+            sub: cuotas.length ? `En ${cuotas.length} ${cuotas.length === 1 ? 'cuota' : 'cuotas'} por planilla` : undefined,
+            warn: true,
+        });
+    } else if (esDevolucion) {
         // Devolución: lo que importa es si hay que cobrar la reparación
         const cobra =
             acta.causa_averia === 'ERROR_USUARIO' &&

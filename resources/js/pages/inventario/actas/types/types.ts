@@ -1,6 +1,6 @@
 // resources/js/pages/inventario/actas/types/types.ts
 
-export type TipoDocumento = 'ENTREGA' | 'DEVOLUCION';
+export type TipoDocumento = 'ENTREGA' | 'DEVOLUCION' | 'VENTA';
 export type EstadoAprobacion = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
 export type EstadoFisicoEquipo = 'BUENO' | 'REGULAR' | 'DAÑADO';
 
@@ -36,6 +36,11 @@ export interface Acta {
     causa_averia: 'FALLA_EQUIPO' | 'ERROR_USUARIO' | null;
     costo_reparacion: string | null;
     moneda_reparacion: 'PEN' | 'USD' | null;
+
+    // Datos específicos de venta (formato OSFC-TI-FT-06)
+    precio_venta?: string | null;
+    moneda_venta?: string | null;
+    cronograma_venta?: { item: number; periodo: string; monto: number }[] | null;
 
     // Aprobación
     aprobado_por: number | null;

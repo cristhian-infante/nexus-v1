@@ -16,6 +16,7 @@
     import { ActaFirmas } from './components/ActaFirmas';
     import { ActaChecklist } from './components/ActaChecklist';
     import { ActaDevolucion } from './components/ActaDevolucion';
+    import { ActaVenta, AnularVentaButton } from './components/ActaVenta';
     import { ActaInfoCard } from './components/ActaInfoCard';
     import { ActaFactsStrip } from './components/ActaFactsStrip';
     import { ActaTimeline } from './components/ActaTimeline';
@@ -103,7 +104,11 @@
                                     </Button>
                                 </>
                             )}
-                            {estaRechazada && can('inventario.actas.regenerar') && (
+                            {estaPendiente && acta.tipo_documento === 'VENTA' && can('inventario.equipos.vender') && (
+                                <AnularVentaButton acta={acta} />
+                            )}
+                            {/* Una venta rechazada no se regenera: se registra una venta nueva */}
+                            {estaRechazada && acta.tipo_documento !== 'VENTA' && can('inventario.actas.regenerar') && (
                                 <Button
                                     onClick={() => setRegenerarOpen(true)}
                                     className="bg-amber-600 hover:bg-amber-700"
@@ -147,6 +152,8 @@
                             <ActaInfoCard acta={acta} />
 
                             {acta.tipo_documento === 'DEVOLUCION' && <ActaDevolucion acta={acta} />}
+
+                            {acta.tipo_documento === 'VENTA' && <ActaVenta acta={acta} />}
 
                             {acta.tipo_documento === 'ENTREGA' && (
                                 <ActaChecklist checklist={acta.checklist_configuracion} />

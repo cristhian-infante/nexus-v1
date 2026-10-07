@@ -364,6 +364,11 @@
         : ['titulo' => 'Recibido por:', 'nombre' => $nombreReceptor, 'imagen' => $imgReceptor];
 @endphp
 
+{{-- Venta: formato OSFC-TI-FT-06 (usa las mismas firmas y datos del snapshot) --}}
+@if($acta->esVenta())
+    @include('pdf.partials.acta-venta')
+@else
+
 {{-- ============================================================ --}}
 {{--  PÁGINA 1                                                    --}}
 {{-- ============================================================ --}}
@@ -590,6 +595,7 @@
 </div>
 @endunless
 
+@endif
 
 </body>
 </html>

@@ -15,6 +15,8 @@ import {
     CircleSlash,
     Power,
     Printer,
+    BadgeDollarSign,
+    FileSignature,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -35,6 +37,7 @@ import AsignarEquipoDialog from "@/pages/inventario/asignaciones/components/dial
 import DevolverEquipoDialog from "@/pages/inventario/asignaciones/components/dialogs/DevolverEquipoDialog";
 import { EstadoChangeDialog } from "../dialogs/EstadoChangeDialog";
 import { ImprimirEtiquetasDialog } from "../etiquetas/ImprimirEtiquetasDialog";
+import { VenderEquipoDialog } from "../dialogs/VenderEquipoDialog";
 import { Equipo } from "../../types";
 
 interface ActionMenuProps {
@@ -71,10 +74,13 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
     const [dialogOpenDevolver, setDialogOpenDevolver] = useState(false);
     const [selectedEquipo, setSelectedEquipo] = useState<Equipo | null>(null);
     const [etiquetaOpen, setEtiquetaOpen] = useState(false);
+    const [venderOpen, setVenderOpen] = useState(false);
 
     const estado = equipo.estado;
     const isDisponible = estado === ESTADOS.DISPONIBLE;
     const isReservado = estado === ESTADOS.RESERVADO;
+    // Reservado por una venta en curso: ya tiene comprador, no se asigna ni se libera desde aquí
+    const isReservadoPorVenta = isReservado && (equipo.asignacion_actual as { tipo_asignacion?: string } | null)?.tipo_asignacion === "VENTA";
     const isAsignado = estado === ESTADOS.ASIGNADO;
     const isMantenimiento = estado === ESTADOS.EN_MANTENIMIENTO;
     const isReparacion = estado === ESTADOS.EN_REPARACION;
@@ -183,6 +189,16 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                                     <CalendarPlus className="mr-2 h-4 w-4" />
                                     Reservar
                                 </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    onSelect={() => {
+                                        setMenuOpen(false);
+                                        setTimeout(() => setVenderOpen(true), 50);
+                                    }}
+                                    disabled={!can("inventario.equipos.vender")}
+                                >
+                                    <BadgeDollarSign className="mr-2 h-4 w-4" />
+                                    Vender
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => abrirCambioEstado(ESTADOS.EN_MANTENIMIENTO)} disabled={!can("inventario.equipos.mantenimiento")}>
                                     <Wrench className="mr-2 h-4 w-4" />
                                     Enviar a mantenimiento
@@ -198,8 +214,21 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                             </>
                         )}
 
+                        {/* ============ RESERVADO POR VENTA ============ */}
+                        {isReservadoPorVenta && (
+                            <DropdownMenuItem
+                                onSelect={() => {
+                                    setMenuOpen(false);
+                                    router.visit(inventario.actas.admin.index({ query: { tipo_documento: "VENTA", buscar: equipo.etiqueta } }));
+                                }}
+                            >
+                                <FileSignature className="mr-2 h-4 w-4" />
+                                Venta pendiente de firma
+                            </DropdownMenuItem>
+                        )}
+
                         {/* ============ RESERVADO ============ */}
-                        {isReservado && (
+                        {isReservado && !isReservadoPorVenta && (
                             <>
                                 <DropdownMenuItem onSelect={handleAsignar} disabled={!can("inventario.equipos.asignar")}>
                                     <UserPlus className="mr-2 h-4 w-4" />
@@ -352,6 +381,9 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                     query={{ equipos: equipo.etiqueta }}
                 />
             )}
+
+            {/* Dialog: vender */}
+            {venderOpen && <VenderEquipoDialog equipo={equipo} open={venderOpen} onOpenChange={setVenderOpen} />}
 
             {/* Dialog: devolver */}
             {selectedEquipo?.asignacion_actual && dialogOpenDevolver && (

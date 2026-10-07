@@ -324,6 +324,85 @@ cambiarEstado.patch = (args: { equipo: string | { etiqueta: string } } | [equipo
     
     cambiarEstado.form = cambiarEstadoForm
 /**
+* @see \App\Http\Controllers\Inventario\VentaController::vender
+ * @see app/Http/Controllers/Inventario/VentaController.php:29
+ * @route '/inventario/equipos/{equipo}/vender'
+ */
+export const vender = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: vender.url(args, options),
+    method: 'post',
+})
+
+vender.definition = {
+    methods: ["post"],
+    url: '/inventario/equipos/{equipo}/vender',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Inventario\VentaController::vender
+ * @see app/Http/Controllers/Inventario/VentaController.php:29
+ * @route '/inventario/equipos/{equipo}/vender'
+ */
+vender.url = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { equipo: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'etiqueta' in args) {
+            args = { equipo: args.etiqueta }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    equipo: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        equipo: typeof args.equipo === 'object'
+                ? args.equipo.etiqueta
+                : args.equipo,
+                }
+
+    return vender.definition.url
+            .replace('{equipo}', parsedArgs.equipo.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Inventario\VentaController::vender
+ * @see app/Http/Controllers/Inventario/VentaController.php:29
+ * @route '/inventario/equipos/{equipo}/vender'
+ */
+vender.post = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: vender.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Inventario\VentaController::vender
+ * @see app/Http/Controllers/Inventario/VentaController.php:29
+ * @route '/inventario/equipos/{equipo}/vender'
+ */
+    const venderForm = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: vender.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Inventario\VentaController::vender
+ * @see app/Http/Controllers/Inventario/VentaController.php:29
+ * @route '/inventario/equipos/{equipo}/vender'
+ */
+        venderForm.post = (args: { equipo: string | { etiqueta: string } } | [equipo: string | { etiqueta: string } ] | string | { etiqueta: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: vender.url(args, options),
+            method: 'post',
+        })
+    
+    vender.form = venderForm
+/**
 * @see \App\Http\Controllers\Inventario\EquipoController::restaurar
  * @see app/Http/Controllers/Inventario/EquipoController.php:218
  * @route '/inventario/equipos/{equipo}/restaurar'
@@ -1112,6 +1191,7 @@ const equipos = {
 ultimaEtiqueta: Object.assign(ultimaEtiqueta, ultimaEtiqueta),
 etiquetas: Object.assign(etiquetas, etiquetas),
 cambiarEstado: Object.assign(cambiarEstado, cambiarEstado),
+vender: Object.assign(vender, vender),
 restaurar: Object.assign(restaurar, restaurar),
 eliminarDefinitivo: Object.assign(eliminarDefinitivo, eliminarDefinitivo),
 configuraciones: Object.assign(configuraciones, configuraciones),

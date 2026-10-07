@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Actas\ActaController::index
- * @see app/Http/Controllers/Actas/ActaController.php:43
+ * @see app/Http/Controllers/Actas/ActaController.php:45
  * @route '/inventario/actas'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::index
- * @see app/Http/Controllers/Actas/ActaController.php:43
+ * @see app/Http/Controllers/Actas/ActaController.php:45
  * @route '/inventario/actas'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::index
- * @see app/Http/Controllers/Actas/ActaController.php:43
+ * @see app/Http/Controllers/Actas/ActaController.php:45
  * @route '/inventario/actas'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Actas\ActaController::index
- * @see app/Http/Controllers/Actas/ActaController.php:43
+ * @see app/Http/Controllers/Actas/ActaController.php:45
  * @route '/inventario/actas'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Actas\ActaController::index
- * @see app/Http/Controllers/Actas/ActaController.php:43
+ * @see app/Http/Controllers/Actas/ActaController.php:45
  * @route '/inventario/actas'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Actas\ActaController::index
- * @see app/Http/Controllers/Actas/ActaController.php:43
+ * @see app/Http/Controllers/Actas/ActaController.php:45
  * @route '/inventario/actas'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Actas\ActaController::index
- * @see app/Http/Controllers/Actas/ActaController.php:43
+ * @see app/Http/Controllers/Actas/ActaController.php:45
  * @route '/inventario/actas'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Actas\ActaController::adminIndex
- * @see app/Http/Controllers/Actas/ActaController.php:81
+ * @see app/Http/Controllers/Actas/ActaController.php:83
  * @route '/inventario/actas/admin'
  */
 export const adminIndex = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ adminIndex.definition = {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::adminIndex
- * @see app/Http/Controllers/Actas/ActaController.php:81
+ * @see app/Http/Controllers/Actas/ActaController.php:83
  * @route '/inventario/actas/admin'
  */
 adminIndex.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ adminIndex.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::adminIndex
- * @see app/Http/Controllers/Actas/ActaController.php:81
+ * @see app/Http/Controllers/Actas/ActaController.php:83
  * @route '/inventario/actas/admin'
  */
 adminIndex.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ adminIndex.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Actas\ActaController::adminIndex
- * @see app/Http/Controllers/Actas/ActaController.php:81
+ * @see app/Http/Controllers/Actas/ActaController.php:83
  * @route '/inventario/actas/admin'
  */
 adminIndex.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ adminIndex.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Actas\ActaController::adminIndex
- * @see app/Http/Controllers/Actas/ActaController.php:81
+ * @see app/Http/Controllers/Actas/ActaController.php:83
  * @route '/inventario/actas/admin'
  */
     const adminIndexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ adminIndex.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Actas\ActaController::adminIndex
- * @see app/Http/Controllers/Actas/ActaController.php:81
+ * @see app/Http/Controllers/Actas/ActaController.php:83
  * @route '/inventario/actas/admin'
  */
         adminIndexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ adminIndex.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Actas\ActaController::adminIndex
- * @see app/Http/Controllers/Actas/ActaController.php:81
+ * @see app/Http/Controllers/Actas/ActaController.php:83
  * @route '/inventario/actas/admin'
  */
         adminIndexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ adminIndex.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     adminIndex.form = adminIndexForm
 /**
 * @see \App\Http\Controllers\Actas\ActaController::show
- * @see app/Http/Controllers/Actas/ActaController.php:127
+ * @see app/Http/Controllers/Actas/ActaController.php:129
  * @route '/inventario/actas/{acta}'
  */
 export const show = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +172,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::show
- * @see app/Http/Controllers/Actas/ActaController.php:127
+ * @see app/Http/Controllers/Actas/ActaController.php:129
  * @route '/inventario/actas/{acta}'
  */
 show.url = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ show.url = (args: { acta: number | { id: number } } | [acta: number | { id: numb
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::show
- * @see app/Http/Controllers/Actas/ActaController.php:127
+ * @see app/Http/Controllers/Actas/ActaController.php:129
  * @route '/inventario/actas/{acta}'
  */
 show.get = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -214,7 +214,7 @@ show.get = (args: { acta: number | { id: number } } | [acta: number | { id: numb
 })
 /**
 * @see \App\Http\Controllers\Actas\ActaController::show
- * @see app/Http/Controllers/Actas/ActaController.php:127
+ * @see app/Http/Controllers/Actas/ActaController.php:129
  * @route '/inventario/actas/{acta}'
  */
 show.head = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -224,7 +224,7 @@ show.head = (args: { acta: number | { id: number } } | [acta: number | { id: num
 
     /**
 * @see \App\Http\Controllers\Actas\ActaController::show
- * @see app/Http/Controllers/Actas/ActaController.php:127
+ * @see app/Http/Controllers/Actas/ActaController.php:129
  * @route '/inventario/actas/{acta}'
  */
     const showForm = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -234,7 +234,7 @@ show.head = (args: { acta: number | { id: number } } | [acta: number | { id: num
 
             /**
 * @see \App\Http\Controllers\Actas\ActaController::show
- * @see app/Http/Controllers/Actas/ActaController.php:127
+ * @see app/Http/Controllers/Actas/ActaController.php:129
  * @route '/inventario/actas/{acta}'
  */
         showForm.get = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -243,7 +243,7 @@ show.head = (args: { acta: number | { id: number } } | [acta: number | { id: num
         })
             /**
 * @see \App\Http\Controllers\Actas\ActaController::show
- * @see app/Http/Controllers/Actas/ActaController.php:127
+ * @see app/Http/Controllers/Actas/ActaController.php:129
  * @route '/inventario/actas/{acta}'
  */
         showForm.head = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -259,7 +259,7 @@ show.head = (args: { acta: number | { id: number } } | [acta: number | { id: num
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Actas\ActaController::aprobar
- * @see app/Http/Controllers/Actas/ActaController.php:160
+ * @see app/Http/Controllers/Actas/ActaController.php:162
  * @route '/inventario/actas/{acta}/aprobar'
  */
 export const aprobar = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -274,7 +274,7 @@ aprobar.definition = {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::aprobar
- * @see app/Http/Controllers/Actas/ActaController.php:160
+ * @see app/Http/Controllers/Actas/ActaController.php:162
  * @route '/inventario/actas/{acta}/aprobar'
  */
 aprobar.url = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -307,7 +307,7 @@ aprobar.url = (args: { acta: number | { id: number } } | [acta: number | { id: n
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::aprobar
- * @see app/Http/Controllers/Actas/ActaController.php:160
+ * @see app/Http/Controllers/Actas/ActaController.php:162
  * @route '/inventario/actas/{acta}/aprobar'
  */
 aprobar.post = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -317,7 +317,7 @@ aprobar.post = (args: { acta: number | { id: number } } | [acta: number | { id: 
 
     /**
 * @see \App\Http\Controllers\Actas\ActaController::aprobar
- * @see app/Http/Controllers/Actas/ActaController.php:160
+ * @see app/Http/Controllers/Actas/ActaController.php:162
  * @route '/inventario/actas/{acta}/aprobar'
  */
     const aprobarForm = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -327,7 +327,7 @@ aprobar.post = (args: { acta: number | { id: number } } | [acta: number | { id: 
 
             /**
 * @see \App\Http\Controllers\Actas\ActaController::aprobar
- * @see app/Http/Controllers/Actas/ActaController.php:160
+ * @see app/Http/Controllers/Actas/ActaController.php:162
  * @route '/inventario/actas/{acta}/aprobar'
  */
         aprobarForm.post = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -338,7 +338,7 @@ aprobar.post = (args: { acta: number | { id: number } } | [acta: number | { id: 
     aprobar.form = aprobarForm
 /**
 * @see \App\Http\Controllers\Actas\ActaController::rechazar
- * @see app/Http/Controllers/Actas/ActaController.php:197
+ * @see app/Http/Controllers/Actas/ActaController.php:199
  * @route '/inventario/actas/{acta}/rechazar'
  */
 export const rechazar = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -353,7 +353,7 @@ rechazar.definition = {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::rechazar
- * @see app/Http/Controllers/Actas/ActaController.php:197
+ * @see app/Http/Controllers/Actas/ActaController.php:199
  * @route '/inventario/actas/{acta}/rechazar'
  */
 rechazar.url = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -386,7 +386,7 @@ rechazar.url = (args: { acta: number | { id: number } } | [acta: number | { id: 
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::rechazar
- * @see app/Http/Controllers/Actas/ActaController.php:197
+ * @see app/Http/Controllers/Actas/ActaController.php:199
  * @route '/inventario/actas/{acta}/rechazar'
  */
 rechazar.post = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -396,7 +396,7 @@ rechazar.post = (args: { acta: number | { id: number } } | [acta: number | { id:
 
     /**
 * @see \App\Http\Controllers\Actas\ActaController::rechazar
- * @see app/Http/Controllers/Actas/ActaController.php:197
+ * @see app/Http/Controllers/Actas/ActaController.php:199
  * @route '/inventario/actas/{acta}/rechazar'
  */
     const rechazarForm = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -406,7 +406,7 @@ rechazar.post = (args: { acta: number | { id: number } } | [acta: number | { id:
 
             /**
 * @see \App\Http\Controllers\Actas\ActaController::rechazar
- * @see app/Http/Controllers/Actas/ActaController.php:197
+ * @see app/Http/Controllers/Actas/ActaController.php:199
  * @route '/inventario/actas/{acta}/rechazar'
  */
         rechazarForm.post = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -417,7 +417,7 @@ rechazar.post = (args: { acta: number | { id: number } } | [acta: number | { id:
     rechazar.form = rechazarForm
 /**
 * @see \App\Http\Controllers\Actas\ActaController::regenerar
- * @see app/Http/Controllers/Actas/ActaController.php:218
+ * @see app/Http/Controllers/Actas/ActaController.php:220
  * @route '/inventario/actas/{acta}/regenerar'
  */
 export const regenerar = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -432,7 +432,7 @@ regenerar.definition = {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::regenerar
- * @see app/Http/Controllers/Actas/ActaController.php:218
+ * @see app/Http/Controllers/Actas/ActaController.php:220
  * @route '/inventario/actas/{acta}/regenerar'
  */
 regenerar.url = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -465,7 +465,7 @@ regenerar.url = (args: { acta: number | { id: number } } | [acta: number | { id:
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::regenerar
- * @see app/Http/Controllers/Actas/ActaController.php:218
+ * @see app/Http/Controllers/Actas/ActaController.php:220
  * @route '/inventario/actas/{acta}/regenerar'
  */
 regenerar.post = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -475,7 +475,7 @@ regenerar.post = (args: { acta: number | { id: number } } | [acta: number | { id
 
     /**
 * @see \App\Http\Controllers\Actas\ActaController::regenerar
- * @see app/Http/Controllers/Actas/ActaController.php:218
+ * @see app/Http/Controllers/Actas/ActaController.php:220
  * @route '/inventario/actas/{acta}/regenerar'
  */
     const regenerarForm = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -485,7 +485,7 @@ regenerar.post = (args: { acta: number | { id: number } } | [acta: number | { id
 
             /**
 * @see \App\Http\Controllers\Actas\ActaController::regenerar
- * @see app/Http/Controllers/Actas/ActaController.php:218
+ * @see app/Http/Controllers/Actas/ActaController.php:220
  * @route '/inventario/actas/{acta}/regenerar'
  */
         regenerarForm.post = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -496,7 +496,7 @@ regenerar.post = (args: { acta: number | { id: number } } | [acta: number | { id
     regenerar.form = regenerarForm
 /**
 * @see \App\Http\Controllers\Actas\ActaController::descargarPdf
- * @see app/Http/Controllers/Actas/ActaController.php:244
+ * @see app/Http/Controllers/Actas/ActaController.php:246
  * @route '/inventario/actas/{acta}/pdf'
  */
 export const descargarPdf = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -511,7 +511,7 @@ descargarPdf.definition = {
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::descargarPdf
- * @see app/Http/Controllers/Actas/ActaController.php:244
+ * @see app/Http/Controllers/Actas/ActaController.php:246
  * @route '/inventario/actas/{acta}/pdf'
  */
 descargarPdf.url = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -544,7 +544,7 @@ descargarPdf.url = (args: { acta: number | { id: number } } | [acta: number | { 
 
 /**
 * @see \App\Http\Controllers\Actas\ActaController::descargarPdf
- * @see app/Http/Controllers/Actas/ActaController.php:244
+ * @see app/Http/Controllers/Actas/ActaController.php:246
  * @route '/inventario/actas/{acta}/pdf'
  */
 descargarPdf.get = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -553,7 +553,7 @@ descargarPdf.get = (args: { acta: number | { id: number } } | [acta: number | { 
 })
 /**
 * @see \App\Http\Controllers\Actas\ActaController::descargarPdf
- * @see app/Http/Controllers/Actas/ActaController.php:244
+ * @see app/Http/Controllers/Actas/ActaController.php:246
  * @route '/inventario/actas/{acta}/pdf'
  */
 descargarPdf.head = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -563,7 +563,7 @@ descargarPdf.head = (args: { acta: number | { id: number } } | [acta: number | {
 
     /**
 * @see \App\Http\Controllers\Actas\ActaController::descargarPdf
- * @see app/Http/Controllers/Actas/ActaController.php:244
+ * @see app/Http/Controllers/Actas/ActaController.php:246
  * @route '/inventario/actas/{acta}/pdf'
  */
     const descargarPdfForm = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -573,7 +573,7 @@ descargarPdf.head = (args: { acta: number | { id: number } } | [acta: number | {
 
             /**
 * @see \App\Http\Controllers\Actas\ActaController::descargarPdf
- * @see app/Http/Controllers/Actas/ActaController.php:244
+ * @see app/Http/Controllers/Actas/ActaController.php:246
  * @route '/inventario/actas/{acta}/pdf'
  */
         descargarPdfForm.get = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -582,7 +582,7 @@ descargarPdf.head = (args: { acta: number | { id: number } } | [acta: number | {
         })
             /**
 * @see \App\Http\Controllers\Actas\ActaController::descargarPdf
- * @see app/Http/Controllers/Actas/ActaController.php:244
+ * @see app/Http/Controllers/Actas/ActaController.php:246
  * @route '/inventario/actas/{acta}/pdf'
  */
         descargarPdfForm.head = (args: { acta: number | { id: number } } | [acta: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

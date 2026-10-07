@@ -83,6 +83,7 @@ export default function ActasAdminIndex({ actas, filtros, stats }: Props) {
                     <SelectItem value="todos">Todos los tipos</SelectItem>
                     <SelectItem value="ENTREGA">Entrega</SelectItem>
                     <SelectItem value="DEVOLUCION">Devolución</SelectItem>
+                    <SelectItem value="VENTA">Venta</SelectItem>
                 </SelectContent>
             </Select>
 

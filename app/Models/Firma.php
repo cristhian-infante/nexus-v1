@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Firma extends Model
 {
@@ -33,7 +33,10 @@ class Firma extends Model
 
     // === Constantes ===
     public const TIPO_ENTREGA = 'ENTREGA';
+
     public const TIPO_DEVOLUCION = 'DEVOLUCION';
+
+    public const TIPO_VENTA = 'VENTA';
 
     // ==========================================
     // RELACIONES

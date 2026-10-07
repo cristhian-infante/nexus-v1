@@ -33,6 +33,9 @@ class Acta extends Model
         'causa_averia',
         'costo_reparacion',
         'moneda_reparacion',
+        'precio_venta',
+        'moneda_venta',
+        'cronograma_venta',
         'aprobado_por',
         'fecha_aprobacion',
         'hash_documento',
@@ -48,6 +51,8 @@ class Acta extends Model
         'checklist_configuracion' => 'array',
         'accesorios_devueltos' => 'array',
         'costo_reparacion' => 'decimal:2',
+        'precio_venta' => 'decimal:2',
+        'cronograma_venta' => 'array',
         'fecha_rechazo' => 'datetime',
         'fecha_aprobacion' => 'datetime',
         'version' => 'integer',
@@ -63,6 +68,9 @@ class Acta extends Model
     public const TIPO_ENTREGA = 'ENTREGA';
 
     public const TIPO_DEVOLUCION = 'DEVOLUCION';
+
+    /** Venta del equipo a un colaborador (formato OSFC-TI-FT-06) */
+    public const TIPO_VENTA = 'VENTA';
 
     public const ESTADO_PENDIENTE = 'PENDIENTE';
 
@@ -222,6 +230,11 @@ class Acta extends Model
     /**
      * Verifica si es una devolución.
      */
+    public function esVenta(): bool
+    {
+        return $this->tipo_documento === self::TIPO_VENTA;
+    }
+
     public function esDevolucion(): bool
     {
         return $this->tipo_documento === self::TIPO_DEVOLUCION;

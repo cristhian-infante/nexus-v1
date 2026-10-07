@@ -14,6 +14,8 @@ interface BuscadorPersonaProps {
     onAsignacionActiva: (info: AsignacionActivaInfo | null) => void;
     /** Equipo que se va a asignar: solo se avisa si la persona ya tiene uno del mismo tipo */
     equipoId?: number;
+    /** false = no avisar de asignaciones vigentes (p. ej. al vender un equipo) */
+    verificarAsignacion?: boolean;
 }
 
 function iniciales(nombres: string, apellidos: string) {
@@ -22,7 +24,7 @@ function iniciales(nombres: string, apellidos: string) {
     return (a + b).toUpperCase() || "?";
 }
 
-export function BuscadorPersona({ onPersonaEncontrada, onAsignacionActiva, equipoId }: BuscadorPersonaProps) {
+export function BuscadorPersona({ onPersonaEncontrada, onAsignacionActiva, equipoId, verificarAsignacion = true }: BuscadorPersonaProps) {
     const [documento, setDocumento] = useState("");
     const [buscando, setBuscando] = useState(false);
     const [persona, setPersona] = useState<PersonaData | null>(null);
@@ -69,7 +71,7 @@ export function BuscadorPersona({ onPersonaEncontrada, onAsignacionActiva, equip
                 setPersona(personaEncontrada);
                 setNoEncontrado(false);
                 onPersonaEncontrada(personaEncontrada);
-                await verificarAsignacionActiva(personaEncontrada.id);
+                if (verificarAsignacion) await verificarAsignacionActiva(personaEncontrada.id);
             } else {
                 setPersona(null);
                 setNoEncontrado(true);

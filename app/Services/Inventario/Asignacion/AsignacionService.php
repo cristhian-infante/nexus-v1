@@ -371,6 +371,13 @@ class AsignacionService
             ]);
         }
 
+        // Reservado por una venta en curso: ya tiene comprador
+        if ($equipo->asignacionActual()->where('tipo_asignacion', 'VENTA')->exists()) {
+            throw ValidationException::withMessages([
+                'equipo_id' => 'El equipo está reservado por una venta pendiente de firma: anúlala desde el acta si no se concretará.',
+            ]);
+        }
+
         if (! in_array($equipo->estado, Equipo::ESTADOS_ASIGNABLES, true)) {
             throw ValidationException::withMessages([
                 'equipo_id' => "El equipo no se puede asignar: está {$equipo->estado}. Solo se asignan equipos disponibles o reservados.",
