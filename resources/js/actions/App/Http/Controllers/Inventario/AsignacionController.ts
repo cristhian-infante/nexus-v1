@@ -78,26 +78,26 @@ trashed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     trashed.form = trashedForm
 /**
-* @see \App\Http\Controllers\Inventario\AsignacionController::devolverForm
+* @see \App\Http\Controllers\Inventario\AsignacionController::formularioDevolucion
  * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
-export const devolverForm = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: devolverForm.url(args, options),
+export const formularioDevolucion = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: formularioDevolucion.url(args, options),
     method: 'get',
 })
 
-devolverForm.definition = {
+formularioDevolucion.definition = {
     methods: ["get","head"],
     url: '/inventario/asignaciones/{asignacion}/devolver',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Inventario\AsignacionController::devolverForm
+* @see \App\Http\Controllers\Inventario\AsignacionController::formularioDevolucion
  * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
-devolverForm.url = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+formularioDevolucion.url = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { asignacion: args }
     }
@@ -120,56 +120,56 @@ devolverForm.url = (args: { asignacion: number | { id: number } } | [asignacion:
                 : args.asignacion,
                 }
 
-    return devolverForm.definition.url
+    return formularioDevolucion.definition.url
             .replace('{asignacion}', parsedArgs.asignacion.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Inventario\AsignacionController::devolverForm
+* @see \App\Http\Controllers\Inventario\AsignacionController::formularioDevolucion
  * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
-devolverForm.get = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: devolverForm.url(args, options),
+formularioDevolucion.get = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: formularioDevolucion.url(args, options),
     method: 'get',
 })
 /**
-* @see \App\Http\Controllers\Inventario\AsignacionController::devolverForm
+* @see \App\Http\Controllers\Inventario\AsignacionController::formularioDevolucion
  * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
-devolverForm.head = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: devolverForm.url(args, options),
+formularioDevolucion.head = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: formularioDevolucion.url(args, options),
     method: 'head',
 })
 
     /**
-* @see \App\Http\Controllers\Inventario\AsignacionController::devolverForm
+* @see \App\Http\Controllers\Inventario\AsignacionController::formularioDevolucion
  * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
-    const devolverFormForm = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: devolverForm.url(args, options),
+    const formularioDevolucionForm = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: formularioDevolucion.url(args, options),
         method: 'get',
     })
 
             /**
-* @see \App\Http\Controllers\Inventario\AsignacionController::devolverForm
+* @see \App\Http\Controllers\Inventario\AsignacionController::formularioDevolucion
  * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
-        devolverFormForm.get = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: devolverForm.url(args, options),
+        formularioDevolucionForm.get = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: formularioDevolucion.url(args, options),
             method: 'get',
         })
             /**
-* @see \App\Http\Controllers\Inventario\AsignacionController::devolverForm
+* @see \App\Http\Controllers\Inventario\AsignacionController::formularioDevolucion
  * @see app/Http/Controllers/Inventario/AsignacionController.php:121
  * @route '/inventario/asignaciones/{asignacion}/devolver'
  */
-        devolverFormForm.head = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: devolverForm.url(args, {
+        formularioDevolucionForm.head = (args: { asignacion: number | { id: number } } | [asignacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: formularioDevolucion.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
                             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -178,7 +178,7 @@ devolverForm.head = (args: { asignacion: number | { id: number } } | [asignacion
             method: 'get',
         })
     
-    devolverForm.form = devolverFormForm
+    formularioDevolucion.form = formularioDevolucionForm
 /**
 * @see \App\Http\Controllers\Inventario\AsignacionController::devolver
  * @see app/Http/Controllers/Inventario/AsignacionController.php:140
@@ -1268,6 +1268,6 @@ forceDelete.delete = (args: { asignacion: string | number } | [asignacion: strin
         })
     
     forceDelete.form = forceDeleteForm
-const AsignacionController = { trashed, devolverForm, devolver, asignarEquipo, toggleStatus, index, create, store, show, edit, update, destroy, verificarAsignacionActiva, restore, forceDelete }
+const AsignacionController = { trashed, formularioDevolucion, devolver, asignarEquipo, toggleStatus, index, create, store, show, edit, update, destroy, verificarAsignacionActiva, restore, forceDelete }
 
 export default AsignacionController

@@ -9,6 +9,7 @@ use App\Models\TipoActivo;
 use App\Models\User;
 use App\Services\Inventario\Asignacion\AsignacionService;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Permission;
 
 beforeEach(function () {
     $this->laptop = TipoActivo::create(['nombre' => 'Laptop', 'abreviatura' => 'LAP']);
@@ -70,4 +71,19 @@ test('el checklist marcado al asignar queda en el acta de entrega', function () 
     $check = Acta::where('asignacion_id', $asignacion->id)->sole()->checklist_configuracion;
     expect(array_keys(array_filter($check)))->toBe(['usuario_admin', 'office', 'antivirus'])
         ->and($check['vpn'])->toBeFalse();
+});
+
+test('el formulario de devolución muestra la asignación vigente', function () {
+    $usuario = User::factory()->create();
+    Permission::findOrCreate('inventario.asignaciones.devolver', 'web');
+    $usuario->givePermissionTo('inventario.asignaciones.devolver');
+    $asignacion = Asignacion::where('persona_id', $this->persona->id)->firstOrFail();
+
+    $this->actingAs($usuario)
+        ->get(route('inventario.asignaciones.devolver.form', $asignacion))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('inventario/asignaciones/devolver')
+            ->where('asignacion.id', $asignacion->id)
+            ->where('asignacion.equipo.etiqueta', 'OSF-LAP-0001'));
 });

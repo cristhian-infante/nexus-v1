@@ -76,7 +76,7 @@ export function MobileFab({
             key: 'trash',
             label: `Papelera (${countDeleted})`,
             icon: Trash2,
-            href: seguridad.usuarios.trashed(),
+            href: seguridad.usuarios.trashed.url(),
             onClick: () => setIsOpen(false),
             variant: 'outline',
         });

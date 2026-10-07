@@ -1,9 +1,18 @@
 <?php
 
 use App\Models\User;
+use Spatie\Permission\Models\Permission;
+
+/** Las acciones de su cuenta requieren los mismos permisos que da el rol Empleado. */
+beforeEach(function () {
+    foreach (['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar'] as $permiso) {
+        Permission::findOrCreate($permiso, 'web');
+    }
+});
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $response = $this
         ->actingAs($user)
@@ -14,6 +23,7 @@ test('profile page is displayed', function () {
 
 test('profile information can be updated', function () {
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $response = $this
         ->actingAs($user)
@@ -35,6 +45,7 @@ test('profile information can be updated', function () {
 
 test('email verification status is unchanged when the email address is unchanged', function () {
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $response = $this
         ->actingAs($user)
@@ -52,6 +63,7 @@ test('email verification status is unchanged when the email address is unchanged
 
 test('user can delete their account', function () {
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $response = $this
         ->actingAs($user)
@@ -64,11 +76,13 @@ test('user can delete their account', function () {
         ->assertRedirect(route('home'));
 
     $this->assertGuest();
-    expect($user->fresh())->toBeNull();
+    // La cuenta se elimina de forma lógica (SoftDeletes)
+    $this->assertSoftDeleted($user);
 });
 
 test('correct password must be provided to delete account', function () {
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $response = $this
         ->actingAs($user)

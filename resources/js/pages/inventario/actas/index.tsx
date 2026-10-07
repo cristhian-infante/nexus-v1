@@ -28,7 +28,7 @@ export default function ActasIndex({ actas, conteos, estado }: Props) {
     const isMobile = useIsMobile();
     const { changeEstado } = useActasFilters({ initialEstado: estado });
 
-    const { searchTerm, handleSearch, handlePageChange } = useServerTable({
+    const { searchTerm } = useServerTable({
         path: actas.path,
         only: ['actas', 'search', 'estado'],
     });
@@ -111,8 +111,7 @@ export default function ActasIndex({ actas, conteos, estado }: Props) {
                                 columns={Column()}
                                 pagination={actas}
                                 search={searchTerm}
-                                onSearchChange={handleSearch}
-                                onPageChange={handlePageChange}
+                                only={['actas', 'search', 'estado']}
                                 searchPlaceholder="Buscar por código o equipo..."
                                 emptyMessage="No hay actas para mostrar"
                             />

@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { AlertTriangle } from 'lucide-react';
 
 interface SharedProps {
+    [key: string]: unknown;
     auth: {
         user: {
             id: number;

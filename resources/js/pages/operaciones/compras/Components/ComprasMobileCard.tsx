@@ -28,25 +28,15 @@ interface Props {
   variant?: "default" | "trashed";
 }
 
-const ESTADO_BADGE: Record<string, string> = {
-  COTIZANDO: "bg-slate-100 text-slate-700 border-slate-200",
-  APROBADA: "bg-blue-100 text-blue-700 border-blue-200",
-  PENDIENTE_PAGO: "bg-amber-100 text-amber-700 border-amber-200",
-  PAGADA: "bg-violet-100 text-violet-700 border-violet-200",
-  RECIBIDA: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  CANCELADA: "bg-rose-100 text-rose-700 border-rose-200",
+const TIPO_BADGE: Record<string, string> = {
+  COMPRA: "bg-blue-100 text-blue-700 border-blue-200",
+  ALQUILER: "bg-amber-100 text-amber-700 border-amber-200",
 };
 
-const ESTADO_LABEL: Record<string, string> = {
-  COTIZANDO: "Cotizando",
-  APROBADA: "Aprobada",
-  PENDIENTE_PAGO: "Pendiente de pago",
-  PAGADA: "Pagada",
-  RECIBIDA: "Recibida",
-  CANCELADA: "Cancelada",
+const TIPO_LABEL: Record<string, string> = {
+  COMPRA: "Compra",
+  ALQUILER: "Alquiler",
 };
-
-const ESTADOS_ELIMINABLES: Compra["estado_compra"][] = ["CANCELADA"];
 
 export function CompraMobileCard({
   compra,
@@ -57,7 +47,6 @@ export function CompraMobileCard({
   const { can } = usePermissions();
 
   const moneda = simboloMoneda(compra.moneda);
-  const esEliminable = ESTADOS_ELIMINABLES.includes(compra.estado_compra);
   const esTrashed = variant === "trashed";
 
   const canEdit = can("operaciones.compras.editar");
@@ -71,20 +60,20 @@ export function CompraMobileCard({
   const eliminador = compra.eliminador;
 
   const handleView = () => {
-    router.visit(operaciones.compras.show(String(compra.numero_compra)));
+    router.visit(operaciones.compras.show(String(compra.numero_documento)));
   };
 
   const handleEdit = () => {
-    router.visit(operaciones.compras.edit(String(compra.numero_compra)));
+    router.visit(operaciones.compras.edit(String(compra.numero_documento)));
   };
 
   const handleDelete = () => {
     confirm({
       icon: "warning",
       title: "Eliminar compra",
-      message: `¿Estás seguro de eliminar "${compra.numero_compra}"? Se enviará a la papelera.`,
+      message: `¿Estás seguro de eliminar "${compra.numero_documento}"? Se enviará a la papelera.`,
       onConfirm: () =>
-        router.delete(operaciones.compras.destroy(String(compra.numero_compra)), {
+        router.delete(operaciones.compras.destroy(String(compra.numero_documento)), {
           preserveScroll: true,
           preserveState: true,
           onSuccess: () => onUpdate?.(),
@@ -96,10 +85,10 @@ export function CompraMobileCard({
     confirm({
       icon: "info",
       title: "Restaurar compra",
-      message: `¿Restaurar "${compra.numero_compra}"? Volverá al listado principal.`,
+      message: `¿Restaurar "${compra.numero_documento}"? Volverá al listado principal.`,
       onConfirm: () =>
         router.post(
-          operaciones.compras.restore(String(compra.numero_compra)),
+          operaciones.compras.restore(String(compra.numero_documento)),
           {},
           { preserveScroll: true, preserveState: true, onSuccess: () => onUpdate?.() }
         ),
@@ -110,10 +99,10 @@ export function CompraMobileCard({
     confirm({
       icon: "warning",
       title: "Eliminar permanentemente",
-      message: `Esta acción NO se puede deshacer. Se eliminará "${compra.numero_compra}" y todos sus ítems definitivamente.`,
+      message: `Esta acción NO se puede deshacer. Se eliminará "${compra.numero_documento}" y todos sus ítems definitivamente.`,
       onConfirm: () =>
         router.delete(
-          operaciones.compras.forceDelete(String(compra.numero_compra)),
+          operaciones.compras.forceDelete(String(compra.numero_documento)),
           { preserveScroll: true, preserveState: true, onSuccess: () => onUpdate?.() }
         ),
     });
@@ -137,17 +126,17 @@ export function CompraMobileCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <h4 className="truncate text-sm font-semibold">
-              {compra.numero_compra}
+              {compra.numero_documento}
             </h4>
 
             <Badge
               variant="outline"
               className={cn(
                 "shrink-0 border font-medium",
-                ESTADO_BADGE[compra.estado_compra] ?? "bg-gray-100 text-gray-600"
+                TIPO_BADGE[compra.tipo_compra] ?? "bg-gray-100 text-gray-600"
               )}
             >
-              {ESTADO_LABEL[compra.estado_compra] ?? compra.estado_compra}
+              {TIPO_LABEL[compra.tipo_compra] ?? compra.tipo_compra}
             </Badge>
           </div>
 
@@ -244,7 +233,7 @@ export function CompraMobileCard({
               </Button>
             )}
 
-            {canDelete && esEliminable && (
+            {canDelete && (
               <Button
                 variant="outline"
                 size="sm"

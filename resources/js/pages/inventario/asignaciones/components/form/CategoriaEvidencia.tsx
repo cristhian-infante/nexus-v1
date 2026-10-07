@@ -30,7 +30,7 @@ import {
 } from '../../types';
 
 interface CategoriaEvidenciaProps {
-    categoria: { value: string; label: string; icon: string };
+    categoria: { value: string; label: string; icon?: string };
     evidencias: EvidenciaArchivo[];
     onQuitar: (id: string) => void;
     onCambiarCategoria: (id: string, categoria: string) => void;

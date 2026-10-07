@@ -364,7 +364,7 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                     onSuccess={() => {
                         setDialogOpenAsignar(false);
                         setSelectedEquipo(null);
-                        router.reload({ preserveScroll: true });
+                        router.reload();
                     }}
                     onCancel={() => {
                         setDialogOpenAsignar(false);
@@ -397,7 +397,7 @@ export default function ActionMenu({ equipo, onAction }: ActionMenuProps) {
                     onSuccess={() => {
                         setDialogOpenDevolver(false);
                         setSelectedEquipo(null);
-                        router.reload({ preserveScroll: true });
+                        router.reload();
                     }}
                     asignacionId={selectedEquipo.asignacion_actual.id}
                 />

@@ -36,6 +36,8 @@ export interface Asignacion {
 export interface Equipo {
     id: number;
     etiqueta: string;
+    /** Evidencias propias del equipo (las de cada asignación vienen en sus asignaciones) */
+    evidencias?: Array<Record<string, unknown>>;
     estado: string;
     tipo_activo_id: number;
     fabricante_id: number;

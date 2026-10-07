@@ -65,7 +65,7 @@ export function MobileFab({
             key: 'create',
             label: 'Nueva asignación',
             icon: PackagePlus,
-            href: inventario.asignaciones.create(),
+            href: inventario.asignaciones.create.url(),
             onClick: () => setIsOpen(false),
             variant: 'default',
         });
@@ -76,7 +76,7 @@ export function MobileFab({
             key: 'trash',
             label: `Papelera (${countDeleted})`,
             icon: Trash2,
-            href: inventario.asignaciones.trashed(),
+            href: inventario.asignaciones.trashed.url(),
             onClick: () => setIsOpen(false),
             variant: 'outline',
         });

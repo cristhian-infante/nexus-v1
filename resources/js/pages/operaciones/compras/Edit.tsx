@@ -18,12 +18,12 @@ export default function ComprasEdit({
 
   return (
     <>
-      <Head title={`Editar compra ${compra.numero_compra}`} />
+      <Head title={`Editar compra ${compra.numero_documento}`} />
       <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <div>
           <h1 className="text-2xl font-bold">Editar compra</h1>
           <p className="text-muted-foreground">
-            {compra.numero_compra} — {compra.proveedor}
+            {compra.numero_documento} — {compra.proveedor}
           </p>
         </div>
 

@@ -2,7 +2,7 @@
 
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Scan, UserPlus } from 'lucide-react';
+import { Scan } from 'lucide-react';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -14,7 +14,6 @@ interface Props {
     onEquipoChange: (v: string) => void;
     onPersonaChange: (v: string) => void;
     onScannerOpen: () => void;
-    onCrearPersonaOpen: () => void;
     errors: Record<string, string>;
     disabled?: boolean;
 }
@@ -27,7 +26,6 @@ export function EquipoPersonaSelector({
     onEquipoChange,
     onPersonaChange,
     onScannerOpen,
-    onCrearPersonaOpen,
     errors,
     disabled,
 }: Props) {
@@ -89,16 +87,6 @@ export function EquipoPersonaSelector({
                             required
                         />
                     </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={onCrearPersonaOpen}
-                        className="h-10 w-10 flex-shrink-0"
-                        title="Crear nueva persona"
-                    >
-                        <UserPlus className="h-5 w-5" />
-                    </Button>
                 </div>
             </div>
         </div>

@@ -72,7 +72,7 @@ export function MobileFab({
             key: 'trash',
             label: `Papelera (${countDeleted})`,
             icon: Trash2,
-            href: inventario.modelos.trashed(),     // ← ruta de modelos
+            href: inventario.modelos.trashed.url(),     // ← ruta de modelos
             onClick: () => setIsOpen(false),
             variant: 'outline',
         });

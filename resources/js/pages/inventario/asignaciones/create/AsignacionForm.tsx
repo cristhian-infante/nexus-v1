@@ -24,7 +24,6 @@ interface Props {
     onMotivoChange: (v: string) => void;
     onNotasChange: (v: string) => void;
     onScannerOpen: () => void;
-    onCrearPersonaOpen: () => void;
     errors: Record<string, string>;
     disabled?: boolean;
 }
@@ -32,7 +31,7 @@ interface Props {
 export function AsignacionForm({
     equipos, personas, equipoId, personaId, fechaAsignacion, motivo, notas,
     onEquipoChange, onPersonaChange, onFechaChange, onMotivoChange, onNotasChange,
-    onScannerOpen, onCrearPersonaOpen, errors, disabled,
+    onScannerOpen, errors, disabled,
 }: Props) {
     return (
         <Card className="shadow-sm">
@@ -51,7 +50,6 @@ export function AsignacionForm({
                     onEquipoChange={onEquipoChange}
                     onPersonaChange={onPersonaChange}
                     onScannerOpen={onScannerOpen}
-                    onCrearPersonaOpen={onCrearPersonaOpen}
                     errors={errors}
                     disabled={disabled}
                 />

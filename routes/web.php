@@ -150,7 +150,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         // ============================================
         Route::get('asignaciones/papelera', [AsignacionController::class, 'trashed'])->name('asignaciones.trashed');
 
-        Route::get('asignaciones/{asignacion}/devolver', [AsignacionController::class, 'devolverForm'])->name('asignaciones.devolver.form');
+        Route::get('asignaciones/{asignacion}/devolver', [AsignacionController::class, 'formularioDevolucion'])->name('asignaciones.devolver.form');
         Route::post('asignaciones/{asignacion}/devolver', [AsignacionController::class, 'devolver'])->name('asignaciones.devolver.store');
 
         Route::post('asignaciones/asignar-equipo', [AsignacionController::class, 'asignarEquipo'])->name('asignaciones.asignar-equipo');

@@ -69,7 +69,7 @@ export function MobileFab({
             key: 'create',
             label: 'Nuevo equipo',
             icon: PackagePlus,
-            href: inventario.equipos.create(),
+            href: inventario.equipos.create.url(),
             onClick: () => setIsOpen(false),
             variant: 'default',
         });
@@ -93,7 +93,7 @@ export function MobileFab({
             key: 'trash',
             label: `Papelera (${countDeleted})`,
             icon: Trash2,
-            href: inventario.equipos.trashed(),
+            href: inventario.equipos.trashed.url(),
             onClick: () => setIsOpen(false),
             variant: 'outline',
         });

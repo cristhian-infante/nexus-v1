@@ -19,7 +19,7 @@ export function useMobileList({
 }: UseMobileListProps) {
     const [searchTerm, setSearchTerm] = useState(search || '');
     const [isSearching, setIsSearching] = useState(false);
-    const timeoutRef = useRef<NodeJS.Timeout>();
+    const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
     // Sincronizar cuando cambia el search de las props
     useEffect(() => {

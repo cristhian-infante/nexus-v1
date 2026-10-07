@@ -75,7 +75,7 @@ export function MobileFab({ countDeleted, canViewTrash, canCreate, onCreateClick
             key: 'trash',
             label: `Papelera (${countDeleted})`,
             icon: Trash2,
-            href: inventario.fabricantes.trashed(),
+            href: inventario.fabricantes.trashed.url(),
             onClick: () => setIsOpen(false),
             variant: 'outline',
         });

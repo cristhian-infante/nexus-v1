@@ -41,7 +41,7 @@ interface Props {
 export default function ActasAdminIndex({ actas, filtros, stats }: Props) {
     const isMobile = useIsMobile();
 
-    const { searchTerm, handleSearch, handlePageChange } = useServerTable({
+    const { searchTerm } = useServerTable({
         path: actas.path,
         search: filtros.buscar ?? '',
         only: ['actas', 'filtros', 'stats'],
@@ -201,8 +201,7 @@ export default function ActasAdminIndex({ actas, filtros, stats }: Props) {
                             columns={Column()}
                             pagination={actas}
                             search={searchTerm}
-                            onSearchChange={handleSearch}
-                            onPageChange={handlePageChange}
+                            only={['actas', 'filtros', 'stats']}
                             searchPlaceholder="Buscar por código, equipo o persona..."
                             emptyMessage="No hay actas para mostrar"
                         />

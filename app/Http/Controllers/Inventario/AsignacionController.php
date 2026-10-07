@@ -27,7 +27,7 @@ class AsignacionController extends Controller implements HasMiddleware
         return [
             new Middleware('permission:inventario.asignaciones.ver', only: ['index', 'show']),
             new Middleware('permission:inventario.asignaciones.asignar', only: ['create', 'asignarEquipo']),
-            new Middleware('permission:inventario.asignaciones.devolver', only: ['devolverForm', 'devolver']),
+            new Middleware('permission:inventario.asignaciones.devolver', only: ['formularioDevolucion', 'devolver']),
             new Middleware('permission:inventario.asignaciones.ver-papelera', only: ['trashed']),
             new Middleware('permission:inventario.asignaciones.restaurar', only: ['restore']),
             new Middleware('permission:inventario.asignaciones.eliminar-definitivo', only: ['forceDelete']),
@@ -118,7 +118,7 @@ class AsignacionController extends Controller implements HasMiddleware
         return redirect()->back();
     }
 
-    public function devolverForm(Asignacion $asignacion): Response
+    public function formularioDevolucion(Asignacion $asignacion): Response
     {
         $asignacion->load([
             'equipo' => fn ($q) => $q->withTrashed(),

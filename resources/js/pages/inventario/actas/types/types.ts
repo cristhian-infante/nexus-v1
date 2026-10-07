@@ -82,6 +82,8 @@ export interface Asignacion {
     motivo_asignacion: string | null;
     observaciones: string | null;
     tipo_asignacion: string | null;
+    precio_reposicion?: string | number | null;
+    moneda_reposicion?: 'PEN' | 'USD' | null;
     entregado_por: number | null;
     recibido_por: number | null;
 

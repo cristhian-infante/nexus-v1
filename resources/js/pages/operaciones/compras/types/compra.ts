@@ -90,6 +90,11 @@ export interface Compra {
   created_at: string;
   updated_at: string;
   items?: CompraItem[];
+  /** withCount("items") del listado */
+  items_count?: number;
+  creador?: { id?: number; name: string } | null;
+  actualizador?: { id?: number; name: string } | null;
+  eliminador?: { id?: number; name: string } | null;
 }
 // ============================================
 // Formulario (Create / Edit)

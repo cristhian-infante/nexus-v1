@@ -4,6 +4,14 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
+use Spatie\Permission\Models\Permission;
+
+/** Las acciones de su cuenta requieren los mismos permisos que da el rol Empleado. */
+beforeEach(function () {
+    foreach (['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar'] as $permiso) {
+        Permission::findOrCreate($permiso, 'web');
+    }
+});
 
 test('security page is displayed', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
@@ -14,6 +22,7 @@ test('security page is displayed', function () {
     ]);
 
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
@@ -29,6 +38,7 @@ test('security page requires password confirmation when enabled', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     Features::twoFactorAuthentication([
         'confirm' => true,
@@ -47,6 +57,7 @@ test('security page renders without two factor when feature is disabled', functi
     config(['fortify.features' => []]);
 
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
@@ -62,6 +73,7 @@ test('security page renders without two factor when feature is disabled', functi
 
 test('password can be updated', function () {
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $response = $this
         ->actingAs($user)
@@ -81,6 +93,7 @@ test('password can be updated', function () {
 
 test('correct password must be provided to update password', function () {
     $user = User::factory()->create();
+    $user->givePermissionTo(['settings.profile.editar', 'settings.password.editar', 'settings.cuenta.eliminar']);
 
     $response = $this
         ->actingAs($user)

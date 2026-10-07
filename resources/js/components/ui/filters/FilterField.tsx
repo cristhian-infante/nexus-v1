@@ -75,7 +75,7 @@ export function FilterField({ config, value, onChange }: FilterFieldProps) {
                     </Label>
                     <Switch
                         checked={!!value}
-                        onCheckedChange={(checked) => onChange(checked || undefined)}
+                        onCheckedChange={(checked) => onChange(checked ? 'true' : undefined)}
                     />
                 </div>
             );

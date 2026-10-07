@@ -1,4 +1,5 @@
 // resources/js/hooks/use-server-table.ts
+import type { RequestPayload } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { useCallback, useRef, useState } from 'react';
 import type { FilterValues } from '@/types/filters';
@@ -41,7 +42,7 @@ export function useServerTable({
 
     const visit = useCallback(
         (params: Record<string, unknown>) => {
-            router.get(path, params, {
+            router.get(path, params as RequestPayload, {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,

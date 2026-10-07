@@ -12,13 +12,26 @@ import inventario from '@/routes/inventario';
 import { Modelo } from '../types';
 import { cn } from '@/lib/utils';
 
+interface TipoActivoOpcion {
+    id: number;
+    nombre: string;
+}
+
+/** Fabricante con los tipos de activo que produce (según cómo venga serializada la relación) */
+interface FabricanteOpcion {
+    id: number;
+    nombre: string;
+    tipoActivos?: TipoActivoOpcion[];
+    tipo_activos?: TipoActivoOpcion[];
+}
+
 interface ModeloFormDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     modelo?: Modelo | null;
     onSuccess?: () => void;
-    fabricantes?: any[];
-    tipoActivos?: any[];
+    fabricantes?: FabricanteOpcion[];
+    tipoActivos?: TipoActivoOpcion[];
 }
 
 export default function ModeloFormDialog({

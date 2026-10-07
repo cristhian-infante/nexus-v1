@@ -10,7 +10,6 @@ import { ScannerModal } from '@/components/ui/scanner-modal';
 import { AsignacionEvidencias } from './create/components/evidencias/AsignacionEvidencias';
 import { useEvidenciasAsignacion } from './create/components/evidencias/hooks/use-evidencias-asignacion';
 import { AsignacionActions } from './create/AsignacionActions';
-import { CrearPersonaDialog } from './create/CrearPersonaDialog';
 import { AsignacionForm } from './create/AsignacionForm';
 import {
     ConfirmDialog,
@@ -28,7 +27,6 @@ export default function CreateAsignacion({ equipos, personas }: Props) {
     usePermissionGuard('inventario.asignaciones.asignar');
 
     const [scannerOpen, setScannerOpen] = useState(false);
-    const [personaModalOpen, setPersonaModalOpen] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
 
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -193,7 +191,6 @@ export default function CreateAsignacion({ equipos, personas }: Props) {
                         onMotivoChange={(v) => setData('motivo', v)}
                         onNotasChange={(v) => setData('notas', v)}
                         onScannerOpen={() => setScannerOpen(true)}
-                        onCrearPersonaOpen={() => setPersonaModalOpen(true)}
                         errors={errors}
                         disabled={processing || isUploading}
                     />
@@ -227,10 +224,6 @@ export default function CreateAsignacion({ equipos, personas }: Props) {
                 onError={(err) => toast.error(err)}
             />
 
-            <CrearPersonaDialog
-                open={personaModalOpen}
-                onOpenChange={setPersonaModalOpen}
-            />
 
             <ConfirmDialog
                 open={confirmOpen}

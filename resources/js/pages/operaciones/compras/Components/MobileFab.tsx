@@ -76,7 +76,7 @@ export function MobileFab({
             key: 'trash',
             label: `Papelera (${countDeleted})`,
             icon: Trash2,
-            href: operaciones.compras.trashed(),
+            href: operaciones.compras.trashed.url(),
             onClick: () => setIsOpen(false),
             variant: 'outline',
         });

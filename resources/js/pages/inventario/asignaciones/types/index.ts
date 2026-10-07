@@ -13,7 +13,7 @@ export interface Equipo {
     tipo_activo?: { id: number; nombre: string } | null;
     fabricante?: { id: number; nombre: string } | null;
     modelo?: { id: number; nombre: string } | null;
-    empresa?: { id: number; nombre: string } | null;
+    empresa?: { id: number; nombre?: string; razon_social?: string } | null;
     sede?: { id: number; nombre: string } | null;
 
     /** Asignación vigente (si el equipo está asignado) */
@@ -23,6 +23,9 @@ export interface Equipo {
         fecha_asignacion?: string;
     } | null;
 }
+
+/** Persona que devuelve el buscador por DNI o nombre */
+export type PersonaData = Persona;
 
 export interface Persona {
     id: number;
