@@ -29,15 +29,7 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        $puedeVerGlobal = $user->hasAnyRole([
-            'Super Administrador',
-            'Administrador',
-            'Gerente TI',
-            'Jefe TI',
-            'Coordinador Infraestructura',
-            'Analista Infraestructura',
-            'Asistente Infraestructura',
-        ]);
+        $puedeVerGlobal = $user->can(DashboardService::PERMISO_INVENTARIO_GLOBAL);
 
         // ✅ Cargar el equipo con relaciones
         $equipo = Equipo::with([

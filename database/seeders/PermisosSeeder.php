@@ -204,6 +204,9 @@ class PermisosSeeder extends Seeder
             'inventario.actas.restaurar',
             'inventario.actas.eliminar-definitivo',
 
+            // Dashboard: ver el inventario global (no solo los equipos propios)
+            'dashboard.ver-inventario-global',
+
             // ============================================
             // 14.1 INVENTARIO - Firmas de Usuarios TI
             // ============================================

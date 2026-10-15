@@ -95,6 +95,7 @@ class RolesSeeder extends Seeder
                 'inventario.licencias.ver',
                 // Inventario - Equipos
                 'inventario.equipos.ver',
+                'dashboard.ver-inventario-global',
                 'inventario.equipos.ver-detalle',
                 'inventario.equipos.crear',
                 'inventario.equipos.editar',
@@ -155,6 +156,7 @@ class RolesSeeder extends Seeder
                 'inventario.licencias.ver',
                 // Inventario - Equipos
                 'inventario.equipos.ver',
+                'dashboard.ver-inventario-global',
                 'inventario.equipos.ver-detalle',
                 'inventario.equipos.crear',
                 'inventario.equipos.editar',
@@ -204,6 +206,7 @@ class RolesSeeder extends Seeder
                 'inventario.fabricantes.ver',
                 'inventario.modelos.ver',
                 'inventario.equipos.ver',
+                'dashboard.ver-inventario-global',
                 'inventario.equipos.ver-detalle',
                 'inventario.equipos.crear',
                 'inventario.equipos.editar',
@@ -237,6 +240,7 @@ class RolesSeeder extends Seeder
                 'inventario.fabricantes.ver',
                 'inventario.modelos.ver',
                 'inventario.equipos.ver',
+                'dashboard.ver-inventario-global',
                 'inventario.equipos.ver-detalle',
                 'inventario.equipos.crear',
                 'inventario.equipos.editar',
@@ -249,6 +253,7 @@ class RolesSeeder extends Seeder
                 'inventario.asignaciones.devolver',
                 'inventario.actas.ver',
                 'inventario.actas.ver-detalle',
+                'inventario.actas.ver-todas',
                 'inventario.actas.descargar-pdf',
             ], $settingsMid))->get()
         );
@@ -263,6 +268,7 @@ class RolesSeeder extends Seeder
                 'organizacion.sedes.ver',
                 'organizacion.personas.ver',
                 'inventario.equipos.ver',
+                'dashboard.ver-inventario-global',
                 'inventario.equipos.ver-detalle',
                 'inventario.asignaciones.ver',
                 'inventario.asignaciones.ver-detalle',

@@ -12,17 +12,9 @@ class DashboardService
     public function __construct(private PanelResumen $panel) {}
 
     /**
-     * Roles que ven el inventario global.
+     * Permiso para ver el inventario global (antes, una lista de nombres de rol).
      */
-    private const ROLES_INVENTARIO_GLOBAL = [
-        'Super Administrador',
-        'Administrador',
-        'Gerente TI',
-        'Jefe TI',
-        'Coordinador Infraestructura',
-        'Analista Infraestructura',
-        'Asistente Infraestructura',
-    ];
+    public const PERMISO_INVENTARIO_GLOBAL = 'dashboard.ver-inventario-global';
 
     /**
      * Estados válidos del inventario.
@@ -43,7 +35,7 @@ class DashboardService
      */
     public function datosParaUsuario(User $user): array
     {
-        $puedeVerGlobal = $user->hasAnyRole(self::ROLES_INVENTARIO_GLOBAL);
+        $puedeVerGlobal = $user->can(self::PERMISO_INVENTARIO_GLOBAL);
         $asignaciones = $this->asignacionesDe($user);
 
         return [
@@ -67,7 +59,7 @@ class DashboardService
      */
     public function equiposPorEstado(User $user, ?string $estado, ?string $busqueda): ?array
     {
-        if (! in_array($estado, Equipo::ESTADOS, true) || ! $user->hasAnyRole(self::ROLES_INVENTARIO_GLOBAL)) {
+        if (! in_array($estado, Equipo::ESTADOS, true) || ! $user->can(self::PERMISO_INVENTARIO_GLOBAL)) {
             return null;
         }
 

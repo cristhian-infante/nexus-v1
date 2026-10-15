@@ -81,8 +81,9 @@ test('el listado de roles carga con los permisos disponibles', function () {
         ->assertInertia(fn ($page) => $page
             ->component('seguridad/roles/index')
             ->has('roles.data', 1)
-            // 6 del test + inventario.equipos.vender, que crea la migración de ventas
-            ->has('permisosDisponibles', 7));
+            // 6 del test + los que crean las migraciones: inventario.equipos.vender,
+            // dashboard.ver-inventario-global e inventario.actas.ver-todas
+            ->has('permisosDisponibles', 9));
 });
 
 test('abrir la URL de un rol con GET responde 405 porque solo acepta PUT y DELETE', function () {

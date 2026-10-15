@@ -9,28 +9,6 @@ use Illuminate\Auth\Access\Response;
 class ActaPolicy
 {
     /**
-     * Roles que pueden ver TODAS las actas (panel admin).
-     */
-    protected array $rolesAdmin = [
-        'Super Administrador',
-        'Administrador',
-        'Gerente TI',
-        'Jefe TI',
-        'Coordinador Infraestructura',
-        'Analista Infraestructura',
-    ];
-
-    /**
-     * Roles que pueden regenerar actas rechazadas.
-     */
-    protected array $rolesRegenerar = [
-        'Super Administrador',
-        'Administrador',
-        'Gerente TI',
-        'Jefe TI',
-    ];
-
-    /**
      * ¿Puede ver el listado completo de actas (panel admin)?
      */
     public function viewAny(User $user): bool
@@ -42,17 +20,16 @@ class ActaPolicy
      * ¿Puede ver esta acta específica?
      * - El beneficiario (dueño de la asignación)
      * - El que entregó/recibió el equipo
-     * - Roles admin/TI
+     * - Quien ve todas las actas (TI)
      */
     public function view(User $user, Acta $acta): bool
     {
-        // Admin/TI siempre pueden
-        if ($user->hasAnyRole($this->rolesAdmin)) {
+        if ($user->can('inventario.actas.ver-todas')) {
             return true;
         }
 
         // El beneficiario puede verla
-        if ($acta->asignacion?->persona_id === $user->persona_id) {
+        if ($this->esBeneficiario($user, $acta)) {
             return true;
         }
 
@@ -75,12 +52,12 @@ class ActaPolicy
      */
     public function aprobar(User $user, Acta $acta): Response
     {
-        if (!$acta->estaPendiente()) {
+        if (! $acta->estaPendiente()) {
             return Response::deny('Esta acta ya fue procesada.');
         }
 
         // Solo el beneficiario puede aprobar
-        if ($acta->asignacion?->persona_id !== $user->persona_id) {
+        if (! $this->esBeneficiario($user, $acta)) {
             return Response::deny('Solo el beneficiario puede aprobar esta acta.');
         }
 
@@ -101,31 +78,20 @@ class ActaPolicy
      */
     public function regenerar(User $user, Acta $acta): Response
     {
-        if (!$user->hasPermissionTo('inventario.actas.regenerar')) {
+        if (! $user->hasPermissionTo('inventario.actas.regenerar')) {
             return Response::deny('No tienes permisos para regenerar actas.');
         }
 
-        if (!$acta->estaRechazada()) {
+        if (! $acta->estaRechazada()) {
             return Response::deny('Solo se pueden regenerar actas rechazadas.');
         }
 
         return Response::allow();
     }
 
-    /**
-     * ¿Puede crear actas manualmente?
-     */
-    public function create(User $user): bool
+    /** El dueño de la asignación del acta (un usuario sin persona vinculada nunca lo es). */
+    private function esBeneficiario(User $user, Acta $acta): bool
     {
-        return $user->hasAnyRole($this->rolesAdmin);
-    }
-
-    /**
-     * ¿Puede eliminar un acta?
-     * Solo super-admin (las actas son documentos legales).
-     */
-    public function delete(User $user, Acta $acta): bool
-    {
-        return $user->hasRole('Super Administrador');
+        return $user->persona_id !== null && $acta->asignacion?->persona_id === $user->persona_id;
     }
 }

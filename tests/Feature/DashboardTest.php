@@ -75,9 +75,11 @@ test('quien atiende ve la mesa de ayuda y quien gestiona licencias ve sus vencim
 });
 
 test('al elegir una tarjeta del inventario, TI ve la tabla de equipos de ese estado', function () {
-    Role::create(['name' => 'Jefe TI', 'guard_name' => 'web']);
+    // El nombre del rol no importa: cuenta el permiso (renombrar el rol no le quita el inventario global)
+    Role::create(['name' => 'Soporte TI renombrado', 'guard_name' => 'web'])
+        ->givePermissionTo('dashboard.ver-inventario-global');
     $ti = User::factory()->create();
-    $ti->assignRole('Jefe TI');
+    $ti->assignRole('Soporte TI renombrado');
     Equipo::create(['etiqueta' => 'OSF-LAP-0002', 'estado' => 'ASIGNADO']);
     Equipo::create(['etiqueta' => 'OSF-LAP-0001', 'estado' => 'ASIGNADO']);
     Equipo::create(['etiqueta' => 'OSF-LAP-0003', 'estado' => 'DISPONIBLE']);
