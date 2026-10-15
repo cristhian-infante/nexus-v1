@@ -459,7 +459,7 @@ class AsignacionService
             $categoria = $categorias[$index] ?? 'OTRO';
             $nota = $notas[$index] ?? null;
 
-            $filename = $equipo->etiqueta."_{$tipoEvento}_".Str::uuid().'.'.$archivo->getClientOriginalExtension();
+            $filename = $equipo->etiqueta."_{$tipoEvento}_".Str::uuid().'.'.($archivo->guessExtension() ?: 'bin');
             $path = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipoEvento}/{$filename}";
 
             Storage::disk('uploads')->put($path, file_get_contents($archivo));

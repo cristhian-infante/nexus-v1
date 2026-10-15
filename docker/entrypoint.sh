@@ -50,6 +50,12 @@ fi
 # Enlace publico a storage (ignora el error si ya existe)
 php artisan storage:link --quiet 2>/dev/null || true
 
+# Versiones anteriores enlazaban public/uploads al disco de archivos: nginx los servía sin sesión.
+# Se quita solo el enlace (no la carpeta destino); ahora se entregan por /uploads con login.
+if [ -L public/uploads ]; then
+    rm -f public/uploads
+fi
+
 # Migraciones (desactivar con RUN_MIGRATIONS=false)
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     echo >&2 "[nexus] Ejecutando migraciones..."

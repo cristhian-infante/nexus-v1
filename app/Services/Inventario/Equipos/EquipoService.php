@@ -311,8 +311,8 @@ class EquipoService
                 'numero_serie' => $request->numero_serie,
                 'color' => $request->color,
                 'ip' => $request->ip,
-                'mac_wifi' => $request->mac_wifi,
-                'mac_ethernet' => $request->mac_ethernet,
+                'mac_wifi' => RevisionMacService::formatear($request->mac_wifi),
+                'mac_ethernet' => RevisionMacService::formatear($request->mac_ethernet),
                 'nombre_pc' => $request->nombre_pc,
                 'nombre_usuario_pc' => $request->nombre_usuario_pc,
                 'dominio' => $request->dominio,
@@ -347,7 +347,7 @@ class EquipoService
             $notas = $request->input("evidencias.$index.notas", null);
 
             $year = date('Y');
-            $filename = $equipo->etiqueta.'_'.$tipo_evento.'_'.Str::uuid().'.'.$file->getClientOriginalExtension();
+            $filename = $equipo->etiqueta.'_'.$tipo_evento.'_'.Str::uuid().'.'.($file->guessExtension() ?: 'bin');
             $path = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipo_evento}/{$filename}";
 
             Storage::disk('uploads')->put($path, file_get_contents($file));
@@ -390,8 +390,8 @@ class EquipoService
                 'numero_serie' => $request->numero_serie,
                 'color' => $request->color,
                 'ip' => $request->ip,
-                'mac_wifi' => $request->mac_wifi,
-                'mac_ethernet' => $request->mac_ethernet,
+                'mac_wifi' => RevisionMacService::formatear($request->mac_wifi),
+                'mac_ethernet' => RevisionMacService::formatear($request->mac_ethernet),
                 'nombre_pc' => $request->nombre_pc,
                 'nombre_usuario_pc' => $request->nombre_usuario_pc,
                 'dominio' => $request->dominio,

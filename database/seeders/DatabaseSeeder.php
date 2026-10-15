@@ -9,6 +9,17 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Instalación con datos (p. ej. el servidor con RUN_SEEDERS=true): solo lo aditivo.
+        // RolesSeeder sincroniza (borraría los permisos editados en Roles), DataFinalSeeder vacía
+        // equipos, asignaciones y usuarios, y AsignarRolesUsuariosSeeder pisa los roles de cada usuario.
+        if (DB::table('equipos')->exists()) {
+            $this->command?->warn('La base ya tiene equipos: solo se crean los permisos que falten (PermisosSeeder y TicketsSeeder).');
+            $this->call(PermisosSeeder::class);
+            $this->call(TicketsSeeder::class);
+
+            return;
+        }
+
         // Primero los seeders de permisos y roles (no se truncan)
         $this->call(PermisosSeeder::class);
         $this->call(RolesSeeder::class);

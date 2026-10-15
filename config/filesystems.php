@@ -3,7 +3,7 @@
 /*
  * Archivos de los módulos, fuera del proyecto para que no crezca: una carpeta general
  * (ARCHIVOS_PATH) con dos subcarpetas.
- *   publico/  → evidencias, firmas, actas, compras: se sirven en /uploads (UploadController)
+ *   publico/  → evidencias, firmas, actas, compras: se sirven en /uploads (UploadController, con sesión)
  *   privado/  → adjuntos de tickets: solo por un controlador que valida permisos
  * Sin ARCHIVOS_PATH (p. ej. en Docker) se usan las carpetas de storage, que ya son un volumen.
  */
@@ -69,8 +69,8 @@ return [
 
     'links' => [
         public_path('storage') => storage_path('app/public'),
-        // SYMLINK PARA EL DISCO UPLOADS
-        public_path('uploads') => env('UPLOADS_PATH', $archivos !== '' ? "{$archivos}/publico" : storage_path('app/uploads')),
+        // El disco uploads NO se enlaza en public/: sus archivos (firmas, evidencias) se entregan
+        // por UploadController, que exige sesión iniciada.
     ],
 
 ];

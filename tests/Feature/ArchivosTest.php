@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\File;
 
 beforeEach(function () {
@@ -18,9 +19,26 @@ beforeEach(function () {
 afterEach(fn () => File::deleteDirectory($this->general));
 
 test('/uploads sirve los archivos públicos y no llega a la carpeta privada', function () {
+    $this->actingAs(User::factory()->create());
+
     $this->get('/uploads/firmas/firma.png')->assertOk();
 
     $this->get('/uploads/../privado/tickets/1/captura.png')->assertNotFound();
     $this->get('/uploads/privado/tickets/1/captura.png')->assertNotFound();
     $this->get('/uploads/tickets/1/captura.png')->assertNotFound();
+});
+
+test('/uploads exige sesión: sin login no se ven firmas ni evidencias', function () {
+    $this->get('/uploads/firmas/firma.png')->assertRedirect(route('login'));
+});
+
+test('/uploads descarga en vez de mostrar lo que no es imagen ni PDF', function () {
+    File::put("{$this->general}/publico/firmas/pagina.html", '<script>alert(1)</script>');
+    $this->actingAs(User::factory()->create());
+
+    $respuesta = $this->get('/uploads/firmas/pagina.html')->assertOk();
+
+    expect($respuesta->headers->get('Content-Type'))->toBe('application/octet-stream')
+        ->and($respuesta->headers->get('Content-Disposition'))->toStartWith('attachment')
+        ->and($respuesta->headers->get('X-Content-Type-Options'))->toBe('nosniff');
 });

@@ -10,6 +10,7 @@ use App\Http\Requests\Inventario\Equipo\UpdateChecklistSeguridadRequest;
 use App\Http\Requests\Inventario\Equipo\UpdateEquipoRequest;
 use App\Models\Equipo;
 use App\Services\Inventario\Equipos\EquipoService;
+use App\Services\Inventario\Equipos\RevisionMacService;
 use App\Services\Software\AsignacionLicencias;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -55,6 +56,9 @@ class EquipoController extends Controller implements HasMiddleware
             'empresas' => $aux['empresas'],
             'sedes' => $aux['sedes'],
             'countDeleted' => Equipo::onlyTrashed()->count(),
+            'equiposMacPorCorregir' => fn () => $request->user()->can('inventario.equipos.editar')
+                ? app(RevisionMacService::class)->contarEquiposConProblemas()
+                : 0,
         ]);
     }
 

@@ -55,7 +55,7 @@ class EvidenciaController extends Controller
                 $asignacionId = $this->resolverAsignacionId($tipo_evento, $asignacionActiva);
 
                 $year = date('Y');
-                $filename = $equipo->etiqueta.'_'.$tipo_evento.'_'.Str::uuid().'.'.$file->getClientOriginalExtension();
+                $filename = $equipo->etiqueta.'_'.$tipo_evento.'_'.Str::uuid().'.'.($file->guessExtension() ?: 'bin');
                 $path = "evidencias/equipos/{$year}/{$equipo->etiqueta}/{$tipo_evento}/{$filename}";
 
                 Storage::disk('uploads')->put($path, file_get_contents($file));

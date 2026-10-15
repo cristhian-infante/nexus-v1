@@ -45,6 +45,11 @@ class ConvertirXlsxACsv extends Command
 
         foreach ($libro->getWorksheetIterator() as $hoja) {
             $archivo = fopen("{$destino}/{$hoja->getTitle()}.csv", 'w');
+            if ($archivo === false) {
+                $this->error("No se pudo escribir {$destino}/{$hoja->getTitle()}.csv");
+
+                return self::FAILURE;
+            }
             // Solo el rango con datos: toArray() recorre también las celdas vacías con formato
             $ultimaColumna = Coordinate::columnIndexFromString($hoja->getHighestDataColumn());
             for ($fila = 1, $ultimaFila = $hoja->getHighestDataRow(); $fila <= $ultimaFila; $fila++) {

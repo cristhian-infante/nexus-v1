@@ -277,9 +277,10 @@ class ActaController extends Controller implements HasMiddleware
     protected function guardarFirma(string $base64, string $codigoActa): string
     {
         $base64 = preg_replace('#^data:image/\w+;base64,#i', '', $base64);
-        $imagen = base64_decode($base64);
+        // Estricto: un base64 inválido da false (sin el modo estricto devolvía basura y se guardaba)
+        $imagen = base64_decode((string) $base64, true);
 
-        if ($imagen === false) {
+        if ($imagen === false || $imagen === '' || getimagesizefromstring($imagen) === false) {
             abort(422, 'La firma no es una imagen válida.');
         }
 

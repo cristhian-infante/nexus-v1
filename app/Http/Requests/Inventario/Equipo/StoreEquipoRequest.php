@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Inventario\Equipo;
 
 use App\Models\Equipo;
+use App\Rules\MacDisponible;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,8 +29,8 @@ class StoreEquipoRequest extends FormRequest
             'numero_serie' => 'required|unique:equipos,numero_serie|nullable|string|max:255',
             'color' => 'required|string|max:255',
             'ip' => 'nullable|ip|max:255',
-            'mac_wifi' => 'required|unique:equipos,mac_wifi|string|max:255',
-            'mac_ethernet' => 'nullable|unique:equipos,mac_ethernet|string|max:255',
+            'mac_wifi' => ['required', 'string', 'max:255', new MacDisponible],
+            'mac_ethernet' => ['nullable', 'string', 'max:255', 'different:mac_wifi', new MacDisponible],
             'nombre_pc' => 'nullable|string|max:255',
             'nombre_usuario_pc' => 'nullable|string|max:255',
             'dominio' => 'required|string|max:255',

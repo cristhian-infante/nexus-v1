@@ -43,6 +43,13 @@ class DataFinalSeeder extends Seeder
 
     public function run(): void
     {
+        // Vacía equipos, asignaciones, usuarios y personas: nunca sobre la base de producción con datos
+        if (app()->isProduction() && DB::table('equipos')->exists()) {
+            $this->command?->error('DataFinalSeeder vacía las tablas del inventario y en producción ya hay equipos: no se ejecuta.');
+
+            return;
+        }
+
         $carpeta = $this->prepararCsv();
         if ($carpeta === null) {
             return;

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\UploadController::show
- * @see app/Http/Controllers/UploadController.php:9
+ * @see app/Http/Controllers/UploadController.php:15
  * @route '/uploads/{path}'
  */
 export const show = (args: { path: string | number } | [path: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\UploadController::show
- * @see app/Http/Controllers/UploadController.php:9
+ * @see app/Http/Controllers/UploadController.php:15
  * @route '/uploads/{path}'
  */
 show.url = (args: { path: string | number } | [path: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ show.url = (args: { path: string | number } | [path: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\UploadController::show
- * @see app/Http/Controllers/UploadController.php:9
+ * @see app/Http/Controllers/UploadController.php:15
  * @route '/uploads/{path}'
  */
 show.get = (args: { path: string | number } | [path: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ show.get = (args: { path: string | number } | [path: string | number ] | string 
 })
 /**
 * @see \App\Http\Controllers\UploadController::show
- * @see app/Http/Controllers/UploadController.php:9
+ * @see app/Http/Controllers/UploadController.php:15
  * @route '/uploads/{path}'
  */
 show.head = (args: { path: string | number } | [path: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ show.head = (args: { path: string | number } | [path: string | number ] | string
 
     /**
 * @see \App\Http\Controllers\UploadController::show
- * @see app/Http/Controllers/UploadController.php:9
+ * @see app/Http/Controllers/UploadController.php:15
  * @route '/uploads/{path}'
  */
     const showForm = (args: { path: string | number } | [path: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ show.head = (args: { path: string | number } | [path: string | number ] | string
 
             /**
 * @see \App\Http\Controllers\UploadController::show
- * @see app/Http/Controllers/UploadController.php:9
+ * @see app/Http/Controllers/UploadController.php:15
  * @route '/uploads/{path}'
  */
         showForm.get = (args: { path: string | number } | [path: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ show.head = (args: { path: string | number } | [path: string | number ] | string
         })
             /**
 * @see \App\Http\Controllers\UploadController::show
- * @see app/Http/Controllers/UploadController.php:9
+ * @see app/Http/Controllers/UploadController.php:15
  * @route '/uploads/{path}'
  */
         showForm.head = (args: { path: string | number } | [path: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

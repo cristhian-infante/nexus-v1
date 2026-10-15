@@ -11,6 +11,7 @@ use App\Http\Controllers\Inventario\EvidenciaController;
 use App\Http\Controllers\Inventario\FabricanteController;
 use App\Http\Controllers\Inventario\FirmaUsuarioController;
 use App\Http\Controllers\Inventario\ModeloController;
+use App\Http\Controllers\Inventario\RevisionMacController;
 use App\Http\Controllers\Inventario\TipoActivoController;
 use App\Http\Controllers\Inventario\VentaController;
 use App\Http\Controllers\NotificacionController;
@@ -30,7 +31,8 @@ use App\Http\Controllers\Tickets\TicketController;
 use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/uploads/{path}', [UploadController::class, 'show'])->where('path', '.*');
+// Evidencias, firmas y actas: solo con sesión iniciada (no hay enlace público en public/uploads)
+Route::get('/uploads/{path}', [UploadController::class, 'show'])->middleware('auth')->where('path', '.*')->name('uploads.show');
 Route::inertia('/', 'welcome')->name('home');
 
 // ============================================================
@@ -136,6 +138,8 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::get('equipos/papelera', [EquipoController::class, 'trashed'])->name('equipos.trashed');
         Route::get('equipos/ultima-etiqueta', [EquipoController::class, 'ultimaEtiqueta'])->name('equipos.ultima-etiqueta');
         Route::get('equipos/etiquetas', [EquipoController::class, 'etiquetas'])->name('equipos.etiquetas');
+        Route::get('equipos/revision-mac', [RevisionMacController::class, 'index'])->name('equipos.revision-mac');
+        Route::patch('equipos/{equipo}/mac', [RevisionMacController::class, 'update'])->name('equipos.mac.update');
         Route::patch('equipos/{equipo}/cambiar-estado', [EquipoController::class, 'toggleStatus'])->name('equipos.cambiar-estado');
         Route::post('equipos/{equipo}/vender', [VentaController::class, 'store'])->name('equipos.vender');
         Route::patch('equipos/{equipo}/restaurar', [EquipoController::class, 'restore'])->name('equipos.restaurar');

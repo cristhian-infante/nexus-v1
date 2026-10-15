@@ -12,7 +12,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { toast } from 'sonner';
-import { Plus, Printer, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Plus, Printer, Trash2 } from 'lucide-react';
 import { ScannerModal } from '@/components/ui/scanner-modal';
 // Interfaces
 import type { Equipo, Fabricante, TipoActivo, Modelo, Sede, Empresa, Proveedor } from './types';
@@ -34,6 +34,7 @@ interface Props {
     sedes: Sede[];
     proveedores: Proveedor[];
     countDeleted: number;
+    equiposMacPorCorregir: number;
 }
 
 export default function EquiposIndex({
@@ -47,6 +48,7 @@ export default function EquiposIndex({
     proveedores,
     sedes,
     countDeleted,
+    equiposMacPorCorregir,
 }: Props) {
     usePermissionGuard();
     const { can } = usePermissions();
@@ -119,6 +121,25 @@ export default function EquiposIndex({
                     </div>
                     {renderDesktopActions()}
                 </div>
+
+                {/* Aviso: equipos con la MAC incompleta o repetida; lleva a la revisión para corregirlas */}
+                {equiposMacPorCorregir > 0 && can('inventario.equipos.editar') && (
+                    <Link
+                        href={inventario.equipos.revisionMac()}
+                        className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/70"
+                    >
+                        <AlertTriangle className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <span className="flex-1">
+                            <span className="font-semibold">
+                                {equiposMacPorCorregir === 1
+                                    ? 'Hay 1 equipo con la MAC por corregir.'
+                                    : `Hay ${equiposMacPorCorregir} equipos con la MAC por corregir.`}
+                            </span>{' '}
+                            MAC incompletas o repetidas entre equipos. Haz clic para revisarlos y corregirlas.
+                        </span>
+                        <ChevronRight className="size-4 shrink-0" />
+                    </Link>
+                )}
 
                 <DataTableWithPagination
                     columns={columns}
