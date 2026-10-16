@@ -66,6 +66,7 @@ class TicketsSeeder extends Seeder
         'settings.password.editar',
         'settings.twofactor.gestionar',
         'organizacion.personas.ver',
+        'operaciones.vacaciones.colaborador',
     ];
 
     /** [nombre, grupo, pregunta, ícono de lucide, orden, descripción] */

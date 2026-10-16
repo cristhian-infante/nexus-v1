@@ -25,6 +25,7 @@ beforeEach(function () {
     $this->gestor->givePermissionTo(collect(['ver', 'crear', 'editar'])
         ->map(fn ($accion) => Permission::findOrCreate("operaciones.vacaciones.{$accion}")));
     $this->colaborador = User::factory()->create(['name' => 'Cristhian Infante']);
+    $this->colaborador->givePermissionTo(Vacacion::PERMISO_COLABORADOR);
     app(PermissionRegistrar::class)->forgetCachedPermissions();
 });
 
@@ -247,4 +248,20 @@ test('el listado es para quien gestiona vacaciones; el colaborador va a las suya
             ->component('operaciones/vacaciones/Show')
             ->where('acciones.subir_formato', true)
             ->where('acciones.revisar', false));
+});
+
+test('solo se registran vacaciones del personal de TI y la lista solo los muestra a ellos', function () {
+    $deOtraArea = User::factory()->create(['name' => 'Ana de Contabilidad']);
+
+    $this->actingAs($this->gestor)->post(route('operaciones.vacaciones.store'), [
+        'user_id' => $deOtraArea->id,
+        'fecha_inicio' => '2026-10-10',
+        'fecha_fin' => '2026-10-12',
+    ])->assertSessionHasErrors(['user_id' => 'Solo se registran vacaciones del personal de TI.']);
+
+    $this->actingAs($this->gestor)
+        ->get(route('operaciones.vacaciones.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('colaboradores', 1)
+            ->where('colaboradores.0.id', $this->colaborador->id));
 });

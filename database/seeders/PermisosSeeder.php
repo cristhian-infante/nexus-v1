@@ -262,6 +262,8 @@ class PermisosSeeder extends Seeder
             'operaciones.vacaciones.ver-papelera',
             'operaciones.vacaciones.eliminar-definitivo',
             'operaciones.vacaciones.restaurar',
+            // A quién se le registran vacaciones (personal de TI)
+            'operaciones.vacaciones.colaborador',
             // ============================================
             // 19. CONFIGURACIÓN PERSONAL (Mi cuenta)
             // ============================================

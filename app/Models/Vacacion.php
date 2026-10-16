@@ -45,6 +45,9 @@ class Vacacion extends Model
     /** Tamaño máximo del formato, en KB */
     public const MAX_KB = 10240;
 
+    /** A quién se le registran vacaciones: el personal de TI (se da a sus roles) */
+    public const PERMISO_COLABORADOR = 'operaciones.vacaciones.colaborador';
+
     protected $table = 'vacaciones';
 
     protected $fillable = [

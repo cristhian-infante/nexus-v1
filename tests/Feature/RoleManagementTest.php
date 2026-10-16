@@ -82,8 +82,9 @@ test('el listado de roles carga con los permisos disponibles', function () {
             ->component('seguridad/roles/index')
             ->has('roles.data', 1)
             // 6 del test + los que crean las migraciones: inventario.equipos.vender,
-            // dashboard.ver-inventario-global e inventario.actas.ver-todas
-            ->has('permisosDisponibles', 9));
+            // dashboard.ver-inventario-global, inventario.actas.ver-todas y
+            // operaciones.vacaciones.colaborador
+            ->has('permisosDisponibles', 10));
 });
 
 test('abrir la URL de un rol con GET responde 405 porque solo acepta PUT y DELETE', function () {

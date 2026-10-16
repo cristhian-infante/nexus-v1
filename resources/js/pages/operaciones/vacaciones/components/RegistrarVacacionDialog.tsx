@@ -72,7 +72,7 @@ export function RegistrarVacacionDialog({
 
                     <div className="space-y-1.5">
                         <SearchableSelect
-                            label="Colaborador"
+                            label="Colaborador de TI"
                             required
                             value={data.user_id}
                             onValueChange={(valor) => setData('user_id', valor)}

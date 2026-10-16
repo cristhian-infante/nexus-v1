@@ -106,13 +106,13 @@ class VacacionConsultas
     }
 
     /**
-     * Colaboradores activos para el formulario de registro: [{ id, nombre, documento }].
+     * Personal de TI activo para el formulario de registro: [{ id, nombre, documento }].
      *
      * @return list<array{id: int, nombre: string, documento: ?string}>
      */
     public function colaboradores(): array
     {
-        return User::query()
+        return User::permission(Vacacion::PERMISO_COLABORADOR)
             ->where('estado', true)
             ->with('persona:id,nombres,apellidos,numero_documento')
             ->orderBy('name')
