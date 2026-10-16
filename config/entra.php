@@ -28,6 +28,10 @@ return [
     // En .env como JSON: ENTRA_GRUPOS_ROLES='{"Nexus.JefeTI":"Jefe TI","Nexus.GerenteTI":"Gerente TI"}'
     'grupos_roles' => json_decode((string) env('ENTRA_GRUPOS_ROLES', '{}'), true) ?: [],
 
+    // Sincronización diaria de usuarios desde Microsoft Graph (usuarios:sincronizar-entra).
+    // También se puede correr a mano desde Seguridad → Usuarios.
+    'sincronizacion_programada' => (bool) env('ENTRA_SINCRONIZACION_PROGRAMADA', false),
+
     // Rol para quien no pertenece a ningún grupo mapeado
     'rol_por_defecto' => env('ENTRA_ROL_POR_DEFECTO', 'Empleado'),
 

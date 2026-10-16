@@ -7,10 +7,13 @@ use App\Http\Requests\Seguridad\Roles\AsignarRolesRequest;
 use App\Http\Requests\Seguridad\Usuarios\StoreUsuarioRequest;
 use App\Http\Requests\Seguridad\Usuarios\UpdateUsuarioRequest;
 use App\Models\User;
+use App\Services\Seguridad\DirectorioGraph;
+use App\Services\Seguridad\SincronizadorUsuariosEntra;
 use App\Services\Seguridad\UsuarioService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
 
@@ -58,6 +61,10 @@ class UsuariosController extends Controller implements HasMiddleware
             'countDeleted' => $countDeleted,
             'search' => $request->search,
             ...$this->service->datosParaFormulario(),          // ✅ ESTO FALTABA
+            'sincronizacion' => [
+                'configurada' => app(DirectorioGraph::class)->configurado(),
+                'ultima' => Cache::get(SincronizadorUsuariosEntra::CLAVE_ULTIMA),
+            ],
         ]);
     }
 

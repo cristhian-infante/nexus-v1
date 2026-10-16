@@ -21,6 +21,7 @@ use App\Http\Controllers\Operaciones\TipoCambioController;
 use App\Http\Controllers\Operaciones\VacacionesController;
 use App\Http\Controllers\Organizacion\PersonaController;
 use App\Http\Controllers\Seguridad\RoleController;
+use App\Http\Controllers\Seguridad\SincronizacionEntraController;
 use App\Http\Controllers\Seguridad\UsuariosController;
 use App\Http\Controllers\Software\LicenciaController;
 use App\Http\Controllers\Software\SoftwareController;
@@ -74,6 +75,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
 
         // 1. Rutas estáticas personalizadas PRIMERO
         Route::get('usuarios/papelera', [UsuariosController::class, 'trashed'])->name('usuarios.trashed');
+        Route::post('usuarios/sincronizar-entra', SincronizacionEntraController::class)->name('usuarios.sincronizar-entra');
 
         // 2. Rutas personalizadas con parámetros específicos ANTES del resource (o bien ordenadas)
         Route::patch('usuarios/{usuario}/cambiar-estado', [UsuariosController::class, 'toggleStatus'])->name('usuarios.cambiar-estado');

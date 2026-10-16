@@ -3,7 +3,10 @@
 namespace App\Services\Seguridad;
 
 use App\Models\Area;
+use App\Models\Cargo;
+use App\Models\Empresa;
 use App\Models\Persona;
+use App\Models\Sede;
 use App\Models\User;
 use App\Services\Rrhh\DatosPersonaRrhh;
 use App\Services\Rrhh\DirectorioRrhh;
@@ -27,9 +30,6 @@ class EntraLoginService
     ) {}
 
     /**
-     * @throws CuentaEntraRechazada
-     */
-    /**
      * Jefe inmediato del AD (relación Manager). Graph no lo manda con el perfil: se pide aparte con el
      * token del propio usuario (permiso User.Read, que la app ya tiene). Sin jefe cargado en el AD,
      * Graph responde 404 y se deja vacío; ante otro error se conserva lo que había y solo se registra.
@@ -51,25 +51,40 @@ class EntraLoginService
             }
 
             $respuesta->throw();
-            $jefe = $respuesta->json();
-            $nombre = trim((string) preg_replace('/\s*\([A-Z0-9]+-[A-Z0-9]+\)\s*$/u', '', (string) ($jefe['displayName'] ?? '')));
-
-            $user->forceFill([
-                'jefe_ad_nombre' => $nombre !== '' ? mb_substr($nombre, 0, 150) : null,
-                'jefe_ad_correo' => ($correo = strtolower((string) ($jefe['mail'] ?? $jefe['userPrincipalName'] ?? ''))) !== '' ? mb_substr($correo, 0, 150) : null,
-            ])->save();
+            $this->guardarJefe($user, $respuesta->json());
         } catch (\Throwable $e) {
             Log::warning('Login Microsoft: no se pudo leer el jefe del AD', ['user_id' => $user->id, 'error' => $e->getMessage()]);
         }
     }
 
-    public function resolverUsuario(CuentaEntra $cuenta): User
+    /**
+     * Guarda el jefe del AD tal como lo devuelve Graph (displayName, mail); null = sin jefe.
+     *
+     * @param  array<string, mixed>|null  $jefe
+     */
+    public function guardarJefe(User $user, ?array $jefe): void
+    {
+        $nombre = trim((string) preg_replace('/\s*\([A-Z0-9]+-[A-Z0-9]+\)\s*$/u', '', (string) ($jefe['displayName'] ?? '')));
+        $correo = strtolower((string) ($jefe['mail'] ?? $jefe['userPrincipalName'] ?? ''));
+
+        $user->forceFill([
+            'jefe_ad_nombre' => $nombre !== '' ? mb_substr($nombre, 0, 150) : null,
+            'jefe_ad_correo' => $correo !== '' ? mb_substr($correo, 0, 150) : null,
+        ])->save();
+    }
+
+    /**
+     * @param  bool  $esIngreso  false en la sincronización: no cuenta como inicio de sesión
+     *
+     * @throws CuentaEntraRechazada
+     */
+    public function resolverUsuario(CuentaEntra $cuenta, bool $esIngreso = true): User
     {
         if (! $cuenta->habilitada) {
             throw new CuentaEntraRechazada('Tu cuenta de Microsoft está deshabilitada. Contacta a TI.');
         }
 
-        return DB::transaction(function () use ($cuenta) {
+        return DB::transaction(function () use ($cuenta, $esIngreso) {
             $user = $this->buscarOCrearUsuario($cuenta);
 
             if ($user->persona_id === null) {
@@ -78,7 +93,11 @@ class EntraLoginService
 
             $this->aplicarRoles($user, $cuenta);
 
-            $user->forceFill(['entra_ultimo_login_at' => now(), 'area_ad' => $cuenta->departamento])->save();
+            $user->forceFill(['area_ad' => $cuenta->departamento]);
+            if ($esIngreso) {
+                $user->forceFill(['entra_ultimo_login_at' => now()]);
+            }
+            $user->save();
             Area::desdeDepartamento($cuenta->departamento);
 
             return $user;
@@ -167,8 +186,8 @@ class EntraLoginService
     }
 
     /**
-     * Crea la persona con los datos oficiales de RR.HH.
-     * Empresa, sede y cargo se emparejarán con los catálogos cuando se conecte la API real.
+     * Crea la persona con los datos oficiales de RR.HH. Empresa y sede se emparejan con los
+     * catálogos de Nexus (si no existen, quedan vacías); el cargo se crea si es nuevo.
      */
     private function crearPersona(DatosPersonaRrhh $datos, CuentaEntra $cuenta): Persona
     {
@@ -180,6 +199,11 @@ class EntraLoginService
             'nombres' => $datos->nombres,
             'apellidos' => $datos->apellidos,
             'correo' => $correoLibre ? ($datos->correo ?? $cuenta->correo) : null,
+            'empresa_id' => $datos->empresa
+                ? Empresa::where('abreviatura', $datos->empresa)->orWhereLike('razon_social', $datos->empresa)->value('id')
+                : null,
+            'sede_id' => $datos->sede ? Sede::whereLike('nombre', $datos->sede)->value('id') : null,
+            'cargo_id' => $datos->cargo ? Cargo::firstOrCreate(['nombre' => $datos->cargo])->id : null,
             'departamento' => $datos->departamento,
             'estado' => $datos->activo,
         ]);

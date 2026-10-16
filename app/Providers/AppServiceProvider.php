@@ -8,6 +8,7 @@ use App\Models\Acta;
 use App\Models\User;
 use App\Policies\ActaPolicy;
 use App\Services\Rrhh\DirectorioRrhh;
+use App\Services\Rrhh\DirectorioRrhhHttp;
 use App\Services\Rrhh\DirectorioRrhhNoConfigurado;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -32,8 +33,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // API de RR.HH.: reemplazar por la implementación real cuando se tenga su documentación
-        $this->app->bind(DirectorioRrhh::class, DirectorioRrhhNoConfigurado::class);
+        // API de RR.HH.: por HTTP si hay RRHH_API_URL (la real o la simulada); si no, nunca encuentra a nadie
+        $this->app->bind(DirectorioRrhh::class, fn () => config('services.rrhh.url')
+            ? new DirectorioRrhhHttp(config('services.rrhh.url'), config('services.rrhh.token'))
+            : new DirectorioRrhhNoConfigurado);
     }
 
     /**

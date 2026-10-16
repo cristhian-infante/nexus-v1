@@ -16,3 +16,7 @@ Schedule::command('tickets:avisar-vencidos')->everyFifteenMinutes()->withoutOver
 
 // Vacaciones: pendientes → gozando el día de inicio, y gozando → gozado al terminar
 Schedule::command('vacaciones:actualizar-estados')->dailyAt('00:05')->withoutOverlapping();
+
+// Usuarios desde Microsoft Entra: altas, cambios y ceses (ENTRA_SINCRONIZACION_PROGRAMADA=true)
+Schedule::command('usuarios:sincronizar-entra')->dailyAt('01:30')->withoutOverlapping()
+    ->when(fn () => config('entra.sincronizacion_programada'));

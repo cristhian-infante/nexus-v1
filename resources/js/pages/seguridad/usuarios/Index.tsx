@@ -9,7 +9,7 @@ import { usePermissionGuard } from '@/hooks/use-permission-guard';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MobilePageWrapper } from '@/components/shared/MobilePageWrapper';
 import { useMobileList } from '@/hooks/use-mobile-list';
@@ -18,6 +18,7 @@ import { getUsuarioColumns } from './components/columns';
 import { UsuarioMobileCard } from './components/UsuarioMobileCard';
 import { MobileFab } from './components/MobileFab';
 import UsuarioFormDialog from './components/Dialogs/UsuarioFormDialog';
+import { SincronizarEntraDialog } from './components/Dialogs/SincronizarEntraDialog';
 
 interface Props {
     usuarios: PaginatedResponse<Usuario>;
@@ -27,6 +28,10 @@ interface Props {
     empresas: SelectOption[];
     sedes: SelectOption[];
     cargos: SelectOption[];
+    sincronizacion: {
+        configurada: boolean;
+        ultima: { fecha: string; totales: Record<string, number> } | null;
+    };
 }
 
 export default function UsuariosIndex({
@@ -37,12 +42,14 @@ export default function UsuariosIndex({
     empresas,
     sedes,
     cargos,
+    sincronizacion,
 }: Props) {
     usePermissionGuard();
     const { can } = usePermissions();
     const isMobile = useIsMobile();
 
     const [createOpen, setCreateOpen] = useState(false);
+    const [sincronizando, setSincronizando] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
     const [dialogKey, setDialogKey] = useState(0);
 
@@ -71,6 +78,17 @@ export default function UsuariosIndex({
                         <p className="text-muted-foreground">
                             Administra los usuarios del sistema
                         </p>
+                        {sincronizacion.ultima && (
+                            <p className="text-xs text-muted-foreground">
+                                Última sincronización con Microsoft:{' '}
+                                {new Date(sincronizacion.ultima.fecha).toLocaleString('es-PE', {
+                                    dateStyle: 'medium',
+                                    timeStyle: 'short',
+                                })}{' '}
+                                · {sincronizacion.ultima.totales.creados ?? 0} nuevos ·{' '}
+                                {sincronizacion.ultima.totales.desactivados ?? 0} desactivados
+                            </p>
+                        )}
                     </div>
 
                     {/* Acciones desktop */}
@@ -82,6 +100,12 @@ export default function UsuariosIndex({
                                     Papelera ({countDeleted})
                                 </Button>
                             </Link>
+                        )}
+                        {can('seguridad.usuarios.crear') && sincronizacion.configurada && (
+                            <Button variant="outline" onClick={() => setSincronizando(true)}>
+                                <RefreshCw className="mr-2 h-4 w-4" />
+                                Sincronizar con Microsoft
+                            </Button>
                         )}
                         {can('seguridad.usuarios.crear') && (
                             <Button onClick={openCreateDialog}>
@@ -151,6 +175,7 @@ export default function UsuariosIndex({
                 cargos={cargos}
                 onSuccess={handleRefresh}
             />
+            <SincronizarEntraDialog open={sincronizando} onOpenChange={setSincronizando} />
         </>
     );
 }

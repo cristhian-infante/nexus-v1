@@ -56,6 +56,31 @@ final readonly class CuentaEntra
     }
 
     /**
+     * Cuenta tal como la lista Graph en /users (sincronización), con las mismas reglas que el login.
+     *
+     * @param  array<string, mixed>  $datos
+     * @param  list<string>  $grupos  Object ID y nombre de sus grupos (vacío si no se consultan)
+     */
+    public static function desdeGraph(array $datos, array $grupos = []): self
+    {
+        $correo = strtolower(trim((string) (($datos['mail'] ?? null) ?: ($datos['userPrincipalName'] ?? ''))));
+
+        return new self(
+            objectId: (string) $datos['id'],
+            correo: $correo,
+            nombreMostrar: self::limpiarNombre((string) (($datos['displayName'] ?? null) ?: $correo)),
+            nombres: self::texto($datos['givenName'] ?? null),
+            apellidos: self::texto($datos['surname'] ?? null),
+            documento: self::documentoValido($datos['faxNumber'] ?? null),
+            tipoEmpleado: self::texto($datos['employeeType'] ?? null),
+            departamento: self::texto($datos['department'] ?? null),
+            habilitada: ($datos['accountEnabled'] ?? true) !== false,
+            grupos: array_values(array_map('strval', $grupos)),
+            roles: [],
+        );
+    }
+
+    /**
      * Nombre para Nexus: "Nombre Apellidos" si están separados; si no, el nombre para mostrar
      * sin el sufijo de empresa y sede, por ejemplo "Cristhian Infante (OSF-PAI)".
      */

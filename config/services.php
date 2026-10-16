@@ -51,6 +51,20 @@ return [
         'tenant' => env('GRAPH_MAIL_TENANT_ID', env('MICROSOFT_TENANT_ID')),
     ],
 
+    // Directorio de Microsoft Graph para sincronizar usuarios (usuarios:sincronizar-entra). Usa la
+    // app de Entra del login con el permiso de APLICACIÓN User.Read.All (y GroupMember.Read.All si
+    // los roles salen de los grupos). Las URL se cambian solo para apuntar a la API simulada.
+    'microsoft_graph' => [
+        'url' => rtrim((string) env('GRAPH_API_URL', 'https://graph.microsoft.com'), '/'),
+        'token_url' => rtrim((string) env('GRAPH_TOKEN_URL', 'https://login.microsoftonline.com'), '/'),
+    ],
+
+    // API de RR.HH. (datos oficiales de las personas por DNI). Sin URL, Nexus no la consulta.
+    'rrhh' => [
+        'url' => rtrim((string) env('RRHH_API_URL', ''), '/'),
+        'token' => env('RRHH_API_TOKEN'),
+    ],
+
     // Avisos de la mesa de ayuda a un canal de Teams (Workflows: "cuando se recibe una solicitud webhook")
     'teams' => [
         'webhook' => env('TEAMS_WEBHOOK_URL'),
