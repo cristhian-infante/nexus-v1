@@ -1,6 +1,7 @@
 // resources/js/pages/inventario/calidad-datos/index.tsx
 // Datos del inventario por corregir: cada sección dice cuántos casos hay y enlaza a donde se corrigen.
 import { Head, Link } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
 import {
     AlertTriangle,
     CheckCircle2,
@@ -12,6 +13,7 @@ import {
     PackageSearch,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import DataTableWithPagination from '@/components/shared/DataTableWithPagination';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { usePermissionGuard } from '@/hooks/use-permission-guard';
@@ -19,6 +21,7 @@ import { dashboard } from '@/routes';
 import inventario from '@/routes/inventario';
 import licencias from '@/routes/licencias';
 import software from '@/routes/software';
+import type { PaginatedResponse } from '@/types/pagination';
 
 interface SerieRepetida {
     serie: string;
@@ -52,10 +55,11 @@ interface Props {
     macs: number;
     series: SerieRepetida[];
     licencias: LicenciaExcedida[];
-    sinActa: { total: number; asignaciones: AsignacionSinActa[] };
+    sinActa: PaginatedResponse<AsignacionSinActa>;
+    totalSinActa: number;
     software: SoftwareDuplicado[];
+    search: string;
     diasParaFirmar: number;
-    limiteSinActa: number;
 }
 
 const ESTADO_ACTA: Record<string, string> = {
@@ -123,14 +127,77 @@ function Th({ children, alinear }: { children: ReactNode; alinear?: 'right' }) {
 
 const enlace = 'font-medium text-primary hover:underline';
 
+function EstadoActa({ asignacion }: { asignacion: AsignacionSinActa }) {
+    return (
+        <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="size-3.5 shrink-0" />
+            {asignacion.acta
+                ? `${ESTADO_ACTA[asignacion.acta] ?? asignacion.acta} · ${asignacion.codigo_acta}`
+                : 'Sin acta'}
+        </span>
+    );
+}
+
+function EnlaceAsignacion({ asignacion }: { asignacion: AsignacionSinActa }) {
+    return (
+        <Link
+            href={inventario.asignaciones.show(asignacion.id)}
+            className={`font-mono ${enlace}`}
+        >
+            {asignacion.equipo ?? '—'}
+        </Link>
+    );
+}
+
+const columnasSinActa: ColumnDef<AsignacionSinActa>[] = [
+    {
+        accessorKey: 'equipo',
+        header: 'Equipo',
+        cell: ({ row }) => <EnlaceAsignacion asignacion={row.original} />,
+    },
+    {
+        accessorKey: 'persona',
+        header: 'Asignado a',
+        cell: ({ row }) => row.original.persona ?? '—',
+    },
+    {
+        accessorKey: 'fecha_asignacion',
+        header: 'Desde',
+        cell: ({ row }) => (
+            <span className="tabular-nums">
+                {row.original.fecha_asignacion ?? '—'}
+            </span>
+        ),
+    },
+    {
+        accessorKey: 'acta',
+        header: 'Acta',
+        cell: ({ row }) => <EstadoActa asignacion={row.original} />,
+    },
+];
+
+const tarjetaSinActa = (asignacion: AsignacionSinActa) => (
+    <div className="space-y-1 rounded-lg border p-3 text-sm">
+        <div className="flex items-center justify-between gap-2">
+            <EnlaceAsignacion asignacion={asignacion} />
+            <span className="text-xs text-muted-foreground tabular-nums">
+                {asignacion.fecha_asignacion ?? '—'}
+            </span>
+        </div>
+        <p>{asignacion.persona ?? '—'}</p>
+        <EstadoActa asignacion={asignacion} />
+    </div>
+);
+
 export default function CalidadDatos({
     macs,
     series,
     licencias: licenciasExcedidas,
     sinActa,
+    totalSinActa,
     software: softwareDuplicado,
+    search,
     diasParaFirmar,
-    limiteSinActa,
 }: Props) {
     usePermissionGuard();
 
@@ -151,7 +218,7 @@ export default function CalidadDatos({
         {
             id: 'actas',
             titulo: 'Sin acta firmada',
-            total: sinActa.total,
+            total: totalSinActa,
             icono: FileWarning,
         },
         {
@@ -305,54 +372,19 @@ export default function CalidadDatos({
                     icono={<FileWarning className="size-5" />}
                     titulo="Equipos asignados sin acta firmada"
                     descripcion={`Asignaciones vigentes de hace más de ${diasParaFirmar} días sin acta de entrega aprobada.`}
-                    total={sinActa.total}
+                    total={totalSinActa}
                 >
-                    <table className="w-full text-sm">
-                        <thead className="bg-muted text-xs text-muted-foreground">
-                            <tr>
-                                <Th>Equipo</Th>
-                                <Th>Asignado a</Th>
-                                <Th>Desde</Th>
-                                <Th>Acta</Th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {sinActa.asignaciones.map((a) => (
-                                <tr key={a.id}>
-                                    <td className="px-4 py-2">
-                                        <Link
-                                            href={inventario.asignaciones.show(
-                                                a.id,
-                                            )}
-                                            className={`font-mono ${enlace}`}
-                                        >
-                                            {a.equipo ?? '—'}
-                                        </Link>
-                                    </td>
-                                    <td className="px-4 py-2">
-                                        {a.persona ?? '—'}
-                                    </td>
-                                    <td className="px-4 py-2 tabular-nums">
-                                        {a.fecha_asignacion ?? '—'}
-                                    </td>
-                                    <td className="px-4 py-2">
-                                        <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
-                                            <AlertTriangle className="size-3.5" />
-                                            {a.acta
-                                                ? `${ESTADO_ACTA[a.acta] ?? a.acta} · ${a.codigo_acta}`
-                                                : 'Sin acta'}
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    {sinActa.total > sinActa.asignaciones.length && (
-                        <p className="border-t px-4 py-2 text-xs text-muted-foreground">
-                            Se muestran las {limiteSinActa} más recientes de{' '}
-                            {sinActa.total}.
-                        </p>
-                    )}
+                    <div className="p-4">
+                        <DataTableWithPagination
+                            columns={columnasSinActa}
+                            pagination={sinActa}
+                            search={search}
+                            searchPlaceholder="Buscar por equipo, persona o DNI..."
+                            emptyMessage="Ninguna asignación coincide con la búsqueda"
+                            only={['sinActa']}
+                            renderCard={tarjetaSinActa}
+                        />
+                    </div>
                 </Seccion>
 
                 <Seccion

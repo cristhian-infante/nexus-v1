@@ -64,7 +64,7 @@ test('lista las asignaciones vigentes sin acta firmada, salvo las recientes y la
     $asignar('OSF-LAP-0004', now()->subDays(2));
     $asignar('OSF-LAP-0005', now()->subMonth(), ['fecha_devolucion' => now()]);
 
-    $lista = calidad()->asignacionesSinActaFirmada();
+    $lista = calidad()->asignacionesSinActaFirmada()->getCollection();
 
     expect($lista->pluck('equipo')->all())->toBe(['OSF-LAP-0001', 'OSF-LAP-0002'])
         ->and($lista[0]['acta'])->toBeNull()
@@ -95,7 +95,43 @@ test('la página muestra el resumen a quien edita equipos y no a los demás', fu
             ->component('inventario/calidad-datos/index')
             ->where('macs', 1)
             ->has('series', 0)
+            ->where('totalSinActa', 0)
             ->where('sinActa.total', 0));
 
     $this->actingAs(User::factory()->create())->get(route('inventario.calidad-datos'))->assertForbidden();
+});
+
+test('las asignaciones sin acta se paginan y se buscan sin cambiar el total del resumen', function () {
+    $empresa = Empresa::create(['razon_social' => 'OCEANO SEAFOOD S.A.', 'ruc' => '20600581768', 'abreviatura' => 'OSF']);
+    $ana = Persona::create(['numero_documento' => '44556677', 'nombres' => 'Ana', 'apellidos' => 'Paz', 'empresa_id' => $empresa->id]);
+    $luis = Persona::create(['numero_documento' => '11223344', 'nombres' => 'Luis', 'apellidos' => 'Rojas', 'empresa_id' => $empresa->id]);
+
+    foreach (range(1, CalidadDatosService::POR_PAGINA_SIN_ACTA + 5) as $n) {
+        Asignacion::create([
+            'equipo_id' => Equipo::create(['etiqueta' => sprintf('OSF-LAP-%04d', $n)])->id,
+            'persona_id' => $n === 1 ? $luis->id : $ana->id,
+            'fecha_asignacion' => now()->subMonths(2)->addDays($n),
+        ]);
+    }
+
+    $tecnico = User::factory()->create();
+    $tecnico->givePermissionTo(Permission::findOrCreate('inventario.equipos.editar'));
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+    $total = CalidadDatosService::POR_PAGINA_SIN_ACTA + 5;
+
+    $this->actingAs($tecnico)
+        ->get(route('inventario.calidad-datos', ['page' => 2]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('totalSinActa', $total)
+            ->where('sinActa.total', $total)
+            ->where('sinActa.current_page', 2)
+            ->has('sinActa.data', 5));
+
+    $this->actingAs($tecnico)
+        ->get(route('inventario.calidad-datos', ['search' => 'rojas']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('totalSinActa', $total)
+            ->where('sinActa.total', 1)
+            ->where('sinActa.data.0.equipo', 'OSF-LAP-0001')
+            ->where('search', 'rojas'));
 });

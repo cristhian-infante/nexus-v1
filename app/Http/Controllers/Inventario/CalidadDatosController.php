@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Inventario;
 
 use App\Http\Controllers\Controller;
 use App\Services\Inventario\CalidadDatosService;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Inertia\Inertia;
@@ -19,12 +20,14 @@ class CalidadDatosController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(CalidadDatosService $calidad): Response
+    public function index(Request $request, CalidadDatosService $calidad): Response
     {
+        $busqueda = $request->string('search')->toString();
+
         return Inertia::render('inventario/calidad-datos/index', [
-            ...$calidad->resumen(),
+            ...$calidad->resumen($busqueda),
+            'search' => $busqueda,
             'diasParaFirmar' => CalidadDatosService::DIAS_PARA_FIRMAR,
-            'limiteSinActa' => CalidadDatosService::LIMITE_SIN_ACTA,
         ]);
     }
 }

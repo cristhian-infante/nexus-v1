@@ -9,7 +9,7 @@ import actas from './actas'
 import firmasUsuarios from './firmas-usuarios'
 /**
 * @see \App\Http\Controllers\Inventario\CalidadDatosController::calidadDatos
- * @see app/Http/Controllers/Inventario/CalidadDatosController.php:22
+ * @see app/Http/Controllers/Inventario/CalidadDatosController.php:23
  * @route '/inventario/calidad-datos'
  */
 export const calidadDatos = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -24,7 +24,7 @@ calidadDatos.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventario\CalidadDatosController::calidadDatos
- * @see app/Http/Controllers/Inventario/CalidadDatosController.php:22
+ * @see app/Http/Controllers/Inventario/CalidadDatosController.php:23
  * @route '/inventario/calidad-datos'
  */
 calidadDatos.url = (options?: RouteQueryOptions) => {
@@ -33,7 +33,7 @@ calidadDatos.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Inventario\CalidadDatosController::calidadDatos
- * @see app/Http/Controllers/Inventario/CalidadDatosController.php:22
+ * @see app/Http/Controllers/Inventario/CalidadDatosController.php:23
  * @route '/inventario/calidad-datos'
  */
 calidadDatos.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -42,7 +42,7 @@ calidadDatos.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Inventario\CalidadDatosController::calidadDatos
- * @see app/Http/Controllers/Inventario/CalidadDatosController.php:22
+ * @see app/Http/Controllers/Inventario/CalidadDatosController.php:23
  * @route '/inventario/calidad-datos'
  */
 calidadDatos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -52,7 +52,7 @@ calidadDatos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Inventario\CalidadDatosController::calidadDatos
- * @see app/Http/Controllers/Inventario/CalidadDatosController.php:22
+ * @see app/Http/Controllers/Inventario/CalidadDatosController.php:23
  * @route '/inventario/calidad-datos'
  */
     const calidadDatosForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -62,7 +62,7 @@ calidadDatos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Inventario\CalidadDatosController::calidadDatos
- * @see app/Http/Controllers/Inventario/CalidadDatosController.php:22
+ * @see app/Http/Controllers/Inventario/CalidadDatosController.php:23
  * @route '/inventario/calidad-datos'
  */
         calidadDatosForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -71,7 +71,7 @@ calidadDatos.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Inventario\CalidadDatosController::calidadDatos
- * @see app/Http/Controllers/Inventario/CalidadDatosController.php:22
+ * @see app/Http/Controllers/Inventario/CalidadDatosController.php:23
  * @route '/inventario/calidad-datos'
  */
         calidadDatosForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

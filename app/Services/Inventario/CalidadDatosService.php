@@ -7,6 +7,8 @@ use App\Models\Asignacion;
 use App\Models\Equipo;
 use App\Models\Software;
 use App\Services\Inventario\Equipos\RevisionMacService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -20,26 +22,23 @@ class CalidadDatosService
     /** Asignaciones más nuevas que esto aún pueden estar esperando la firma: no se marcan */
     public const DIAS_PARA_FIRMAR = 7;
 
-    /** Cuántas asignaciones sin acta se listan (el total se informa aparte) */
-    public const LIMITE_SIN_ACTA = 100;
+    /** Asignaciones sin acta por página */
+    public const POR_PAGINA_SIN_ACTA = 15;
 
     public function __construct(private RevisionMacService $revisionMac) {}
 
     /**
      * @return array<string, mixed>
      */
-    public function resumen(): array
+    public function resumen(?string $busquedaSinActa = null): array
     {
-        $sinActa = $this->asignacionesSinActaFirmada();
-
         return [
             'macs' => $this->revisionMac->contarEquiposConProblemas(),
             'series' => $this->seriesRepetidas(),
             'licencias' => $this->licenciasExcedidas(),
-            'sinActa' => [
-                'total' => $sinActa->count(),
-                'asignaciones' => $sinActa->take(self::LIMITE_SIN_ACTA)->values(),
-            ],
+            'sinActa' => $this->asignacionesSinActaFirmada($busquedaSinActa),
+            // Sin la búsqueda: el contador del resumen no cambia al buscar
+            'totalSinActa' => $this->consultaSinActaFirmada()->count(),
             'software' => $this->softwareDuplicado(),
         ];
     }
@@ -113,23 +112,28 @@ class CalidadDatosService
 
     /**
      * Asignaciones vigentes de hace más de DIAS_PARA_FIRMAR días cuya acta no está firmada
-     * (no tienen acta, o sigue pendiente o fue rechazada). Las más recientes primero.
+     * (no tienen acta, o sigue pendiente o fue rechazada), paginadas y las más recientes primero.
+     * La búsqueda filtra por etiqueta del equipo, nombre o DNI de la persona.
      *
-     * @return Collection<int, array{id: int, equipo: ?string, persona: ?string, fecha_asignacion: ?string, acta: ?string, codigo_acta: ?string}>
+     * @return LengthAwarePaginator<int, array{id: int, equipo: ?string, persona: ?string, fecha_asignacion: ?string, acta: ?string, codigo_acta: ?string}>
      */
-    public function asignacionesSinActaFirmada(): Collection
+    public function asignacionesSinActaFirmada(?string $busqueda = null): LengthAwarePaginator
     {
-        return Asignacion::query()
-            ->vigentes()
-            ->where('fecha_asignacion', '<', now()->subDays(self::DIAS_PARA_FIRMAR))
-            ->whereDoesntHave('actas', fn ($q) => $q
-                ->whereIn('tipo_documento', [Acta::TIPO_ENTREGA, Acta::TIPO_VENTA])
-                ->where('estado_aprobacion', Acta::ESTADO_APROBADO))
-            ->whereHas('equipo')
+        $busqueda = trim((string) $busqueda);
+
+        return $this->consultaSinActaFirmada()
+            ->when($busqueda !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->whereHas('equipo', fn ($e) => $e->whereLike('etiqueta', "%{$busqueda}%"))
+                ->orWhereHas('persona', fn ($p) => $p
+                    ->whereLike('nombres', "%{$busqueda}%")
+                    ->orWhereLike('apellidos', "%{$busqueda}%")
+                    ->orWhereLike('numero_documento', "%{$busqueda}%"))))
             ->with(['equipo:id,etiqueta', 'persona', 'actas'])
             ->orderByDesc('fecha_asignacion')
-            ->get()
-            ->map(function (Asignacion $asignacion) {
+            ->orderByDesc('id')
+            ->paginate(self::POR_PAGINA_SIN_ACTA)
+            ->withQueryString()
+            ->through(function (Asignacion $asignacion) {
                 $acta = $asignacion->actas
                     ->whereIn('tipo_documento', [Acta::TIPO_ENTREGA, Acta::TIPO_VENTA])
                     ->sortByDesc('id')
@@ -144,6 +148,20 @@ class CalidadDatosService
                     'codigo_acta' => $acta?->codigo_documento,
                 ];
             });
+    }
+
+    /**
+     * @return Builder<Asignacion>
+     */
+    private function consultaSinActaFirmada(): Builder
+    {
+        return Asignacion::query()
+            ->vigentes()
+            ->where('fecha_asignacion', '<', now()->subDays(self::DIAS_PARA_FIRMAR))
+            ->whereDoesntHave('actas', fn ($q) => $q
+                ->whereIn('tipo_documento', [Acta::TIPO_ENTREGA, Acta::TIPO_VENTA])
+                ->where('estado_aprobacion', Acta::ESTADO_APROBADO))
+            ->whereHas('equipo');
     }
 
     /**
