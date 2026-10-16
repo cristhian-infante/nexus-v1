@@ -3,6 +3,7 @@ import {
     AppWindowMac,
     Box,
     CheckCircle2,
+    ClipboardCheck,
     Database,
     FileCheck,
     Headset,
@@ -92,6 +93,12 @@ const mainNavGroup: NavGroup[] = [
                 href: inventario.equipos.index(),
                 icon: Box,
                 permission: 'inventario.equipos.ver',
+            },
+            {
+                title: 'Calidad de datos',
+                href: inventario.calidadDatos(),
+                icon: ClipboardCheck,
+                permission: 'inventario.equipos.editar',
             },
 
             {

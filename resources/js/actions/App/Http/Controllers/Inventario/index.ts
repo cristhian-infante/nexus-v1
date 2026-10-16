@@ -2,6 +2,7 @@ import FabricanteController from './FabricanteController'
 import TipoActivoController from './TipoActivoController'
 import ModeloController from './ModeloController'
 import EquipoController from './EquipoController'
+import CalidadDatosController from './CalidadDatosController'
 import RevisionMacController from './RevisionMacController'
 import VentaController from './VentaController'
 import AsignacionController from './AsignacionController'
@@ -12,6 +13,7 @@ const Inventario = {
 TipoActivoController: Object.assign(TipoActivoController, TipoActivoController),
 ModeloController: Object.assign(ModeloController, ModeloController),
 EquipoController: Object.assign(EquipoController, EquipoController),
+CalidadDatosController: Object.assign(CalidadDatosController, CalidadDatosController),
 RevisionMacController: Object.assign(RevisionMacController, RevisionMacController),
 VentaController: Object.assign(VentaController, VentaController),
 AsignacionController: Object.assign(AsignacionController, AsignacionController),
