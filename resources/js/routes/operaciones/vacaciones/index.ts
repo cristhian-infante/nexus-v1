@@ -1,7 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
+import formato from './formato'
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::index
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:18
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:34
  * @route '/operaciones/vacaciones'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::index
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:18
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:34
  * @route '/operaciones/vacaciones'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::index
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:18
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:34
  * @route '/operaciones/vacaciones'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::index
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:18
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:34
  * @route '/operaciones/vacaciones'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::index
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:18
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:34
  * @route '/operaciones/vacaciones'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +55,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::index
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:18
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:34
  * @route '/operaciones/vacaciones'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +64,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::index
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:18
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:34
  * @route '/operaciones/vacaciones'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -78,74 +79,74 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     index.form = indexForm
 /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::create
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/create'
+* @see \App\Http\Controllers\Operaciones\VacacionesController::mias
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:43
+ * @route '/operaciones/vacaciones/mias'
  */
-export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: create.url(options),
+export const mias = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: mias.url(options),
     method: 'get',
 })
 
-create.definition = {
+mias.definition = {
     methods: ["get","head"],
-    url: '/operaciones/vacaciones/create',
+    url: '/operaciones/vacaciones/mias',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::create
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/create'
+* @see \App\Http\Controllers\Operaciones\VacacionesController::mias
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:43
+ * @route '/operaciones/vacaciones/mias'
  */
-create.url = (options?: RouteQueryOptions) => {
-    return create.definition.url + queryParams(options)
+mias.url = (options?: RouteQueryOptions) => {
+    return mias.definition.url + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::create
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/create'
+* @see \App\Http\Controllers\Operaciones\VacacionesController::mias
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:43
+ * @route '/operaciones/vacaciones/mias'
  */
-create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: create.url(options),
+mias.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: mias.url(options),
     method: 'get',
 })
 /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::create
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/create'
+* @see \App\Http\Controllers\Operaciones\VacacionesController::mias
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:43
+ * @route '/operaciones/vacaciones/mias'
  */
-create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: create.url(options),
+mias.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: mias.url(options),
     method: 'head',
 })
 
     /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::create
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/create'
+* @see \App\Http\Controllers\Operaciones\VacacionesController::mias
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:43
+ * @route '/operaciones/vacaciones/mias'
  */
-    const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: create.url(options),
+    const miasForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: mias.url(options),
         method: 'get',
     })
 
             /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::create
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/create'
+* @see \App\Http\Controllers\Operaciones\VacacionesController::mias
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:43
+ * @route '/operaciones/vacaciones/mias'
  */
-        createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: create.url(options),
+        miasForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: mias.url(options),
             method: 'get',
         })
             /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::create
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/create'
+* @see \App\Http\Controllers\Operaciones\VacacionesController::mias
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:43
+ * @route '/operaciones/vacaciones/mias'
  */
-        createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: create.url({
+        miasForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: mias.url({
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
                             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -154,10 +155,10 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
             method: 'get',
         })
     
-    create.form = createForm
+    mias.form = miasForm
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::store
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:48
  * @route '/operaciones/vacaciones'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +173,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::store
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:48
  * @route '/operaciones/vacaciones'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -181,7 +182,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::store
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:48
  * @route '/operaciones/vacaciones'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +192,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::store
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:48
  * @route '/operaciones/vacaciones'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +202,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::store
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:48
  * @route '/operaciones/vacaciones'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -212,91 +213,96 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::show
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:59
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-export const show = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
 
 show.definition = {
     methods: ["get","head"],
-    url: '/operaciones/vacaciones/{vacacione}',
+    url: '/operaciones/vacaciones/{vacacion}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::show
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:59
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-show.url = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions) => {
+show.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { vacacione: args }
+        args = { vacacion: args }
     }
 
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
     
     if (Array.isArray(args)) {
         args = {
-                    vacacione: args[0],
+                    vacacion: args[0],
                 }
     }
 
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-                        vacacione: args.vacacione,
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
                 }
 
     return show.definition.url
-            .replace('{vacacione}', parsedArgs.vacacione.toString())
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::show
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:59
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-show.get = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::show
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:59
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-show.head = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })
 
     /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::show
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:59
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-    const showForm = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const showForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: show.url(args, options),
         method: 'get',
     })
 
             /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::show
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:59
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-        showForm.get = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.get = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, options),
             method: 'get',
         })
             /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::show
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:59
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-        showForm.head = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.head = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -308,170 +314,69 @@ show.head = (args: { vacacione: string | number } | [vacacione: string | number 
     
     show.form = showForm
 /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::edit
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}/edit'
- */
-export const edit = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: edit.url(args, options),
-    method: 'get',
-})
-
-edit.definition = {
-    methods: ["get","head"],
-    url: '/operaciones/vacaciones/{vacacione}/edit',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::edit
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}/edit'
- */
-edit.url = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { vacacione: args }
-    }
-
-    
-    if (Array.isArray(args)) {
-        args = {
-                    vacacione: args[0],
-                }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-                        vacacione: args.vacacione,
-                }
-
-    return edit.definition.url
-            .replace('{vacacione}', parsedArgs.vacacione.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::edit
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}/edit'
- */
-edit.get = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: edit.url(args, options),
-    method: 'get',
-})
-/**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::edit
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}/edit'
- */
-edit.head = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: edit.url(args, options),
-    method: 'head',
-})
-
-    /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::edit
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}/edit'
- */
-    const editForm = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: edit.url(args, options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::edit
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}/edit'
- */
-        editForm.get = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: edit.url(args, options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::edit
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}/edit'
- */
-        editForm.head = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: edit.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    edit.form = editForm
-/**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::update
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:66
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-export const update = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
 
 update.definition = {
-    methods: ["put","patch"],
-    url: '/operaciones/vacaciones/{vacacione}',
-} satisfies RouteDefinition<["put","patch"]>
+    methods: ["put"],
+    url: '/operaciones/vacaciones/{vacacion}',
+} satisfies RouteDefinition<["put"]>
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::update
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:66
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-update.url = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions) => {
+update.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { vacacione: args }
+        args = { vacacion: args }
     }
 
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
     
     if (Array.isArray(args)) {
         args = {
-                    vacacione: args[0],
+                    vacacion: args[0],
                 }
     }
 
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-                        vacacione: args.vacacione,
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
                 }
 
     return update.definition.url
-            .replace('{vacacione}', parsedArgs.vacacione.toString())
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::update
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:66
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-update.put = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
-})
-/**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::update
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
- */
-update.patch = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
-    url: update.url(args, options),
-    method: 'patch',
 })
 
     /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::update
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:66
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-    const updateForm = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
@@ -483,27 +388,13 @@ update.patch = (args: { vacacione: string | number } | [vacacione: string | numb
 
             /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::update
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:66
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-        updateForm.put = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.put = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-            /**
-* @see \App\Http\Controllers\Operaciones\VacacionesController::update
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
- */
-        updateForm.patch = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
                             ...(options?.query ?? options?.mergeQuery ?? {}),
                         }
                     }),
@@ -513,63 +404,68 @@ update.patch = (args: { vacacione: string | number } | [vacacione: string | numb
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::destroy
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:152
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-export const destroy = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
 
 destroy.definition = {
     methods: ["delete"],
-    url: '/operaciones/vacaciones/{vacacione}',
+    url: '/operaciones/vacaciones/{vacacion}',
 } satisfies RouteDefinition<["delete"]>
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::destroy
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:152
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-destroy.url = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions) => {
+destroy.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { vacacione: args }
+        args = { vacacion: args }
     }
 
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
     
     if (Array.isArray(args)) {
         args = {
-                    vacacione: args[0],
+                    vacacion: args[0],
                 }
     }
 
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-                        vacacione: args.vacacione,
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
                 }
 
     return destroy.definition.url
-            .replace('{vacacione}', parsedArgs.vacacione.toString())
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::destroy
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:152
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-destroy.delete = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
 
     /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::destroy
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:152
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-    const destroyForm = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -581,10 +477,10 @@ destroy.delete = (args: { vacacione: string | number } | [vacacione: string | nu
 
             /**
 * @see \App\Http\Controllers\Operaciones\VacacionesController::destroy
- * @see app/Http/Controllers/Operaciones/VacacionesController.php:0
- * @route '/operaciones/vacaciones/{vacacione}'
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:152
+ * @route '/operaciones/vacaciones/{vacacion}'
  */
-        destroyForm.delete = (args: { vacacione: string | number } | [vacacione: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',
@@ -595,14 +491,414 @@ destroy.delete = (args: { vacacione: string | number } | [vacacione: string | nu
         })
     
     destroy.form = destroyForm
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::aprobar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:87
+ * @route '/operaciones/vacaciones/{vacacion}/aprobar'
+ */
+export const aprobar = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: aprobar.url(args, options),
+    method: 'post',
+})
+
+aprobar.definition = {
+    methods: ["post"],
+    url: '/operaciones/vacaciones/{vacacion}/aprobar',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::aprobar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:87
+ * @route '/operaciones/vacaciones/{vacacion}/aprobar'
+ */
+aprobar.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { vacacion: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    vacacion: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
+                }
+
+    return aprobar.definition.url
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::aprobar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:87
+ * @route '/operaciones/vacaciones/{vacacion}/aprobar'
+ */
+aprobar.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: aprobar.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::aprobar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:87
+ * @route '/operaciones/vacaciones/{vacacion}/aprobar'
+ */
+    const aprobarForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: aprobar.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::aprobar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:87
+ * @route '/operaciones/vacaciones/{vacacion}/aprobar'
+ */
+        aprobarForm.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: aprobar.url(args, options),
+            method: 'post',
+        })
+    
+    aprobar.form = aprobarForm
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::observar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:97
+ * @route '/operaciones/vacaciones/{vacacion}/observar'
+ */
+export const observar = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: observar.url(args, options),
+    method: 'post',
+})
+
+observar.definition = {
+    methods: ["post"],
+    url: '/operaciones/vacaciones/{vacacion}/observar',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::observar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:97
+ * @route '/operaciones/vacaciones/{vacacion}/observar'
+ */
+observar.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { vacacion: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    vacacion: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
+                }
+
+    return observar.definition.url
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::observar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:97
+ * @route '/operaciones/vacaciones/{vacacion}/observar'
+ */
+observar.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: observar.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::observar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:97
+ * @route '/operaciones/vacaciones/{vacacion}/observar'
+ */
+    const observarForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: observar.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::observar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:97
+ * @route '/operaciones/vacaciones/{vacacion}/observar'
+ */
+        observarForm.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: observar.url(args, options),
+            method: 'post',
+        })
+    
+    observar.form = observarForm
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::anular
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:107
+ * @route '/operaciones/vacaciones/{vacacion}/anular'
+ */
+export const anular = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: anular.url(args, options),
+    method: 'post',
+})
+
+anular.definition = {
+    methods: ["post"],
+    url: '/operaciones/vacaciones/{vacacion}/anular',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::anular
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:107
+ * @route '/operaciones/vacaciones/{vacacion}/anular'
+ */
+anular.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { vacacion: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    vacacion: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
+                }
+
+    return anular.definition.url
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::anular
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:107
+ * @route '/operaciones/vacaciones/{vacacion}/anular'
+ */
+anular.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: anular.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::anular
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:107
+ * @route '/operaciones/vacaciones/{vacacion}/anular'
+ */
+    const anularForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: anular.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::anular
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:107
+ * @route '/operaciones/vacaciones/{vacacion}/anular'
+ */
+        anularForm.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: anular.url(args, options),
+            method: 'post',
+        })
+    
+    anular.form = anularForm
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::liquidar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:117
+ * @route '/operaciones/vacaciones/{vacacion}/liquidar'
+ */
+export const liquidar = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: liquidar.url(args, options),
+    method: 'post',
+})
+
+liquidar.definition = {
+    methods: ["post"],
+    url: '/operaciones/vacaciones/{vacacion}/liquidar',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::liquidar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:117
+ * @route '/operaciones/vacaciones/{vacacion}/liquidar'
+ */
+liquidar.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { vacacion: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    vacacion: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
+                }
+
+    return liquidar.definition.url
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::liquidar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:117
+ * @route '/operaciones/vacaciones/{vacacion}/liquidar'
+ */
+liquidar.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: liquidar.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::liquidar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:117
+ * @route '/operaciones/vacaciones/{vacacion}/liquidar'
+ */
+    const liquidarForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: liquidar.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::liquidar
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:117
+ * @route '/operaciones/vacaciones/{vacacion}/liquidar'
+ */
+        liquidarForm.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: liquidar.url(args, options),
+            method: 'post',
+        })
+    
+    liquidar.form = liquidarForm
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::negras
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:127
+ * @route '/operaciones/vacaciones/{vacacion}/negras'
+ */
+export const negras = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: negras.url(args, options),
+    method: 'post',
+})
+
+negras.definition = {
+    methods: ["post"],
+    url: '/operaciones/vacaciones/{vacacion}/negras',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::negras
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:127
+ * @route '/operaciones/vacaciones/{vacacion}/negras'
+ */
+negras.url = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { vacacion: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { vacacion: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    vacacion: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        vacacion: typeof args.vacacion === 'object'
+                ? args.vacacion.id
+                : args.vacacion,
+                }
+
+    return negras.definition.url
+            .replace('{vacacion}', parsedArgs.vacacion.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::negras
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:127
+ * @route '/operaciones/vacaciones/{vacacion}/negras'
+ */
+negras.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: negras.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::negras
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:127
+ * @route '/operaciones/vacaciones/{vacacion}/negras'
+ */
+    const negrasForm = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: negras.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Operaciones\VacacionesController::negras
+ * @see app/Http/Controllers/Operaciones/VacacionesController.php:127
+ * @route '/operaciones/vacaciones/{vacacion}/negras'
+ */
+        negrasForm.post = (args: { vacacion: number | { id: number } } | [vacacion: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: negras.url(args, options),
+            method: 'post',
+        })
+    
+    negras.form = negrasForm
 const vacaciones = {
     index: Object.assign(index, index),
-create: Object.assign(create, create),
+mias: Object.assign(mias, mias),
 store: Object.assign(store, store),
 show: Object.assign(show, show),
-edit: Object.assign(edit, edit),
 update: Object.assign(update, update),
 destroy: Object.assign(destroy, destroy),
+formato: Object.assign(formato, formato),
+aprobar: Object.assign(aprobar, aprobar),
+observar: Object.assign(observar, observar),
+anular: Object.assign(anular, anular),
+liquidar: Object.assign(liquidar, liquidar),
+negras: Object.assign(negras, negras),
 }
 
 export default vacaciones

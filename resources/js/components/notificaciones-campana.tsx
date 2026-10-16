@@ -11,6 +11,9 @@ import {
     CircleX,
     ClipboardCheck,
     ClipboardList,
+    FileCheck,
+    FileUp,
+    FileWarning,
     Hand,
     Inbox,
     Lock,
@@ -63,6 +66,9 @@ const ICONOS: Record<string, LucideIcon> = {
     'clipboard-list': ClipboardList,
     'circle-x': CircleX,
     'party-popper': PartyPopper,
+    'file-up': FileUp,
+    'file-check': FileCheck,
+    'file-warning': FileWarning,
 };
 
 const relativo = new Intl.RelativeTimeFormat('es-PE', { numeric: 'auto' });

@@ -221,7 +221,22 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         // ============================================
         // VACACIONES
         // ============================================
-        Route::resource('vacaciones', VacacionesController::class)->names('vacaciones');
+        // El colaborador ve las suyas y sube su formato; los permisos van en VacacionPolicy
+        Route::controller(VacacionesController::class)->prefix('vacaciones')->name('vacaciones.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('mias', 'mias')->name('mias');
+            Route::post('/', 'store')->name('store');
+            Route::get('{vacacion}', 'show')->name('show')->whereNumber('vacacion');
+            Route::put('{vacacion}', 'update')->name('update')->whereNumber('vacacion');
+            Route::delete('{vacacion}', 'destroy')->name('destroy')->whereNumber('vacacion');
+            Route::post('{vacacion}/formato', 'subirFormato')->name('formato.subir')->whereNumber('vacacion');
+            Route::get('{vacacion}/formato', 'descargarFormato')->name('formato.descargar')->whereNumber('vacacion');
+            Route::post('{vacacion}/aprobar', 'aprobar')->name('aprobar')->whereNumber('vacacion');
+            Route::post('{vacacion}/observar', 'observar')->name('observar')->whereNumber('vacacion');
+            Route::post('{vacacion}/anular', 'anular')->name('anular')->whereNumber('vacacion');
+            Route::post('{vacacion}/liquidar', 'liquidar')->name('liquidar')->whereNumber('vacacion');
+            Route::post('{vacacion}/negras', 'negras')->name('negras')->whereNumber('vacacion');
+        });
         // ============================================
         // TIPO DE CAMBIO
         // ============================================

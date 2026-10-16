@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     AppWindowMac,
     Box,
+    CalendarDays,
     CheckCircle2,
     ClipboardCheck,
     Database,
@@ -176,10 +177,17 @@ const mainNavGroup: NavGroup[] = [
                 permission: 'inventario.asignaciones.ver',
             },
             {
-                title: 'Solicitudes Vacaciones',
+                title: 'Vacaciones',
                 href: operaciones.vacaciones.index(),
                 icon: CheckCircle2,
                 permission: 'operaciones.vacaciones.ver',
+            },
+            {
+                // Cada colaborador ve sus vacaciones y sube su formato (sin permiso)
+                title: 'Mis vacaciones',
+                href: operaciones.vacaciones.mias(),
+                icon: CalendarDays,
+                permission: '',
             },
             {
                 title: 'Compra / Alquiler',

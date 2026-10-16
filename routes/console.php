@@ -13,3 +13,6 @@ Schedule::command('tickets:cerrar-resueltos')->dailyAt('02:00')->withoutOverlapp
 
 // Mesa de ayuda: aviso de los tickets que pasaron su plazo de resolución
 Schedule::command('tickets:avisar-vencidos')->everyFifteenMinutes()->withoutOverlapping();
+
+// Vacaciones: pendientes → gozando el día de inicio, y gozando → gozado al terminar
+Schedule::command('vacaciones:actualizar-estados')->dailyAt('00:05')->withoutOverlapping();
