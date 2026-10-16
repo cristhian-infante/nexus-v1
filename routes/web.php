@@ -138,6 +138,7 @@ Route::middleware(['auth', 'verified', 'password.changed'])->group(function () {
         Route::get('equipos/papelera', [EquipoController::class, 'trashed'])->name('equipos.trashed');
         Route::get('equipos/ultima-etiqueta', [EquipoController::class, 'ultimaEtiqueta'])->name('equipos.ultima-etiqueta');
         Route::get('equipos/etiquetas', [EquipoController::class, 'etiquetas'])->name('equipos.etiquetas');
+        Route::get('equipos/exportar', [EquipoController::class, 'exportar'])->name('equipos.exportar');
         Route::get('equipos/revision-mac', [RevisionMacController::class, 'index'])->name('equipos.revision-mac');
         Route::patch('equipos/{equipo}/mac', [RevisionMacController::class, 'update'])->name('equipos.mac.update');
         Route::patch('equipos/{equipo}/cambiar-estado', [EquipoController::class, 'toggleStatus'])->name('equipos.cambiar-estado');

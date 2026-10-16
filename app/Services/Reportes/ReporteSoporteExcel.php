@@ -7,7 +7,6 @@ use App\Models\Solicitud;
 use App\Models\Ticket;
 use Carbon\CarbonInterface;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -18,6 +17,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ReporteSoporteExcel
 {
+    use TablaExcel;
+
     public function __construct(
         protected ReporteSoporte $reporte,
     ) {}
@@ -123,28 +124,6 @@ class ReporteSoporteExcel
             $fecha($s->completada_at),
             $s->tecnico?->name,
         ], $solicitudes));
-    }
-
-    /**
-     * Hoja con encabezado resaltado, filtros y columnas ajustadas.
-     *
-     * @param  list<string>  $encabezados
-     * @param  list<list<mixed>>  $filas
-     */
-    private function tabla(Worksheet $hoja, string $titulo, array $encabezados, array $filas): void
-    {
-        $hoja->setTitle($titulo);
-        $hoja->fromArray([$encabezados, ...$filas]);
-
-        $ultima = $hoja->getHighestColumn();
-        $hoja->getStyle("A1:{$ultima}1")->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
-        $hoja->getStyle("A1:{$ultima}1")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('0B3A5B');
-        $hoja->setAutoFilter("A1:{$ultima}".max(1, count($filas) + 1));
-        $hoja->freezePane('A2');
-
-        foreach (range('A', $ultima) as $columna) {
-            $hoja->getColumnDimension($columna)->setAutoSize(true);
-        }
     }
 
     private function horas(?int $minutos): ?float

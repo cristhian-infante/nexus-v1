@@ -12,7 +12,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { toast } from 'sonner';
-import { AlertTriangle, ChevronRight, Plus, Printer, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronRight, FileSpreadsheet, Plus, Printer, Trash2 } from 'lucide-react';
 import { ScannerModal } from '@/components/ui/scanner-modal';
 // Interfaces
 import type { Equipo, Fabricante, TipoActivo, Modelo, Sede, Empresa, Proveedor } from './types';
@@ -78,6 +78,15 @@ export default function EquiposIndex({
         setEtiquetasQuery(query);
     };
 
+    // Excel con todo el listado filtrado: misma búsqueda y filtros de la URL, sin la paginación
+    const exportarExcel = () => {
+        const query: Record<string, string> = {};
+        new URLSearchParams(window.location.search).forEach((valor, clave) => {
+            if (clave !== 'page') query[clave] = valor;
+        });
+        window.location.href = inventario.equipos.exportar.url({ query });
+    };
+
     const renderDesktopActions = () => {
         return (
             <div className="hidden md:flex items-center gap-2">
@@ -85,6 +94,12 @@ export default function EquiposIndex({
                     <Button variant="outline" onClick={imprimirEtiquetasFiltradas}>
                         <Printer className="mr-2 h-4 w-4" />
                         Imprimir etiquetas ({equipos.total})
+                    </Button>
+                )}
+                {equipos.total > 0 && (
+                    <Button variant="outline" onClick={exportarExcel}>
+                        <FileSpreadsheet className="mr-2 h-4 w-4" />
+                        Exportar Excel ({equipos.total})
                     </Button>
                 )}
                 {can('inventario.equipos.ver-papelera') && countDeleted > 0 && (

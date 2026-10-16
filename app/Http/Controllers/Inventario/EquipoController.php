@@ -10,6 +10,7 @@ use App\Http\Requests\Inventario\Equipo\UpdateChecklistSeguridadRequest;
 use App\Http\Requests\Inventario\Equipo\UpdateEquipoRequest;
 use App\Models\Equipo;
 use App\Services\Inventario\Equipos\EquipoService;
+use App\Services\Inventario\Equipos\EquiposExcel;
 use App\Services\Inventario\Equipos\RevisionMacService;
 use App\Services\Software\AsignacionLicencias;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EquipoController extends Controller implements HasMiddleware
 {
@@ -25,7 +27,7 @@ class EquipoController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:inventario.equipos.ver', only: ['index']),
+            new Middleware('permission:inventario.equipos.ver', only: ['index', 'exportar']),
             new Middleware('permission:inventario.equipos.ver-detalle', only: ['show', 'etiquetas']),
             new Middleware('permission:inventario.equipos.crear', only: ['create', 'store']),
             new Middleware('permission:inventario.equipos.editar', only: ['edit', 'update', 'StoreChecklistSeguridad', 'updateChecklistSeguridad']),
@@ -60,6 +62,14 @@ class EquipoController extends Controller implements HasMiddleware
                 ? app(RevisionMacService::class)->contarEquiposConProblemas()
                 : 0,
         ]);
+    }
+
+    /**
+     * Excel con los equipos del listado, con la búsqueda y los filtros que estén aplicados.
+     */
+    public function exportar(Request $request, EquiposExcel $excel): StreamedResponse
+    {
+        return $excel->descargar($request);
     }
 
     /**
